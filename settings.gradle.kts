@@ -20,20 +20,6 @@
 rootProject.name = "ProtonVPN"
 
 pluginManagement {
-    // Override R8/D8 while on AGP 8.9.1: 8.13.19 supports Kotlin 2.3 metadata in dependencies
-    // (e.g. kotlinx-serialization) while the project compiles with Kotlin 2.2.
-    // Must be inlined here — apply(from) in build-logic does not reach the R8 minify worker.
-    // Remove when updating AGP to 8.13.2 or newer.
-    buildscript {
-        repositories {
-            mavenCentral()
-            google()
-        }
-        dependencies {
-            classpath("com.android.tools:r8:8.13.23")
-        }
-    }
-
     includeBuild("build-logic")
 
     repositories {

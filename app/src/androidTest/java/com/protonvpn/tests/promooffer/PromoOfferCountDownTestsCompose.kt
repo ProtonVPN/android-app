@@ -52,7 +52,7 @@ class PromoOfferCountDownTestsCompose(
             59.seconds to "0 minutes 59 seconds left",
             (-5).seconds to "0 minutes 0 seconds left",
         ).map { (duration, expected) ->
-            arrayOf(duration.inWholeMilliseconds, expected)
+            arrayOf<Any>(duration.inWholeMilliseconds, expected)
         }
     }
 

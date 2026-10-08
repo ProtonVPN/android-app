@@ -23,6 +23,7 @@ import com.android.build.gradle.internal.dsl.BaseFlavor
 import configuration.EnvironmentConfigSettings
 import groovy.json.JsonOutput
 import groovy.json.StringEscapeUtils
+import groovy.xml.XmlSlurper
 import io.gitlab.arturbosch.detekt.Detekt
 import org.gradle.internal.extensibility.DefaultExtraPropertiesExtension
 
@@ -136,9 +137,13 @@ def supportedLocales = ['ar', 'b+es+419', 'be', 'ca', 'cs', 'da', 'de', 'el', 'e
 def helpers = new Helpers(rootDir, providers)
 def debugKeystorePath = System.getenv("DEBUG_KEYSTORE_FILE")
 def mavenCacheUrl = System.getenv("MAVEN_CACHE_PKG_URL")
-def suppressKotlinWarnings = project.hasProperty('suppressWarnings') ? project['suppressWarnings'] : false
+def suppressKotlinWarnings = project.hasProperty('suppressWarnings') ? Boolean.parseBoolean(project['suppressWarnings']) : false
 // -PnoLeakCanary builds debug variants without LeakCanary (faster, no heap dumps or launcher entry).
 def noLeakCanary = project.hasProperty('noLeakCanary')
+
+base {
+    archivesName = helpers.archivesBaseName
+}
 
 android {
     namespace "com.protonvpn.android"
@@ -164,7 +169,6 @@ android {
         multiDexEnabled true
         versionName helpers.fullVersionName
         versionCode helpers.getVersionCode()
-        archivesBaseName = helpers.archivesBaseName
         testInstrumentationRunner "com.protonvpn.TestsRunner"
         testInstrumentationRunnerArguments clearPackageData: 'true' // Clear app data between tests.
         testInstrumentationRunnerArguments useTestStorageService: 'true'
@@ -311,19 +315,6 @@ android {
             manifestPlaceholders = ["gwpAsanMode": "always"]
         }
     }
-    variantFilter { variant ->
-        def environment = variant.flavors[0].name
-        def functionality = variant.flavors[1].name
-        def dist = variant.flavors[2].name
-
-        if (dist == "dev")
-            return
-        if (environment == "black" && dist !in ["playStore", "direct"])
-            setIgnore(true) // We don't need all distributions for testing.
-        if (functionality == "google" && dist != "playStore" || functionality != "google" && dist == "playStore")
-            setIgnore(true)
-    }
-
     buildTypes {
         debug {
             enableAndroidTestCoverage false
@@ -331,7 +322,7 @@ android {
             ext.alwaysUpdateBuildId = false
             minifyEnabled false
             signingConfig signingConfigs.debug
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             buildConfigField "String", "TEST_ACCOUNT_PASSWORD",  "\"${StringEscapeUtils.escapeJava(testAccountPassword)}\""
             manifestPlaceholders = ["gwpAsanMode": "always"]
         }
@@ -387,18 +378,13 @@ android {
         // Screenshot test does not automatically include app resources. Check if it's still needed when updating screenshot test module.
         screenshotTest.res.srcDirs += 'src/main/res'
         // VpnLeakCanary comes either from the real LeakCanary integration or a no-op, see noLeakCanary.
-        debug.java.srcDirs += noLeakCanary ? 'src/noLeakCanary/java' : 'src/leakCanary/java'
+        debug.kotlin.srcDirs += noLeakCanary ? 'src/noLeakCanary/java' : 'src/leakCanary/java'
         // Adds exported schema location as test app assets.
         androidTest.assets.srcDirs += files("$projectDir/schemas".toString())
     }
 
     compileOptions {
         coreLibraryDesugaringEnabled = true
-    }
-
-    kotlinOptions {
-        freeCompilerArgs += ["-Xopt-in=kotlin.RequiresOptIn"]
-        suppressWarnings = suppressKotlinWarnings
     }
 
     lint {
@@ -414,7 +400,29 @@ android {
     }
 }
 
+kotlin {
+    compilerOptions {
+        // Without it the module name is derived from archivesName, which isn't a valid identifier.
+        moduleName = project.name
+        optIn.add("kotlin.RequiresOptIn")
+        suppressWarnings = suppressKotlinWarnings
+    }
+}
+
 androidComponents {
+    beforeVariants(selector().all()) { variant ->
+        def flavors = variant.productFlavors.collectEntries { [(it.first): it.second] }
+        def environment = flavors["environment"]
+        def functionality = flavors["functionality"]
+        def dist = flavors["distribution"]
+
+        if (dist == "dev")
+            return
+        if (environment == "black" && dist !in ["playStore", "direct"])
+            variant.enable = false // We don't need all distributions for testing.
+        if (functionality == "google" && dist != "playStore" || functionality != "google" && dist == "playStore")
+            variant.enable = false
+    }
     onVariants(selector().withBuildType("debug")) {
         packaging.jniLibs.keepDebugSymbols.add("**/*.so")
     }
@@ -711,7 +719,7 @@ tasks.register("getVersionCode"){
 }
 tasks.register("getArchivesName"){
     doLast {
-        println archivesBaseName
+        println base.archivesName.get()
     }
 }
 tasks.register("getReleaseNotes"){
@@ -726,7 +734,7 @@ tasks.register("getReleaseNotes"){
 
 tasks.register("getExportArchiveNameProperties") {
     doLast {
-        println archivesBaseName
+        println base.archivesName.get()
         println helpers.fullVersionName
         println helpers.getVersionCode()
     }
