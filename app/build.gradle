@@ -70,7 +70,7 @@ tasks.register("jacocoTestReport", JacocoReport) {
     }
 
     def fileFilter = ['**/R.class', '**/R$*.class', '**/BuildConfig.*', '**/Manifest*.*', '**/*Test*.*', 'android/**/*.*']
-    def debugTree = fileTree(dir: "$project.buildDir/tmp/kotlin-classes/blackGooglePlayStoreDebug", excludes: fileFilter)
+    def debugTree = fileTree(dir: layout.buildDirectory.dir("intermediates/built_in_kotlinc/blackGooglePlayStoreDebug/compileBlackGooglePlayStoreDebugKotlin/classes"), excludes: fileFilter)
     def mainSrc = files(["src/main/java","src/google/java"])
     sourceDirectories.setFrom files([mainSrc])
     classDirectories.setFrom files([debugTree])
@@ -402,8 +402,6 @@ android {
 
 kotlin {
     compilerOptions {
-        // Without it the module name is derived from archivesName, which isn't a valid identifier.
-        moduleName = project.name
         optIn.add("kotlin.RequiresOptIn")
         suppressWarnings = suppressKotlinWarnings
     }

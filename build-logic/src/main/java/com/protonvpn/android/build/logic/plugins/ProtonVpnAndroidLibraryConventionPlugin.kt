@@ -29,7 +29,6 @@ internal class ProtonVpnAndroidLibraryConventionPlugin : AndroidLibraryConventio
         applyPlugins(
             pluginDependencies = arrayOf(
                 PluginDependency.AndroidLibrary,
-                PluginDependency.KotlinAndroid,
             )
         )
 

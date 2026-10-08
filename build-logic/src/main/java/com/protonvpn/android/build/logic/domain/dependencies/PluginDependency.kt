@@ -22,5 +22,4 @@ package com.protonvpn.android.build.logic.domain.dependencies
 internal enum class PluginDependency(internal val alias: String) {
     AndroidApplication(alias = "android-application"),
     AndroidLibrary(alias = "android-library"),
-    KotlinAndroid(alias = "kotlin-android"),
 }

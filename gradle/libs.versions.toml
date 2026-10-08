@@ -316,7 +316,6 @@ detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt-version" }
 jacoco = { id = "jacoco" }
 jaredsburrows-gradle-license = { id = "com.jaredsburrows.license", version.ref = "jaredsburrows-gradle-license-version" }
 java = { id = "java" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin-version" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin-version" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin-version" }
 kotlin-parcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref = "kotlin-version" }

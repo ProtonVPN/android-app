@@ -77,9 +77,11 @@ android {
     compileOptions {
         coreLibraryDesugaringEnabled = true
     }
+}
 
-    kotlinOptions {
-        freeCompilerArgs += ["-Xopt-in=kotlin.RequiresOptIn"]
+kotlin {
+    compilerOptions {
+        optIn.add("kotlin.RequiresOptIn")
     }
 }
 

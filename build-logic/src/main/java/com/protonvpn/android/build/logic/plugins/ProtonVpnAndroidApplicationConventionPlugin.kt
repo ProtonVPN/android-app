@@ -29,7 +29,6 @@ internal class ProtonVpnAndroidApplicationConventionPlugin : AndroidApplicationC
         applyPlugins(
             pluginDependencies = arrayOf(
                 PluginDependency.AndroidApplication,
-                PluginDependency.KotlinAndroid,
             )
         )
 
