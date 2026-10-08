@@ -162,6 +162,7 @@ android {
     buildFeatures {
         buildConfig true
         compose true
+        resValues true
         viewBinding true
     }
     defaultConfig {
