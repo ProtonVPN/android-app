@@ -137,6 +137,8 @@ def helpers = new Helpers(rootDir, providers)
 def debugKeystorePath = System.getenv("DEBUG_KEYSTORE_FILE")
 def mavenCacheUrl = System.getenv("MAVEN_CACHE_PKG_URL")
 def suppressKotlinWarnings = project.hasProperty('suppressWarnings') ? project['suppressWarnings'] : false
+// -PnoLeakCanary builds debug variants without LeakCanary (faster, no heap dumps or launcher entry).
+def noLeakCanary = project.hasProperty('noLeakCanary')
 
 android {
     namespace "com.protonvpn.android"
@@ -384,6 +386,8 @@ android {
         }
         // Screenshot test does not automatically include app resources. Check if it's still needed when updating screenshot test module.
         screenshotTest.res.srcDirs += 'src/main/res'
+        // VpnLeakCanary comes either from the real LeakCanary integration or a no-op, see noLeakCanary.
+        debug.java.srcDirs += noLeakCanary ? 'src/noLeakCanary/java' : 'src/leakCanary/java'
         // Adds exported schema location as test app assets.
         androidTest.assets.srcDirs += files("$projectDir/schemas".toString())
     }
@@ -748,8 +752,10 @@ dependencies {
     implementation(libs.androidx.profileinstaller)
     baselineProfile(projects.baselineprofile)
 
-    debugImplementation(libs.squareup.leakcanary.object.watcher)
-    debugImplementation(libs.squareup.leakcanary)
+    if (!noLeakCanary) {
+        debugImplementation(libs.squareup.leakcanary.object.watcher)
+        debugImplementation(libs.squareup.leakcanary)
+    }
 
     detektPlugins(libs.detekt.formatting)
     detektPlugins(projects.detektGitlabOutputPlugin)
