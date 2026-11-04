@@ -427,6 +427,12 @@ androidComponents {
     }
 }
 
+baselineProfile {
+    warnings {
+        disabledVariants = false
+    }
+}
+
 play {
     serviceAccountCredentials.set(file(serviceAccountCredentialsPath))
     track.set('internal')
