@@ -107,7 +107,7 @@ class MainMeasurementsSli {
         HomeRobot.navigateToCountries()
         CountriesRobot.clickOnSearchIcon()
             .searchFor(getRandomCountryCode())
-            .connectToAnySearchResult()
+            .connectToFirstAvailableSearchResult()
         HomeRobot.allowVpnPermission()
 
         profile.measure {

@@ -21,9 +21,21 @@
 
 package com.protonvpn.android.ui_automator_test_util.robots
 
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Direction
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
+import com.protonvpn.android.ui_automator_test_util.data.TestConstants
 import me.proton.test.fusion.Fusion.byObject
+import org.junit.Assert.assertNotNull
 
 object CountriesRobot {
+
+    private val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+    private val searchResultRow = By.clickable(true).hasChild(By.res("searchResult"))
+    private val searchResultList = By.scrollable(true).hasDescendant(By.res("searchResult"))
+
     fun clickOnSearchIcon(): CountriesRobot {
         byObject.withContentDesc("search").click()
         return this
@@ -34,8 +46,21 @@ object CountriesRobot {
         return this
     }
 
-    fun connectToAnySearchResult(): CountriesRobot {
-        byObject.withResName("searchResult").click()
+    fun connectToFirstAvailableSearchResult(): CountriesRobot {
+        waitForObjectClearingNodeCache(searchResultRow, TestConstants.TEN_SECOND_TIMEOUT)
+        val availableRow = findAvailableRowScrollingDown(device.findObject(searchResultList))
+        assertNotNull("Every search result is a server in maintenance.", availableRow)
+        availableRow!!.click()
         return this
     }
+
+    private fun findAvailableRowScrollingDown(resultList: UiObject2): UiObject2? {
+        do {
+            findVisibleAvailableRow()?.let { return it }
+        } while (resultList.scroll(Direction.DOWN, 0.8f))
+        return findVisibleAvailableRow()
+    }
+
+    private fun findVisibleAvailableRow(): UiObject2? =
+        device.findObjects(searchResultRow).firstOrNull { row -> !row.hasObject(By.desc("in maintenance")) }
 }

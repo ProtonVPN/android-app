@@ -43,7 +43,7 @@ object HomeRobot {
     }
 
     fun waitUntilConnected(): HomeRobot {
-        byObject.withText("Disconnect").waitForExists(TestConstants.TWENTY_SECOND_TIMEOUT)
+        waitForObjectClearingNodeCache(By.text("Disconnect"), TestConstants.TWENTY_SECOND_TIMEOUT)
         return this
     }
 
