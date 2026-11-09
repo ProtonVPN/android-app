@@ -24,6 +24,7 @@ import androidx.lifecycle.viewModelScope
 import com.protonvpn.android.promooffers.data.ApiNotificationActions
 import com.protonvpn.android.promooffers.data.ApiNotificationManager
 import com.protonvpn.android.promooffers.data.ApiNotificationOfferPanel
+import com.protonvpn.android.promooffers.logShownNotification
 import com.protonvpn.android.telemetry.UpgradeSource
 import com.protonvpn.android.telemetry.UpgradeTelemetry
 import com.protonvpn.android.telemetry.UpgradeTrigger
@@ -53,7 +54,10 @@ class PromoOfferViewModel @Inject constructor(
             .firstOrNull()
             ?.find { it.id == offerId }
         val offerPanel = notification?.offer?.panel
-        if (offerPanel != null) currentPanel = offerPanel
+        if (notification != null && offerPanel != null) {
+            currentPanel = offerPanel
+            logShownNotification("modal", notification.id)
+        }
         upgradeTelemetry.onUpgradeFlowStarted(
             UpgradeSource.PROMO_OFFER,
             UpgradeTrigger.PROMO_OFFER_POPUP,

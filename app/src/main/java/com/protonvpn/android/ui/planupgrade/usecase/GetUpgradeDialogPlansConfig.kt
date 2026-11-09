@@ -39,6 +39,7 @@ data class UpgradeDialogLoadPlansConfig(
     val buttonLabelOverride: String?,
     val showDiscountBadge: Boolean,
     val notificationReference: String?,
+    val notificationId: String? = null,
 )
 
 @Reusable
@@ -95,6 +96,7 @@ class GetUpgradeDialogPlansConfig(
                     showDiscountBadge = false,
                     buttonLabelOverride = panel.button?.text,
                     notificationReference = notification.reference,
+                    notificationId = notification.id,
                 )
             }
             iapParams != null && iapParams.baseOfferTag != null -> {
@@ -107,7 +109,8 @@ class GetUpgradeDialogPlansConfig(
                     preselectedCycle = iapParams.preselectedCycle,
                     showDiscountBadge = false,
                     buttonLabelOverride = panel.button?.text,
-                    notificationReference = notification.reference
+                    notificationReference = notification.reference,
+                    notificationId = notification.id,
                 )
             }
             else -> {

@@ -29,6 +29,8 @@ import com.protonvpn.android.logging.ProtonLogger
 import com.protonvpn.android.mmp.events.MmpEvent
 import com.protonvpn.android.mmp.events.MmpEventType
 import com.protonvpn.android.mmp.events.usecases.SaveMmpEvent
+import com.protonvpn.android.promooffers.data.ApiNotificationTypes
+import com.protonvpn.android.promooffers.logShownNotification
 import com.protonvpn.android.promooffers.ui.NotificationIapParams
 import com.protonvpn.android.redesign.CountryId
 import com.protonvpn.android.telemetry.UpgradeSource
@@ -287,6 +289,10 @@ class UpgradeDialogViewModel(
                 getUpgradeDialogPlansConfig.forBuiltinUpsell(notificationType, supportedPlanNames)
             } else {
                 null
+            }
+            if (config?.notificationId != null) {
+                val isOnboarding = notificationType == ApiNotificationTypes.TYPE_BUILTIN_UPSELL_ONBOARDING
+                logShownNotification(if (isOnboarding) "paywall" else "padlock", config.notificationId)
             }
             if (shouldReportTelemetry) {
                 upgradeTelemetry.onUpgradeFlowStarted(

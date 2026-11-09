@@ -25,6 +25,7 @@ import com.protonvpn.android.promooffers.data.ApiNotificationManager
 import com.protonvpn.android.promooffers.data.ApiNotificationOfferButton
 import com.protonvpn.android.promooffers.data.ApiNotificationOfferFullScreenImage
 import com.protonvpn.android.promooffers.data.ApiNotificationTypes
+import com.protonvpn.android.promooffers.logShownNotification
 import com.protonvpn.android.promooffers.usecase.EnsureIapOfferStillValid
 import com.protonvpn.android.telemetry.UpgradeTrigger
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -84,6 +85,10 @@ class PromoOfferIapViewModel @Inject constructor(
         }
         return offer
             ?.takeIf { ensureIapOfferStillValid(it.iapParams) }
+            ?.also {
+                val isBanner = notification.type == ApiNotificationTypes.TYPE_HOME_SCREEN_BANNER
+                logShownNotification(if (isBanner) "banner" else "modal", notification.id)
+            }
     }
 
     private fun getOfferViewState(
