@@ -28,7 +28,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import me.proton.android.payment.purchase.usecase.GetPaymentStatus
+import me.proton.android.payment.purchase.extension.inApp
+import me.proton.android.payment.purchase.model.PaymentMethodState
+import me.proton.android.payment.purchase.usecase.GetPaymentAvailability
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -37,11 +39,11 @@ import javax.inject.Singleton
 class CachedPurchaseEnabled @Inject constructor(
     private val mainScope: CoroutineScope,
     @param:WallClock private val wallClock: () -> Long,
-    getPaymentStatusLazy: dagger.Lazy<GetPaymentStatus>,
+    getPaymentAvailabilityLazy: dagger.Lazy<GetPaymentAvailability>,
     userPlanManager: UserPlanManager,
     private val prefs: AppFeaturesPrefs,
 ) {
-    private val getPaymentStatus by getPaymentStatusLazy
+    private val getPaymentAvailability by getPaymentAvailabilityLazy
 
     private var lastUpdateAttempt = 0L
 
@@ -61,9 +63,9 @@ class CachedPurchaseEnabled @Inject constructor(
     fun forceRefresh() {
         lastUpdateAttempt = wallClock()
         mainScope.launch {
-            getPaymentStatus()
-                .onSuccess { status ->
-                    prefs.purchaseEnabled = status.inApp.enabled
+            getPaymentAvailability()
+                .onSuccess { availability ->
+                    prefs.purchaseEnabled = availability.inApp is PaymentMethodState.Enabled
                 }
                 .onFailure { error ->
                     ProtonLogger.logCustom(LogCategory.IN_APP_PURCHASE, "Fetching payment status failed: $error")

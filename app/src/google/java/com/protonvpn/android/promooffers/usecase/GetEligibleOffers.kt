@@ -41,7 +41,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.MapSerializer
-import me.proton.android.payment.common.exception.PaymentException
+import me.proton.android.payment.exception.PaymentException
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton

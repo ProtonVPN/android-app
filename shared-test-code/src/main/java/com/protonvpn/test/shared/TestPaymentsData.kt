@@ -20,7 +20,7 @@
 package com.protonvpn.test.shared
 
 import com.protonvpn.android.ui.planupgrade.PaymentCycle
-import me.proton.android.payment.common.model.Money
+import me.proton.android.payment.product.model.Money
 import me.proton.android.payment.product.model.BillingCycle
 import me.proton.android.payment.product.model.BillingRecurrence
 import me.proton.android.payment.product.model.Offer

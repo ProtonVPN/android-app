@@ -72,11 +72,10 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import me.proton.android.payment.common.exception.PaymentException
-import me.proton.android.payment.common.model.OfferToken
-import me.proton.android.payment.common.model.ProductId
+import me.proton.android.payment.exception.PaymentException
+import me.proton.android.payment.product.model.OfferToken
+import me.proton.android.payment.product.model.ProductId
 import me.proton.android.payment.purchase.extension.transacting
-import me.proton.android.payment.purchase.model.PendingPurchase
 import me.proton.android.payment.purchase.model.SessionState
 import me.proton.android.payment.purchase.usecase.ObserveSessionState
 import me.proton.android.payment.purchase.usecase.PurchaseProduct
@@ -207,7 +206,7 @@ class UpgradeDialogViewModel(
             }
 
             upgradeState is State.PurchaseReady -> {
-                upgradeState.copy(inProgress = paymentState.transacting())
+                upgradeState.copy(inProgress = paymentState.transacting() || paymentState == SessionState.Reconciling.Terminal.PendingAccountCreation)
             }
 
             else -> upgradeState
@@ -444,8 +443,8 @@ class UpgradeDialogViewModel(
             "Missing cycle $cycle for ${plan.planName}"
         }
 
-        val purchase = PendingPurchase(planCycle.productId, planCycle.offerToken)
-        purchaseProduct(purchase) // Ignore result, the payment session state will report everything.
+        // Ignore result, the payment session state will report everything.
+        purchaseProduct(productId = planCycle.productId, offerToken = planCycle.offerToken)
     }
 
     fun reportPricesLoaded(hasIntroPrices: Boolean) {

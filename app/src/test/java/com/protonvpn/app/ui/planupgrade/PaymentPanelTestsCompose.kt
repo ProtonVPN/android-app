@@ -104,7 +104,7 @@ class PaymentPanelTestsCompose : FusionComposeTest() {
         @Provides
         fun getSubscriptions(): GetSubscriptions = FakeGetSubscriptions()
 
-        // Note: ideally we would inject a GetPaymentStatus that is fixed to enabled.
+        // Note: ideally we would inject a GetPaymentAvailability that is fixed to enabled.
     }
 
     @Inject lateinit var testGetProducts: FakeGetProducts

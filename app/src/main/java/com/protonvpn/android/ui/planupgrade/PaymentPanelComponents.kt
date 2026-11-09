@@ -34,7 +34,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import com.protonvpn.android.R
-import me.proton.android.payment.common.exception.PaymentException
+import me.proton.android.payment.exception.PaymentException
 import me.proton.core.compose.theme.ProtonTheme
 import me.proton.core.compose.theme.captionWeak
 import me.proton.core.network.presentation.util.getUserMessage

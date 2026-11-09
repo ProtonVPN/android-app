@@ -73,7 +73,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import me.proton.android.payment.common.exception.PaymentException
+import me.proton.android.payment.exception.PaymentException
 import me.proton.android.payment.product.fake.FakeGetProducts
 import me.proton.android.payment.purchase.fake.FakeObserveSessionState
 import me.proton.android.payment.purchase.fake.FakePurchaseProduct
@@ -182,10 +182,12 @@ class UpgradeDialogViewModelTests {
             // Fail before succeeding
             val error = SessionState.Purchasing.Terminal.Failure(PaymentException.NetworkError(1, Exception()))
             testPurchaseProduct.setResult(Result.success(error))
+            testObservePurchaseState.emit(SessionState.Purchasing.InFlight.Purchasing)
             loadedState.onPayClicked(mockk())
+            assertTrue(assertIs<State.PurchaseReady>(expectMostRecentItem().upgradeState).inProgress)
             testObservePurchaseState.emit(error)
-            testObservePurchaseState.emit(SessionState.Idle)
             assertFalse(assertIs<State.PurchaseReady>(expectMostRecentItem().upgradeState).inProgress)
+            testObservePurchaseState.emit(SessionState.Idle)
 
             // Try again and succeed
             testPurchaseProduct.setResult(Result.success(SessionState.Purchasing.Terminal.ReadyToReconcile))

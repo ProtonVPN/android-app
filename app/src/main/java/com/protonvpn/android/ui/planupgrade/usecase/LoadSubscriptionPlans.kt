@@ -31,7 +31,7 @@ import com.protonvpn.android.utils.getValue
 import com.protonvpn.android.utils.ifOrNull
 import dagger.Reusable
 import kotlinx.serialization.Serializable
-import me.proton.android.payment.common.model.ProductId
+import me.proton.android.payment.product.model.ProductId
 import me.proton.android.payment.product.model.Offer
 import me.proton.android.payment.product.model.OfferTag
 import me.proton.android.payment.product.model.Product

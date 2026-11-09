@@ -28,7 +28,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import me.proton.android.payment.purchase.model.SessionState
 import me.proton.android.payment.purchase.usecase.ObserveSessionState
-import me.proton.android.payment.purchase.usecase.ResolveUnredeemedPurchases
+import me.proton.android.payment.purchase.usecase.ReconcileOutstandingPurchases
 import me.proton.core.accountmanager.domain.AccountWorkflowHandler
 import me.proton.core.user.domain.extension.isCredentialLess
 import javax.inject.Inject
@@ -41,7 +41,7 @@ class CredlessUpgradeHandler @Inject constructor(
     private val currentUser: CurrentUser,
     private val userPlanManager: UserPlanManager,
     private val accountWorkflowHandler: dagger.Lazy<AccountWorkflowHandler>,
-    private val resolveUnredeemedPurchases: dagger.Lazy<ResolveUnredeemedPurchases>,
+    private val reconcileOutstandingPurchases: dagger.Lazy<ReconcileOutstandingPurchases>,
 ) {
 
     fun start() {
@@ -53,7 +53,7 @@ class CredlessUpgradeHandler @Inject constructor(
                         LogCategory.IN_APP_PURCHASE,
                         "Checking for unredeemed purchase."
                     )
-                    resolveUnredeemedPurchases.get().invoke()
+                    reconcileOutstandingPurchases.get().invoke()
                 }
             }
             .launchIn(mainScope)
