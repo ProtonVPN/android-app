@@ -222,6 +222,24 @@ class UpgradeDialogViewModelTests {
     }
 
     @Test
+    fun `when purchase is canceled then progress ends and no error is shown`() = testScope.runTest {
+        viewModel.loadBuiltinUpsellPlans(listOf(testPlanName))
+        viewModel.fullPanelState.test {
+            val loadedState = awaitItem()
+            assertIs<State.PurchaseReady>(loadedState.upgradeState)
+
+            testPurchaseProduct.setResult(Result.success(SessionState.Purchasing.Terminal.Canceled))
+            testObservePurchaseState.emit(SessionState.Purchasing.InFlight.Purchasing)
+            loadedState.onPayClicked(mockk())
+            assertTrue(assertIs<State.PurchaseReady>(expectMostRecentItem().upgradeState).inProgress)
+
+            testObservePurchaseState.emit(SessionState.Purchasing.Terminal.Canceled)
+            assertFalse(assertIs<State.PurchaseReady>(expectMostRecentItem().upgradeState).inProgress)
+            assertTrue(viewModel.eventErrorMessage.tryReceive().isFailure)
+        }
+    }
+
+    @Test
     fun `in-app payments disabled`() = testScope.runTest {
         isInAppAllowed = false
         viewModel.upgradeState.test {

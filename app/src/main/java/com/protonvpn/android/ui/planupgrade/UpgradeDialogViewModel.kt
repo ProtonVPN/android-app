@@ -256,6 +256,8 @@ class UpgradeDialogViewModel(
         paymentSessionState
             .onEach { state ->
                 when (state) {
+                    SessionState.Purchasing.Terminal.Canceled ->
+                        ProtonLogger.logCustom(LogCategory.IN_APP_PURCHASE, "Purchase canceled by user")
                     is SessionState.Purchasing.Terminal.Failure ->
                         onError(error = state.exception, paymentsCode = state.exception.code)
                     is SessionState.Reconciling.Terminal.Failure ->
@@ -490,10 +492,15 @@ class UpgradeDialogViewModel(
     }
 
     private fun onError(messageRes: Int? = null, error: Throwable? = null, paymentsCode: Int? = null) {
-        if (shouldReportToSentry(error))
-            logToSentry(error?.message, error, paymentsCode) // Remove this once we know payments are in a good shape.
-        if (paymentsCode != null || error != null)
-            ProtonLogger.logCustom(LogCategory.IN_APP_PURCHASE, "Code: $paymentsCode; ${error?.message}")
+        val debugMessage = (error as? PaymentException)?.debugMessage
+        if (shouldReportToSentry(error)) {
+            // Remove this once we know payments are in a good shape.
+            logToSentry(error?.message, debugMessage, error, paymentsCode)
+        }
+        if (paymentsCode != null || error != null) {
+            val debugSuffix = debugMessage?.let { "; debug: $it" } ?: ""
+            ProtonLogger.logCustom(LogCategory.IN_APP_PURCHASE, "Code: $paymentsCode; ${error?.message}$debugSuffix")
+        }
         errorMessage.trySend(Error(messageRes, error))
     }
 
@@ -518,10 +525,11 @@ class UpgradeDialogViewModel(
         onCycleSelected = { selectedCycle.value = it },
     )
 
-    private fun logToSentry(errorMessage: String?, throwable: Throwable?, paymentsCode: Int?) {
+    private fun logToSentry(errorMessage: String?, debugMessage: String?, throwable: Throwable?, paymentsCode: Int?) {
         val sentryMessage = buildList {
             if (paymentsCode != null) add("Payments code: $paymentsCode")
             if (errorMessage != null) add("Error message: $errorMessage")
+            if (debugMessage != null) add("Debug message: $debugMessage")
         }.joinToString("; ")
         Sentry.captureEvent(SentryEvent(OneClickPaymentError(sentryMessage, throwable)))
     }

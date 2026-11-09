@@ -36,7 +36,6 @@ fun shouldReportToSentry(throwable: Throwable?): Boolean = when(throwable) {
             PaymentExceptionCode.NETWORK_TOO_MANY_REQUESTS,
             PaymentExceptionCode.NETWORK_UNREACHABLE,
 
-            PaymentExceptionCode.STORE_CANCELED,
             PaymentExceptionCode.STORE_FETCH_PRODUCTS,
             PaymentExceptionCode.STORE_UNAVAILABLE,
 
