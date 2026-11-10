@@ -20,6 +20,9 @@
 package com.protonvpn.app.ui.planupgrade
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
 import app.cash.turbine.test
 import com.protonvpn.android.R
 import com.protonvpn.android.auth.usecase.CurrentUser
@@ -31,6 +34,7 @@ import com.protonvpn.android.promooffers.data.ApiNotificationOfferPanel
 import com.protonvpn.android.promooffers.data.ApiNotificationProductDetails
 import com.protonvpn.android.promooffers.data.ApiNotificationProductDetailsGoogle
 import com.protonvpn.android.promooffers.data.ApiNotificationTypes
+import com.protonvpn.android.telemetry.TelemetryEventData
 import com.protonvpn.android.telemetry.TelemetryFlowHelper
 import com.protonvpn.android.telemetry.UpgradeSource
 import com.protonvpn.android.telemetry.UpgradeTelemetry
@@ -62,11 +66,14 @@ import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.resetMain
@@ -74,6 +81,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import me.proton.android.payment.exception.PaymentException
+import me.proton.android.payment.exception.PaymentExceptionCode
 import me.proton.android.payment.product.fake.FakeGetProducts
 import me.proton.android.payment.purchase.fake.FakeObserveSessionState
 import me.proton.android.payment.purchase.fake.FakePurchaseProduct
@@ -88,6 +96,8 @@ import org.junit.Rule
 import org.junit.Test
 import java.util.Locale
 import kotlin.test.assertIs
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class UpgradeDialogViewModelTests {
@@ -106,6 +116,10 @@ class UpgradeDialogViewModelTests {
     private lateinit var testPurchaseProduct: FakePurchaseProduct
     private lateinit var testObservePurchaseState: FakeObserveSessionState
     private lateinit var testTelemetry: TestTelemetryReporter
+
+    private lateinit var appMovedToBackground: MutableSharedFlow<Unit>
+    private var loadPlansError: Throwable? = null
+    private var loadPlansDelay: Duration = Duration.ZERO
 
     private var isInAppAllowed = true
     private var awaitInAppAllowedCheck: suspend () -> Unit = {}
@@ -148,16 +162,24 @@ class UpgradeDialogViewModelTests {
             activeNonOnboardingNotificationsFlow = activeNotifications.map { it.filter { it.type != ApiNotificationTypes.TYPE_BUILTIN_UPSELL_ONBOARDING }},
             awaitNotificationsUpdate = { awaitNotificationsUpdate() },
         )
+        appMovedToBackground = MutableSharedFlow()
+        loadPlansError = null
+        loadPlansDelay = Duration.ZERO
         viewModel = UpgradeDialogViewModel(
             currentUser = currentUser,
             upgradeTelemetry = upgradeTelemetry,
             getUpgradeDialogPlansConfig = getUpgradeDialogPlansConfig,
-            loadSubscriptionPlans = loadSubscriptionPlans::invoke,
+            loadSubscriptionPlans = { selection ->
+                delay(loadPlansDelay)
+                loadPlansError?.let { throw it }
+                loadSubscriptionPlans(selection)
+            },
             purchaseProduct = testPurchaseProduct,
             observePaymentSessionState = testObservePurchaseState,
             userPlanManager = mockk(relaxed = true),
             saveMmpEvent = mockSaveMmpEvent,
             clock = { testScope.currentTime },
+            appMovedToBackground = appMovedToBackground,
         )
     }
 
@@ -365,6 +387,110 @@ class UpgradeDialogViewModelTests {
         assertEquals("upsell_price_display", event?.eventName)
         assertEquals("false", event?.dimensions["has_intro_price"])
         assertEquals("notificationRef", event?.dimensions["reference"])
+        assertEquals("<1s", event?.dimensions["time_to_price"])
+    }
+
+    @Test
+    fun `when prices fail to load and app goes to background then the reason is reported`() = testScope.runTest {
+        loadPlansError = PaymentException.StoreError(PaymentExceptionCode.STORE_UNAVAILABLE, Exception())
+        viewModel.loadBuiltinUpsellPlans(listOf(testPlanName))
+        appMovedToBackground.emit(Unit)
+        advanceUntilIdle()
+
+        val event = testTelemetry.collectedEvents.last()
+        assertEquals("upsell_price_not_displayed", event.eventName)
+        assertEquals("store_unavailable", event.dimensions["price_not_displayed_reason"])
+        assertEquals(PaymentExceptionCode.STORE_UNAVAILABLE.toString(), event.dimensions["error_code"])
+    }
+
+    @Test
+    fun `when plans have no prices and screen is closed then missing_prices is reported`() = testScope.runTest {
+        testGetProducts.setProductsToReturn(emptyList())
+        viewModel.loadBuiltinUpsellPlans(listOf(testPlanName))
+        clearViewModel()
+        advanceUntilIdle()
+
+        val event = testTelemetry.collectedEvents.last()
+        assertEquals("upsell_price_not_displayed", event.eventName)
+        assertEquals("missing_prices", event.dimensions["price_not_displayed_reason"])
+        assertEquals("n/a", event.dimensions["error_code"])
+    }
+
+    @Test
+    fun `when upgrade is disabled and app goes to background then purchases_disabled is reported`() =
+        testScope.runTest {
+            isInAppAllowed = false
+            viewModel.loadBuiltinUpsellPlans(listOf(testPlanName))
+            appMovedToBackground.emit(Unit)
+            advanceUntilIdle()
+
+            val event = testTelemetry.collectedEvents.last()
+            assertEquals("upsell_price_not_displayed", event.eventName)
+            assertEquals("purchases_disabled", event.dimensions["price_not_displayed_reason"])
+        }
+
+    @Test
+    fun `when screen is closed while prices are loading then closed_early is reported`() = testScope.runTest {
+        loadPlansDelay = 10.seconds
+        viewModel.loadBuiltinUpsellPlans(listOf(testPlanName))
+        advanceTimeBy(2.seconds)
+        clearViewModel()
+        advanceUntilIdle()
+
+        val event = testTelemetry.collectedEvents.last()
+        assertEquals("upsell_price_not_displayed", event.eventName)
+        assertEquals("closed_early", event.dimensions["price_not_displayed_reason"])
+        assertEquals("1-3s", event.dimensions["time_to_price"])
+    }
+
+    @Test
+    fun `upsell_price_not_displayed is reported only once per screen`() = testScope.runTest {
+        loadPlansError = PaymentException.NetworkError(PaymentExceptionCode.NETWORK_UNREACHABLE, Exception())
+        viewModel.loadBuiltinUpsellPlans(listOf(testPlanName))
+        appMovedToBackground.emit(Unit)
+        appMovedToBackground.emit(Unit)
+        clearViewModel()
+        advanceUntilIdle()
+
+        val notDisplayedEvents = testTelemetry.collectedEvents.filter { it.eventName == "upsell_price_not_displayed" }
+        assertEquals(1, notDisplayedEvents.size)
+        assertEquals("network_error", notDisplayedEvents.first().dimensions["price_not_displayed_reason"])
+    }
+
+    @Test
+    fun `when prices load after a failed attempt then only upsell_price_display is reported`() = testScope.runTest {
+        loadPlansError = PaymentException.NetworkError(PaymentExceptionCode.NETWORK_UNREACHABLE, Exception())
+        viewModel.loadBuiltinUpsellPlans(listOf(testPlanName))
+        loadPlansError = null
+        viewModel.reloadPlans()
+        appMovedToBackground.emit(Unit)
+        clearViewModel()
+        advanceUntilIdle()
+
+        val eventNames = testTelemetry.collectedEvents.map { it.eventName }
+        assertEquals(listOf("upsell_display", "upsell_price_display"), eventNames)
+    }
+
+    @Test
+    fun `when screen is closed before the upgrade flow starts then nothing is reported`() = testScope.runTest {
+        // E.g. the first paywall after login waits for the notifications update.
+        val notificationsUpdate = CompletableDeferred<Unit>()
+        awaitNotificationsUpdate = { notificationsUpdate.await() }
+        viewModel.loadBuiltinUpsellPlans(listOf(testPlanName))
+        clearViewModel()
+        advanceUntilIdle()
+
+        assertEquals(emptyList<TelemetryEventData>(), testTelemetry.collectedEvents)
+    }
+
+    private fun clearViewModel() {
+        val store = ViewModelStore()
+        val factory = object : ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : ViewModel> create(modelClass: Class<T>): T = viewModel as T
+        }
+        ViewModelProvider(store, factory)[UpgradeDialogViewModel::class.java]
+        store.clear()
     }
 
     @Test

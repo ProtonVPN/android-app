@@ -54,6 +54,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.UninstallModules
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.runTest
 import me.proton.android.payment.di.ScreenUseCaseModule
 import me.proton.android.payment.product.fake.FakeGetProducts
@@ -282,5 +283,6 @@ class UpgradeDialogViewModelInjector @Inject constructor(
         userPlanManager = userPlanManager,
         saveMmpEvent = saveMmpEvent,
         clock = clock,
+        appMovedToBackground = emptyFlow(),
     )
 }

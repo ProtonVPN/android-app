@@ -19,6 +19,7 @@
 
 package com.protonvpn.android.ui.planupgrade.usecase
 
+import com.protonvpn.android.telemetry.PriceNotDisplayedReason
 import me.proton.android.payment.exception.PaymentException
 import me.proton.android.payment.exception.PaymentExceptionCode
 
@@ -44,4 +45,13 @@ fun shouldReportToSentry(throwable: Throwable?): Boolean = when(throwable) {
     }
 
     else -> true
+}
+
+fun priceNotDisplayedReason(throwable: Throwable): PriceNotDisplayedReason = when (throwable) {
+    is PaymentException.StoreError ->
+        if (throwable.code == PaymentExceptionCode.STORE_UNAVAILABLE) PriceNotDisplayedReason.STORE_UNAVAILABLE
+        else PriceNotDisplayedReason.STORE_ERROR
+    is PaymentException.NetworkError -> PriceNotDisplayedReason.NETWORK_ERROR
+    is PaymentException.CoreError -> PriceNotDisplayedReason.PAYMENTS_ERROR
+    else -> PriceNotDisplayedReason.OTHER_ERROR
 }

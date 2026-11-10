@@ -31,6 +31,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 enum class UpgradeSource {
     ACCOUNT,
@@ -78,6 +79,19 @@ enum class UpgradeTrigger {
     val reportedName = name.lowercase()
 }
 
+enum class PriceNotDisplayedReason {
+    PURCHASES_DISABLED,
+    STORE_UNAVAILABLE,
+    STORE_ERROR,
+    NETWORK_ERROR,
+    PAYMENTS_ERROR,
+    MISSING_PRICES,
+    OTHER_ERROR,
+    CLOSED_EARLY;
+
+    val reportedName = name.lowercase()
+}
+
 @Singleton
 class UpgradeTelemetry @Inject constructor(
     private val commonDimensions: CommonDimensions,
@@ -108,11 +122,26 @@ class UpgradeTelemetry @Inject constructor(
         }
     }
 
-    fun onPricesLoaded(hasIntroPrices: Boolean) {
+    fun onPricesLoaded(hasIntroPrices: Boolean, timeToPrice: Duration) {
         helper.runSerially {
             currentUpgradeFlow?.update { it + Pair("has_intro_price", hasIntroPrices.toTelemetry()) }
             currentDimensions?.let {
-                event(eventData("upsell_price_display", it))
+                val dimensions = it + (KEY_TIME_TO_PRICE to timeToPriceBucket(timeToPrice))
+                event(eventData("upsell_price_display", dimensions))
+            }
+        }
+    }
+
+    // Report that the user left the upsell screen without seeing prices.
+    fun onPricesNotDisplayed(reason: PriceNotDisplayedReason, errorCode: Int?, timeToPrice: Duration) {
+        helper.runSerially {
+            currentDimensions?.let {
+                val dimensions = it + mapOf(
+                    "price_not_displayed_reason" to reason.reportedName,
+                    "error_code" to (errorCode?.toString() ?: NO_VALUE),
+                    KEY_TIME_TO_PRICE to timeToPriceBucket(timeToPrice),
+                )
+                event(eventData("upsell_price_not_displayed", dimensions))
             }
         }
     }
@@ -197,6 +226,13 @@ class UpgradeTelemetry @Inject constructor(
         }
     }
 
+    private fun timeToPriceBucket(timeToPrice: Duration): String = when {
+        timeToPrice < 1.seconds -> "<1s"
+        timeToPrice < 3.seconds -> "1-3s"
+        timeToPrice < 10.seconds -> "3-10s"
+        else -> ">10s"
+    }
+
     private class UpgradeFlow(
         private var dimensions: Map<String, String>,
         @param:WallClock private val clock: () -> Long
@@ -212,6 +248,7 @@ class UpgradeTelemetry @Inject constructor(
 
     companion object {
         private const val MEASUREMENT_GROUP = "vpn.any.upsell"
+        private const val KEY_TIME_TO_PRICE = "time_to_price"
         private val UPGRADE_FLOW_VALID_MS = TimeUnit.MINUTES.toMillis(10)
     }
 }

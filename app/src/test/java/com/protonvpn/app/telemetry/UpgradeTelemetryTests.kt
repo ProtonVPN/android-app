@@ -22,6 +22,7 @@ package com.protonvpn.app.telemetry
 import com.protonvpn.android.auth.usecase.CurrentUser
 import com.protonvpn.android.telemetry.DefaultCommonDimensions
 import com.protonvpn.android.telemetry.DefaultTelemetryReporter
+import com.protonvpn.android.telemetry.PriceNotDisplayedReason
 import com.protonvpn.android.telemetry.Telemetry
 import com.protonvpn.android.telemetry.TelemetryFlowHelper
 import com.protonvpn.android.telemetry.UpgradeSource
@@ -54,6 +55,7 @@ import org.junit.Test
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
@@ -148,7 +150,7 @@ class UpgradeTelemetryTests {
     @Test
     fun `modal_source and has_eligible_price are carried over to subsequent events`() = testScope.runTest {
         upgradeTelemetry.onUpgradeFlowStarted(UpgradeSource.NETSHIELD, UpgradeTrigger.SETTINGS, null)
-        upgradeTelemetry.onPricesLoaded(hasIntroPrices = true)
+        upgradeTelemetry.onPricesLoaded(hasIntroPrices = true, timeToPrice = 2.seconds)
         upgradeTelemetry.onUpgradeAttempt(UpgradeFlowType.REGULAR, null, null)
         upgradeTelemetry.onUpgradeSuccess("new_plan", UpgradeFlowType.REGULAR, PaymentCycle.Month(1))
 
@@ -174,6 +176,101 @@ class UpgradeTelemetryTests {
                     withArg { assertEquals("true", it["has_intro_price"]) }
                 )
             }
+        }
+    }
+
+    @Test
+    fun `time_to_price is reported only with upsell_price_display`() = testScope.runTest {
+        upgradeTelemetry.onUpgradeFlowStarted(UpgradeSource.NETSHIELD, UpgradeTrigger.SETTINGS, null)
+        upgradeTelemetry.onPricesLoaded(hasIntroPrices = false, timeToPrice = 2.seconds)
+        upgradeTelemetry.onUpgradeAttempt(UpgradeFlowType.REGULAR, null, null)
+        upgradeTelemetry.onUpgradeSuccess("new_plan", UpgradeFlowType.REGULAR, PaymentCycle.Month(1))
+
+        verify {
+            mockTelemetry.event(
+                UPSELL_GROUP,
+                "upsell_price_display",
+                emptyMap(),
+                withArg { assertEquals("1-3s", it["time_to_price"]) }
+            )
+            listOf("upsell_upgrade_attempt", "upsell_success").forEach { event ->
+                mockTelemetry.event(
+                    UPSELL_GROUP,
+                    event,
+                    emptyMap(),
+                    withArg { assertEquals(null, it["time_to_price"]) }
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `upsell_price_not_displayed event dimensions`() = testScope.runTest {
+        upgradeTelemetry.onUpgradeFlowStarted(UpgradeSource.NETSHIELD, UpgradeTrigger.SETTINGS, null)
+        upgradeTelemetry.onPricesNotDisplayed(PriceNotDisplayedReason.STORE_UNAVAILABLE, 305, 5.seconds)
+
+        verify {
+            mockTelemetry.event(
+                UPSELL_GROUP,
+                "upsell_price_not_displayed",
+                emptyMap(),
+                withArg {
+                    assertEquals("netshield", it["modal_source"])
+                    assertEquals("store_unavailable", it["price_not_displayed_reason"])
+                    assertEquals("305", it["error_code"])
+                    assertEquals("3-10s", it["time_to_price"])
+                }
+            )
+        }
+    }
+
+    @Test
+    fun `error_code is n_a when there is no payments error code`() = testScope.runTest {
+        upgradeTelemetry.onUpgradeFlowStarted(UpgradeSource.NETSHIELD, UpgradeTrigger.SETTINGS, null)
+        upgradeTelemetry.onPricesNotDisplayed(PriceNotDisplayedReason.CLOSED_EARLY, null, 500.milliseconds)
+
+        verify {
+            mockTelemetry.event(
+                UPSELL_GROUP,
+                "upsell_price_not_displayed",
+                emptyMap(),
+                withArg {
+                    assertEquals("closed_early", it["price_not_displayed_reason"])
+                    assertEquals("n/a", it["error_code"])
+                    assertEquals("<1s", it["time_to_price"])
+                }
+            )
+        }
+    }
+
+    @Test
+    fun `test time_to_price buckets`() = testScope.runTest {
+        upgradeTelemetry.onUpgradeFlowStarted(UpgradeSource.NETSHIELD, UpgradeTrigger.SETTINGS, null)
+        fun testCase(timeToPrice: Duration, expectedBucket: String) {
+            val dimensionsSlot = slot<Map<String, String>>()
+            every { mockTelemetry.event(any(), any(), any(), capture(dimensionsSlot)) } just runs
+            upgradeTelemetry.onPricesLoaded(hasIntroPrices = false, timeToPrice = timeToPrice)
+            assertEquals(expectedBucket, dimensionsSlot.captured["time_to_price"])
+        }
+
+        testCase(0.seconds, "<1s")
+        testCase(1.seconds - 1.milliseconds, "<1s")
+        testCase(1.seconds, "1-3s")
+        testCase(3.seconds - 1.milliseconds, "1-3s")
+        testCase(3.seconds, "3-10s")
+        testCase(10.seconds - 1.milliseconds, "3-10s")
+        testCase(10.seconds, ">10s")
+        testCase(5.minutes, ">10s")
+    }
+
+    @Test
+    fun `upsell_price_not_displayed more than 10 minutes after first event is ignored`() = testScope.runTest {
+        upgradeTelemetry.onUpgradeFlowStarted(UpgradeSource.NETSHIELD, UpgradeTrigger.SETTINGS, null)
+        fakeTime = 10.minutes.inWholeMilliseconds + 1
+        upgradeTelemetry.onPricesNotDisplayed(PriceNotDisplayedReason.CLOSED_EARLY, null, 10.minutes)
+
+        verify(exactly = 0) {
+            mockTelemetry.event(UPSELL_GROUP, "upsell_price_not_displayed", any(), any())
         }
     }
 
