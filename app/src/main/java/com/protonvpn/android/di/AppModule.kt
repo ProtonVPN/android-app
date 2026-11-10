@@ -84,6 +84,8 @@ import com.protonvpn.android.servers.UpdateServersWithBinaryStatusImpl
 import com.protonvpn.android.telemetry.CommonDimensions
 import com.protonvpn.android.telemetry.DefaultCommonDimensions
 import com.protonvpn.android.telemetry.DefaultTelemetryReporter
+import com.protonvpn.android.telemetry.IsCredentiallessUpsellVerificationExperimentEnabled
+import com.protonvpn.android.telemetry.IsCredentiallessUpsellVerificationExperimentEnabledImpl
 import com.protonvpn.android.telemetry.SettingsSnapshotScheduler
 import com.protonvpn.android.telemetry.SnapshotScheduler
 import com.protonvpn.android.telemetry.TelemetryReporter
@@ -122,6 +124,7 @@ import com.protonvpn.android.utils.AndroidSharedPreferencesProvider
 import com.protonvpn.android.utils.BuildConfigUtils
 import com.protonvpn.android.utils.DefaultLocaleProvider
 import com.protonvpn.android.utils.DefaultLocaleProviderImpl
+import com.protonvpn.android.utils.SentryIntegration
 import com.protonvpn.android.utils.SharedPreferencesProvider
 import com.protonvpn.android.vpn.CertStorageCrypto
 import com.protonvpn.android.vpn.CertStorageCryptoImpl
@@ -179,6 +182,10 @@ annotation class ElapsedRealtimeClock
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
 annotation class WallClock
+
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class InstallationId
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -311,6 +318,10 @@ object AppModuleProd {
 @Module
 @InstallIn(SingletonComponent::class)
 object AppModule {
+
+    @Provides
+    @InstallationId
+    fun provideInstallationId(): () -> String = SentryIntegration::getInstallationId
 
     @Provides
     fun provideAppTheme() = AppTheme { content ->
@@ -480,6 +491,11 @@ object AppModule {
         fun bindTvServerListForFreeUserEnabled(
             impl: IsTvHideServerListForFreeUserEnabledImpl
         ): IsTvHideServerListForFreeUserEnabled
+
+        @Binds
+        fun bindIsCredentiallessUpsellVerificationExperimentEnabled(
+            impl: IsCredentiallessUpsellVerificationExperimentEnabledImpl
+        ): IsCredentiallessUpsellVerificationExperimentEnabled
 
         @Binds
         fun bindIsMmpFeatureFlagEnabled(impl: IsMmpFeatureFlagEnabledImpl): IsMmpFeatureFlagEnabled

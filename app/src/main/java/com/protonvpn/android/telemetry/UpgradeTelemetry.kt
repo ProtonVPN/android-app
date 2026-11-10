@@ -20,12 +20,17 @@
 package com.protonvpn.android.telemetry
 
 import com.protonvpn.android.auth.usecase.CurrentUser
+import com.protonvpn.android.di.InstallationId
 import com.protonvpn.android.di.WallClock
 import com.protonvpn.android.redesign.CountryId
 import com.protonvpn.android.telemetry.CommonDimensions.Companion.NO_VALUE
 import com.protonvpn.android.ui.planupgrade.PaymentCycle
 import com.protonvpn.android.ui.planupgrade.UpgradeFlowType
 import com.protonvpn.android.utils.getValue
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -92,17 +97,63 @@ enum class PriceNotDisplayedReason {
     val reportedName = name.lowercase()
 }
 
+enum class AbTestCredentiallessUpsellVerification(val reportedValue: String) {
+    A("a"), B("b");
+
+    companion object {
+        fun fromInstallationId(installationId: String) =
+            if (installationId.hashCode() % 2 == 0) A else B
+    }
+}
+
 @Singleton
 class UpgradeTelemetry @Inject constructor(
+    private val mainScope: CoroutineScope,
     private val commonDimensions: CommonDimensions,
     private val currentUser: CurrentUser,
     @param:WallClock private val clock: () -> Long,
     telemetryHelperLazy: dagger.Lazy<TelemetryFlowHelper>,
+    private val isCredentiallessUpsellVerificationExperimentEnabled:
+        IsCredentiallessUpsellVerificationExperimentEnabled,
+    @param:InstallationId private val installationId: () -> String,
 ) {
     private val helper by telemetryHelperLazy
 
     private var currentUpgradeFlow: UpgradeFlow? = null
-    private val currentDimensions get() = currentUpgradeFlow?.getCurrentDimensions()
+    private val validUpgradeFlow: UpgradeFlow? get() = currentUpgradeFlow?.takeIf { it.timestamp + UPGRADE_FLOW_VALID_MS >= clock() }
+
+    // Group of the enrolled installation, null when not enrolled. It's only used to decide whether a new upgrade
+    // flow belongs to the experiment. Once a flow starts, its events are reported with the flow's group even if
+    // enrollment changes (e.g. credentialless user creates an account during the upgrade flow).
+    private var enrolledExperimentGroup: AbTestCredentiallessUpsellVerification? = null
+
+    fun start() {
+        isCredentiallessUpsellVerificationExperimentEnabled.observe()
+            .distinctUntilChanged()
+            .onEach { isEnabled ->
+                if (isEnabled) {
+                    onExperimentEnrolled()
+                } else {
+                    resetExperimentEnrollment()
+                }
+            }
+            .launchIn(mainScope)
+    }
+
+    private fun onExperimentEnrolled() {
+        helper.runSerially {
+            if (enrolledExperimentGroup != null) return@runSerially
+            val group = AbTestCredentiallessUpsellVerification.fromInstallationId(installationId())
+            enrolledExperimentGroup = group
+            eventExperiment("experiment_enrolled", emptyMap(), group)
+        }
+    }
+
+    private fun resetExperimentEnrollment() {
+        helper.runSerially {
+            enrolledExperimentGroup = null
+        }
+    }
 
     fun onUpgradeFlowStarted(
         upgradeSource: UpgradeSource,
@@ -117,17 +168,18 @@ class UpgradeTelemetry @Inject constructor(
                 countryId,
                 reference,
             )
-            currentUpgradeFlow = UpgradeFlow(dimensions, clock)
-            event(eventData("upsell_display", dimensions))
+            val flow = UpgradeFlow(dimensions, enrolledExperimentGroup, clock())
+            currentUpgradeFlow = flow
+            reportEvent("upsell_display", dimensions, flow)
         }
     }
 
     fun onPricesLoaded(hasIntroPrices: Boolean, timeToPrice: Duration) {
         helper.runSerially {
             currentUpgradeFlow?.update { it + Pair("has_intro_price", hasIntroPrices.toTelemetry()) }
-            currentDimensions?.let {
-                val dimensions = it + (KEY_TIME_TO_PRICE to timeToPriceBucket(timeToPrice))
-                event(eventData("upsell_price_display", dimensions))
+            validUpgradeFlow?.let { upgrade ->
+                val dimensions = upgrade.dimensions + (KEY_TIME_TO_PRICE to timeToPriceBucket(timeToPrice))
+                reportEvent("upsell_price_display", dimensions, upgrade)
             }
         }
     }
@@ -135,45 +187,65 @@ class UpgradeTelemetry @Inject constructor(
     // Report that the user left the upsell screen without seeing prices.
     fun onPricesNotDisplayed(reason: PriceNotDisplayedReason, errorCode: Int?, timeToPrice: Duration) {
         helper.runSerially {
-            currentDimensions?.let {
-                val dimensions = it + mapOf(
+            validUpgradeFlow?.let { upgrade ->
+                val dimensions = upgrade.dimensions + mapOf(
                     "price_not_displayed_reason" to reason.reportedName,
                     "error_code" to (errorCode?.toString() ?: NO_VALUE),
                     KEY_TIME_TO_PRICE to timeToPriceBucket(timeToPrice),
                 )
-                event(eventData("upsell_price_not_displayed", dimensions))
+                reportEvent("upsell_price_not_displayed", dimensions, upgrade)
             }
         }
     }
 
     fun onUpgradeAttempt(flowType: UpgradeFlowType, planId: String?, paymentCycle: PaymentCycle?) {
         helper.runSerially {
-            currentDimensions?.let { currentDimensions ->
-                val dimensions = currentDimensions + buildMap {
+            validUpgradeFlow?.let { upgrade ->
+                val dimensions = upgrade.dimensions + buildMap {
                     put("upgraded_user_plan", planId ?: NO_VALUE)
                     put("billing_cycle", paymentCycle.toTelemetryBillingCycleMonths() ?: NO_VALUE)
                 }
-                event(eventData("upsell_upgrade_attempt", dimensions.withFlowType(flowType)))
+                reportEvent("upsell_upgrade_attempt", dimensions.withFlowType(flowType), upgrade)
             }
         }
     }
 
     fun onUpgradeSuccess(newPlanId: String?, flowType: UpgradeFlowType, paymentCycle: PaymentCycle?) {
         helper.runSerially {
-            currentDimensions?.let { currentDimensions ->
+            validUpgradeFlow?.let { upgrade ->
                 val upgradedPlan = newPlanId ?: NO_VALUE
-                val dimensions = currentDimensions + mapOf(
+                val dimensions = upgrade.dimensions + mapOf(
                     "upgraded_user_plan" to upgradedPlan,
                     "billing_cycle" to (paymentCycle.toTelemetryBillingCycleMonths() ?: NO_VALUE),
                 )
                 currentUpgradeFlow = null
-                event(eventData("upsell_success", dimensions.withFlowType(flowType)))
+                reportEvent("upsell_success", dimensions.withFlowType(flowType), upgrade)
             }
         }
     }
 
-    private fun eventData(eventName: String, dimensions: Map<String, String>) =
-        TelemetryEventData(MEASUREMENT_GROUP, eventName, emptyMap(), dimensions)
+    private fun TelemetryFlowHelper.RunSeriallyScope.reportEvent(
+        eventName: String,
+        dimensions: Map<String, String>,
+        upgrade: UpgradeFlow,
+    ) {
+        event(measurementGroup = MEASUREMENT_GROUP, event = eventName, dimensions = dimensions)
+        if (upgrade.experimentGroupCredlessUpsell != null) {
+            eventExperiment(eventName, dimensions, upgrade.experimentGroupCredlessUpsell)
+        }
+    }
+
+    private fun TelemetryFlowHelper.RunSeriallyScope.eventExperiment(
+        eventName: String,
+        dimensions: Map<String, String>,
+        experimentGroup: AbTestCredentiallessUpsellVerification,
+    ) {
+        event(
+            measurementGroup = EXPERIMENT_CREDENTIALLESS_UPSELL_VERIFICATION_MEASUREMENT_GROUP,
+            event = eventName,
+            dimensions = dimensions + ("experiment_variant" to experimentGroup.reportedValue)
+        )
+    }
 
     private suspend fun createDimensions(
         upgradeSource: UpgradeSource,
@@ -234,21 +306,22 @@ class UpgradeTelemetry @Inject constructor(
     }
 
     private class UpgradeFlow(
-        private var dimensions: Map<String, String>,
-        @param:WallClock private val clock: () -> Long
+        private var dimensionsMap: Map<String, String>,
+        val experimentGroupCredlessUpsell: AbTestCredentiallessUpsellVerification?,
+        val timestamp: Long,
     ) {
-        private val timestamp = clock()
-
-        fun getCurrentDimensions() = dimensions.takeIf { timestamp + UPGRADE_FLOW_VALID_MS >= clock() }
+        val dimensions get() = dimensionsMap
 
         fun update(transform: (Map<String, String>) -> Map<String, String>) {
-            dimensions = transform(dimensions)
+            dimensionsMap = transform(dimensionsMap)
         }
     }
 
     companion object {
         private const val MEASUREMENT_GROUP = "vpn.any.upsell"
         private const val KEY_TIME_TO_PRICE = "time_to_price"
+        private const val EXPERIMENT_CREDENTIALLESS_UPSELL_VERIFICATION_MEASUREMENT_GROUP =
+            "vpn.any.experiment_credentialless_upsell_verification_202611"
         private val UPGRADE_FLOW_VALID_MS = TimeUnit.MINUTES.toMillis(10)
     }
 }

@@ -22,6 +22,7 @@ package com.protonvpn.app.telemetry
 import com.protonvpn.android.auth.usecase.CurrentUser
 import com.protonvpn.android.telemetry.DefaultCommonDimensions
 import com.protonvpn.android.telemetry.DefaultTelemetryReporter
+import com.protonvpn.android.telemetry.FakeIsCredentiallessUpsellVerificationExperimentEnabled
 import com.protonvpn.android.telemetry.PriceNotDisplayedReason
 import com.protonvpn.android.telemetry.Telemetry
 import com.protonvpn.android.telemetry.TelemetryFlowHelper
@@ -37,6 +38,7 @@ import com.protonvpn.test.shared.TestCurrentUserProvider
 import com.protonvpn.test.shared.TestUser
 import com.protonvpn.test.shared.createAccountUser
 import io.mockk.MockKAnnotations
+import io.mockk.MockKAssertScope
 import io.mockk.every
 import io.mockk.impl.annotations.MockK
 import io.mockk.just
@@ -49,6 +51,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import me.proton.core.auth.test.fake.FakeIsCredentialLessEnabled
 import me.proton.core.domain.entity.UserId
+import me.proton.core.user.domain.entity.Type
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
@@ -68,6 +71,8 @@ class UpgradeTelemetryTests {
     private var fakeTime: Long = 0L // It's not related to test scheduler's clock.
     private lateinit var testScope: TestScope
     private lateinit var testUserProvider: TestCurrentUserProvider
+    private lateinit var experimentFF: FakeIsCredentiallessUpsellVerificationExperimentEnabled
+    private var installationId = INSTALLATION_ID_B
     private val freeVpnUserAbControl = TestUser.freeUser.vpnUser.copy(userId = UserId("id1"))
 
     private lateinit var upgradeTelemetry: UpgradeTelemetry
@@ -79,6 +84,10 @@ class UpgradeTelemetryTests {
         fakeTime = 0
 
         every { mockTelemetry.event(UPSELL_GROUP, any(), any(), any()) } just runs
+        every { mockTelemetry.event(EXPERIMENT_GROUP, any(), any(), any()) } just runs
+
+        experimentFF = FakeIsCredentiallessUpsellVerificationExperimentEnabled(false)
+        installationId = INSTALLATION_ID_B
 
         testUserProvider = TestCurrentUserProvider(freeVpnUserAbControl, createAccountUser(createdAtUtc = 100L))
         val currentUser = CurrentUser(testUserProvider)
@@ -91,10 +100,13 @@ class UpgradeTelemetryTests {
         )
         val helper = TelemetryFlowHelper(testScope.backgroundScope, DefaultTelemetryReporter(mockTelemetry))
         upgradeTelemetry = UpgradeTelemetry(
+            mainScope = testScope.backgroundScope,
             commonDimensions = commonDimensions,
             currentUser = currentUser,
             clock = { fakeTime },
             telemetryHelperLazy = { helper },
+            isCredentiallessUpsellVerificationExperimentEnabled = experimentFF,
+            installationId = { installationId },
         )
     }
 
@@ -351,7 +363,200 @@ class UpgradeTelemetryTests {
         }
     }
 
+    @Test
+    fun `GIVEN experiment enabled WHEN user is credentialless THEN experiment events are reported`() =
+        testScope.runTest {
+            testUserProvider.user = credentiallessUser
+            experimentFF.setEnabled(true)
+            upgradeTelemetry.start()
+
+            runFullUpgradeFlow()
+
+            verify {
+                val assertVariantB = variantAssert("b")
+                mockTelemetry.event(EXPERIMENT_GROUP, "experiment_enrolled", any(), withArg(captureBlock = assertVariantB))
+                ALL_UPSELL_EVENTS.forEach { event ->
+                    mockTelemetry.event(EXPERIMENT_GROUP, event, any(), withArg(captureBlock = assertVariantB))
+                }
+            }
+        }
+
+    @Test
+    fun `GIVEN experiment enabled WHEN prices are not displayed THEN experiment event is reported`() =
+        testScope.runTest {
+            testUserProvider.user = credentiallessUser
+            experimentFF.setEnabled(true)
+            upgradeTelemetry.start()
+
+            upgradeTelemetry.onUpgradeFlowStarted(UpgradeSource.PROFILES, UpgradeTrigger.PROFILES)
+            upgradeTelemetry.onPricesNotDisplayed(PriceNotDisplayedReason.STORE_UNAVAILABLE, 305, 5.seconds)
+
+            verify {
+                mockTelemetry.event(
+                    EXPERIMENT_GROUP,
+                    "upsell_price_not_displayed",
+                    any(),
+                    withArg {
+                        assertEquals("b", it["experiment_variant"])
+                        assertEquals("store_unavailable", it["price_not_displayed_reason"])
+                    }
+                )
+            }
+        }
+
+    @Test
+    fun `GIVEN experiment enabled WHEN installation is in group A THEN variant a is reported`() =
+        testScope.runTest {
+            installationId = INSTALLATION_ID_A
+            testUserProvider.user = credentiallessUser
+            experimentFF.setEnabled(true)
+            upgradeTelemetry.start()
+
+            upgradeTelemetry.onUpgradeFlowStarted(UpgradeSource.PROFILES, UpgradeTrigger.PROFILES)
+
+            verify {
+                val assertVariantA = variantAssert("a")
+                mockTelemetry.event(EXPERIMENT_GROUP, "experiment_enrolled", any(), withArg(captureBlock = assertVariantA))
+                mockTelemetry.event(EXPERIMENT_GROUP, "upsell_display", any(), withArg(captureBlock = assertVariantA))
+            }
+        }
+
+    @Test
+    fun `GIVEN experiment enabled WHEN user is a paid user THEN experiment events are reported`() =
+        testScope.runTest {
+            testUserProvider.set(TestUser.plusUser.vpnUser, createAccountUser(createdAtUtc = 100L, type = Type.Proton))
+            experimentFF.setEnabled(true)
+            upgradeTelemetry.start()
+
+            runFullUpgradeFlow()
+
+            verify {
+                val assertVariantB = variantAssert("b")
+                mockTelemetry.event(EXPERIMENT_GROUP, "experiment_enrolled", any(), withArg(captureBlock = assertVariantB))
+                ALL_UPSELL_EVENTS.forEach { event ->
+                    mockTelemetry.event(EXPERIMENT_GROUP, event, any(), withArg(captureBlock = assertVariantB))
+                }
+            }
+        }
+
+    @Test
+    fun `GIVEN experiment disabled WHEN user is credentialless THEN no experiment events are reported`() =
+        testScope.runTest {
+            testUserProvider.user = credentiallessUser
+            upgradeTelemetry.start()
+
+            runFullUpgradeFlow()
+
+            verify(exactly = 0) { mockTelemetry.event(EXPERIMENT_GROUP, any(), any(), any()) }
+        }
+
+    @Test
+    fun `GIVEN flow started as credentialless WHEN user creates account during flow THEN events stay in experiment`() =
+        testScope.runTest {
+            testUserProvider.user = credentiallessUser
+            experimentFF.setEnabled(true)
+            upgradeTelemetry.start()
+
+            with(upgradeTelemetry) {
+                onUpgradeFlowStarted(UpgradeSource.PROFILES, UpgradeTrigger.PROFILES)
+                onPricesLoaded(hasIntroPrices = false, timeToPrice = 2.seconds)
+                onUpgradeAttempt(UpgradeFlowType.REGULAR, null, null)
+                testUserProvider.set(
+                    TestUser.plusUser.vpnUser.copy(userId = UserId("new id")),
+                    createAccountUser(id = UserId("new id"), type = Type.Proton)
+                )
+                onUpgradeSuccess("vpn2022", UpgradeFlowType.REGULAR, PaymentCycle.Month(1))
+            }
+
+            verify {
+                val assertVariantB = variantAssert("b")
+                ALL_UPSELL_EVENTS.forEach { event ->
+                    mockTelemetry.event(EXPERIMENT_GROUP, event, any(), withArg(captureBlock = assertVariantB))
+                }
+            }
+        }
+
+    @Test
+    fun `GIVEN flow started while enrolled WHEN feature flag is disabled during flow THEN events stay in experiment`() =
+        testScope.runTest {
+            testUserProvider.user = credentiallessUser
+            experimentFF.setEnabled(true)
+            upgradeTelemetry.start()
+
+            with(upgradeTelemetry) {
+                onUpgradeFlowStarted(UpgradeSource.PROFILES, UpgradeTrigger.PROFILES)
+                onPricesLoaded(hasIntroPrices = false, timeToPrice = 2.seconds)
+                experimentFF.setEnabled(false)
+                onUpgradeAttempt(UpgradeFlowType.REGULAR, null, null)
+                onUpgradeSuccess("vpn2022", UpgradeFlowType.REGULAR, PaymentCycle.Month(1))
+            }
+
+            verify {
+                val assertVariantB = variantAssert("b")
+                ALL_UPSELL_EVENTS.forEach { event ->
+                    mockTelemetry.event(EXPERIMENT_GROUP, event, any(), withArg(captureBlock = assertVariantB))
+                }
+            }
+        }
+
+    @Test
+    fun `GIVEN flow started while not enrolled WHEN experiment is enabled during flow THEN flow events are not in experiment`() =
+        testScope.runTest {
+            upgradeTelemetry.start()
+
+            with(upgradeTelemetry) {
+                onUpgradeFlowStarted(UpgradeSource.PROFILES, UpgradeTrigger.PROFILES)
+                experimentFF.setEnabled(true)
+                onPricesLoaded(hasIntroPrices = false, timeToPrice = 2.seconds)
+                onUpgradeAttempt(UpgradeFlowType.REGULAR, null, null)
+                onUpgradeSuccess("vpn2022", UpgradeFlowType.REGULAR, PaymentCycle.Month(1))
+            }
+
+            verify(exactly = 1) {
+                mockTelemetry.event(EXPERIMENT_GROUP, "experiment_enrolled", any(), any())
+            }
+            verify(exactly = 0) {
+                ALL_UPSELL_EVENTS.forEach { event ->
+                    mockTelemetry.event(EXPERIMENT_GROUP, event, any(), any())
+                }
+            }
+        }
+
+    @Test
+    fun `GIVEN enrolled WHEN enrollment is lost and regained THEN experiment_enrolled is reported again`() =
+        testScope.runTest {
+            testUserProvider.user = credentiallessUser
+            experimentFF.setEnabled(true)
+            upgradeTelemetry.start()
+
+            experimentFF.setEnabled(false)
+            experimentFF.setEnabled(true)
+
+            verify(exactly = 2) {
+                mockTelemetry.event(EXPERIMENT_GROUP, "experiment_enrolled", any(), withArg(captureBlock = variantAssert("b")))
+            }
+        }
+
+    private fun runFullUpgradeFlow() {
+        with(upgradeTelemetry) {
+            onUpgradeFlowStarted(UpgradeSource.PROFILES, UpgradeTrigger.PROFILES)
+            onPricesLoaded(hasIntroPrices = false, timeToPrice = 2.seconds)
+            onUpgradeAttempt(UpgradeFlowType.REGULAR, null, null)
+            onUpgradeSuccess("vpn2022", UpgradeFlowType.REGULAR, PaymentCycle.Month(1))
+        }
+    }
+
+    private fun variantAssert(expectedVariant: String): MockKAssertScope.(Map<String, String>) -> Unit =
+        { assertEquals(expectedVariant, it["experiment_variant"]) }
+
+    private val credentiallessUser = createAccountUser(createdAtUtc = 100L, type = Type.CredentialLess)
+
     companion object {
         private const val UPSELL_GROUP = "vpn.any.upsell"
+        private const val EXPERIMENT_GROUP = "vpn.any.experiment_credentialless_upsell_verification_202611"
+        private const val INSTALLATION_ID_A = "installation2"
+        private const val INSTALLATION_ID_B = "installation1"
+        private val ALL_UPSELL_EVENTS =
+            listOf("upsell_display", "upsell_price_display", "upsell_upgrade_attempt", "upsell_success")
     }
 }

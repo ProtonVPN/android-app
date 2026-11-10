@@ -34,6 +34,7 @@ import com.protonvpn.android.promooffers.data.ApiNotificationOfferPanel
 import com.protonvpn.android.promooffers.data.ApiNotificationProductDetails
 import com.protonvpn.android.promooffers.data.ApiNotificationProductDetailsGoogle
 import com.protonvpn.android.promooffers.data.ApiNotificationTypes
+import com.protonvpn.android.telemetry.FakeIsCredentiallessUpsellVerificationExperimentEnabled
 import com.protonvpn.android.telemetry.TelemetryEventData
 import com.protonvpn.android.telemetry.TelemetryFlowHelper
 import com.protonvpn.android.telemetry.UpgradeSource
@@ -148,10 +149,14 @@ class UpgradeDialogViewModelTests {
         testTelemetry = TestTelemetryReporter()
         val telemetryFlowHelper = TelemetryFlowHelper(testScope.backgroundScope, testTelemetry)
         val upgradeTelemetry = UpgradeTelemetry(
+            mainScope = testScope.backgroundScope,
             commonDimensions = FakeCommonDimensions(emptyMap()),
             currentUser = currentUser,
             clock = { testScope.currentTime },
             telemetryHelperLazy = { telemetryFlowHelper },
+            isCredentiallessUpsellVerificationExperimentEnabled =
+                FakeIsCredentiallessUpsellVerificationExperimentEnabled(false),
+            installationId = { "installation" },
         )
         coEvery { mockSaveMmpEvent(eventType = any()) } returns Unit
 
