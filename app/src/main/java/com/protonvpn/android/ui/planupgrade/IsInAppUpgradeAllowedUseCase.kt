@@ -35,5 +35,6 @@ class IsInAppUpgradeAllowedUseCase @Inject constructor(
 ) {
     suspend operator fun invoke() =
         // TODO: fix VPNAND-2632 and revert the FLAVOR check.
-        BuildConfig.FLAVOR_distribution == Constants.DISTRIBUTION_PLAYSTORE && (isTvIapEnabled() || !isTv()) && purchaseEnabled()
+        (BuildConfig.FLAVOR_distribution == Constants.DISTRIBUTION_PLAYSTORE || BuildConfig.FLAVOR_distribution == "dev")
+                && (isTvIapEnabled() || !isTv()) && purchaseEnabled()
 }
