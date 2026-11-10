@@ -46,9 +46,6 @@ class AppOpenMmpTracker @Inject constructor(
     private val saveMmpEvent: Lazy<SaveMmpEvent>,
 ) {
 
-    @Volatile
-    private var isAppMovedToBackground = false
-
     @OptIn(ExperimentalCoroutinesApi::class)
     fun start() {
         userSettings.telemetry
@@ -65,22 +62,20 @@ class AppOpenMmpTracker @Inject constructor(
 
     private fun onAppBackgrounded() {
         appFeaturesPrefs.get().lastAppInForegroundTimestamp = now()
-
-        isAppMovedToBackground = true
     }
 
     private fun onAppForegrounded() {
         mainScope.launch {
             val lastForegroundTimestamp = appFeaturesPrefs.get().lastAppInForegroundTimestamp
 
-            when {
-                lastForegroundTimestamp == null || !isAppMovedToBackground -> {
-                    saveMmpEvent.get().invoke(eventType = MmpEventType.Open)
-                }
+            val shouldSaveEvent = (lastForegroundTimestamp == null) ||
+                    (now() - lastForegroundTimestamp >= INACTIVITY_THRESHOLD_MILLIS)
 
-                now() - lastForegroundTimestamp >= INACTIVITY_THRESHOLD_MILLIS -> {
-                    saveMmpEvent.get().invoke(eventType = MmpEventType.Open, isSessionRestartRequired = true)
-                }
+            if (shouldSaveEvent) {
+                saveMmpEvent.get().invoke(
+                    eventType = MmpEventType.Open,
+                    isSessionRestartRequired = lastForegroundTimestamp != null,
+                )
             }
         }
     }

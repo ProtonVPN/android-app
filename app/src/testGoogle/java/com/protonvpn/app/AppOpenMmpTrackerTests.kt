@@ -127,33 +127,47 @@ class AppOpenMmpTrackerTests {
     }
 
     @Test
-    fun `GIVEN telemetry enabled WHEN app is open fresh THEN open event is saved`() = testScope.runTest {
+    fun `GIVEN telemetry enabled WHEN app starts cold within inactivity window THEN no event is saved`() = testScope.runTest {
         localUserSettingsFlow.value = LocalUserSettings.Default.copy(telemetry = true)
-        appFeaturesPrefs.lastAppInForegroundTimestamp = 1776772151562
+        appFeaturesPrefs.lastAppInForegroundTimestamp = currentTime
         appOpenMmpTracker.start()
-        val expectedEventType = MmpEventType.Open
 
         foregroundActivityFlow.value = activity
+        advanceUntilIdle()
+
+        coVerify(exactly = 0) {
+            mockSaveMmpEvent.invoke(eventType = any(), isSessionRestartRequired = any())
+        }
+    }
+
+    @Test
+    fun `GIVEN telemetry enabled WHEN app starts cold after inactivity window THEN open event restoring session is saved`() = testScope.runTest {
+        localUserSettingsFlow.value = LocalUserSettings.Default.copy(telemetry = true)
+        appFeaturesPrefs.lastAppInForegroundTimestamp = currentTime
+        advanceTimeBy(delayTimeMillis = 30.minutes.inWholeMilliseconds)
+        appOpenMmpTracker.start()
+
+        foregroundActivityFlow.value = activity
+        advanceUntilIdle()
 
         coVerify(exactly = 1) {
-            mockSaveMmpEvent.invoke(eventType = expectedEventType, isSessionRestartRequired = false)
+            mockSaveMmpEvent.invoke(eventType = MmpEventType.Open, isSessionRestartRequired = true)
         }
     }
 
     @Test
     fun `GIVEN telemetry enabled WHEN app comes from background to foreground before threshold THEN open event restoring session is not saved`() = testScope.runTest {
         localUserSettingsFlow.value = LocalUserSettings.Default.copy(telemetry = true)
+        appFeaturesPrefs.lastAppInForegroundTimestamp = null
         foregroundActivityFlow.value = activity
-        val lastAppInForegroundTimestamp = 1776767728299
-        appFeaturesPrefs.lastAppInForegroundTimestamp = lastAppInForegroundTimestamp
         appOpenMmpTracker.start()
+        advanceUntilIdle()
         val expectedEventType = MmpEventType.Open
 
         coVerify(exactly = 1) {
             mockSaveMmpEvent.invoke(eventType = expectedEventType, isSessionRestartRequired = false)
         }
 
-        advanceTimeBy(delayTimeMillis = lastAppInForegroundTimestamp)
         foregroundActivityFlow.value = null
         advanceTimeBy(delayTimeMillis = 29.minutes.inWholeMilliseconds)
         foregroundActivityFlow.value = activity
@@ -167,17 +181,16 @@ class AppOpenMmpTrackerTests {
     @Test
     fun `GIVEN telemetry enabled WHEN app comes from background to foreground after threshold THEN open event restoring session is saved`() = testScope.runTest {
         localUserSettingsFlow.value = LocalUserSettings.Default.copy(telemetry = true)
+        appFeaturesPrefs.lastAppInForegroundTimestamp = null
         foregroundActivityFlow.value = activity
-        val lastAppInForegroundTimestamp = 1776767728299
-        appFeaturesPrefs.lastAppInForegroundTimestamp = lastAppInForegroundTimestamp
         appOpenMmpTracker.start()
+        advanceUntilIdle()
         val expectedEventType = MmpEventType.Open
 
         coVerify(exactly = 1) {
             mockSaveMmpEvent.invoke(eventType = expectedEventType, isSessionRestartRequired = false)
         }
 
-        advanceTimeBy(delayTimeMillis = lastAppInForegroundTimestamp)
         foregroundActivityFlow.value = null
         advanceTimeBy(delayTimeMillis = 30.minutes.inWholeMilliseconds)
         foregroundActivityFlow.value = activity
