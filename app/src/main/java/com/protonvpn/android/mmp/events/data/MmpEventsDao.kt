@@ -37,6 +37,9 @@ abstract class MmpEventsDao {
     @Query("DELETE FROM mmpEvents")
     abstract suspend fun deleteAll()
 
+    @Query("DELETE FROM mmpEvents WHERE timestamp < :olderThanTimestamp")
+    abstract suspend fun deleteOlderThan(olderThanTimestamp: Long)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     abstract suspend fun insert(entity: MmpEventEntity)
 

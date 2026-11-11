@@ -30,6 +30,7 @@ import com.protonvpn.android.db.AppDatabase.Companion.buildDatabase
 import com.protonvpn.android.mmp.FakeIsMmpFeatureFlagEnabled
 import com.protonvpn.android.mmp.events.data.MmpEventsDao
 import com.protonvpn.android.mmp.events.usecases.GetMmpEvents
+import com.protonvpn.android.mmp.events.usecases.PurgeOldMmpEvents
 import com.protonvpn.android.mmp.events.usecases.ResetMmpEvents
 import com.protonvpn.android.mmp.events.usecases.SendMmpEvents
 import com.protonvpn.android.mmp.referrer.data.MmpReferrerStorage
@@ -50,6 +51,8 @@ import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -58,8 +61,10 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.days
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -156,6 +161,11 @@ class AppMmpObservabilityTests {
             mmpEventsDao = mmpEventsDao,
         )
 
+        val purgeOldMmpEvents = PurgeOldMmpEvents(
+            mmpEventsDao = mmpEventsDao,
+            now = testScope::currentTime,
+        )
+
         appMmpObservability = AppMmpObservability(
             isMmpFeatureFlagEnabled = isMmpEnabled,
             userSettings = userSettings,
@@ -163,6 +173,7 @@ class AppMmpObservabilityTests {
             sendMmpEvents = { sendMmpEvents },
             getMmpEvents = { getMmpEvents },
             resetMmpEvents = { resetMmpEvents },
+            purgeOldMmpEvents = { purgeOldMmpEvents },
             mainScope = testScope.backgroundScope,
         )
     }
@@ -270,6 +281,20 @@ class AppMmpObservabilityTests {
                 updateSpec = arrayOf(expectedPeriodicUpdateSpec),
             )
         }
+    }
+
+    @Test
+    fun `GIVEN events older than 30 days WHEN observability starts THEN stale events are purged and fresh events remain`() = testScope.runTest {
+        advanceTimeBy(delayTimeMillis = 40.days.inWholeMilliseconds)
+        val staleEntity = TestMmpEventEntity.create(id = 1, timestamp = currentTime - 31.days.inWholeMilliseconds)
+        val freshEntity = TestMmpEventEntity.create(id = 2, timestamp = currentTime - 1.days.inWholeMilliseconds)
+        mmpEventsDao.insert(entity = staleEntity)
+        mmpEventsDao.insert(entity = freshEntity)
+
+        appMmpObservability.start()
+
+        val remaining = mmpEventsDao.getAll()
+        assertEquals(expected = listOf(freshEntity), actual = remaining)
     }
 
 }
