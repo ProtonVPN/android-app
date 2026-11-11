@@ -89,7 +89,14 @@ import kotlinx.coroutines.yield
 import org.junit.Before
 import org.junit.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.flow.first
+
+private const val BUILT_IN_GH_SERVER_ID = "ghServerId"
+private const val DOWNLOADED_SERVER_ID = "serverId"
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class GuestHoleVpnConnectionManagerTests {
@@ -198,21 +205,88 @@ class GuestHoleVpnConnectionManagerTests {
             foregroundActivityTracker = foregroundActivityTracker,
             appFeaturesPrefs = AppFeaturesPrefs(MockSharedPreferencesProvider()),
             guestHoleSuppressor = mockk(relaxed = true),
-            builtInGuestHoles = { listOf(createServer("ghServerId", tier = 0)) },
+            builtInGuestHoles = { listOf(createServer(BUILT_IN_GH_SERVER_ID, tier = 0)) },
             notificationChannels = { mockk(relaxed = true) }
         )
-
-        // Can't use runBlocking because ServerManager uses testScope's StandardTestDispatcher, so it would deadlock.
-        testScope.launch {
-            serverManager.setServers(listOf(createServer("serverId", tier = 0)), null)
-        }
-        testScope.runCurrent()
+        guestHole.shuffler = { it }
+        coEvery { mockVpnErrorHandler.onServerNotAvailable(any()) } returns null
 
         ProtonLogger.setLogger(TestProtonLogger())
     }
 
+    private suspend fun setDownloadedServers(serverIds: List<String> = listOf(DOWNLOADED_SERVER_ID)) {
+        // A zero timestamp means "never downloaded", move the clock away from it.
+        testScope.advanceTimeBy(1.days)
+        serverManager.setServers(serverIds.map { createServer(it, tier = 0) }, "statusId")
+    }
+
+    // Only the built-in Guest Hole server connects, so tests don't depend on the order in which servers are tried.
+    private fun setupConnectingBackend() = setupMockBackend(
+        mockBackendProvider,
+        mockBackend,
+        connectAnswer = { params, selfState ->
+            yield()
+            selfState.value =
+                if (params.server.serverId == BUILT_IN_GH_SERVER_ID) VpnState.Connected else VpnState.Connecting
+        },
+        disconnectAnswer = { selfState -> selfState.value = VpnState.Disabled }
+    )
+
+    @Test
+    fun `when servers were never downloaded then Guest Hole connects without adding servers to the server list`() =
+        testScope.runTest {
+            setupConnectingBackend()
+
+            var connectedServerId: String? = null
+            guestHole.onAlternativesUnblock {
+                connectedServerId = vpnStateMonitor.connectionParams?.server?.serverId
+            }
+
+            runCurrent()
+            assertEquals(BUILT_IN_GH_SERVER_ID, connectedServerId)
+            assertTrue(serverManager.allServers.isEmpty())
+            assertFalse(serverManager.isDownloadedAtLeastOnce)
+            assertFalse(serverManager.hasCountriesFlow.first())
+        }
+
+    @Test
+    fun `even if servers are downloaded, builtin Guest Holes missing from the downloaded list can connect`() =
+        testScope.runTest {
+            setDownloadedServers()
+            setupConnectingBackend()
+
+            var connectedServerId: String? = null
+            guestHole.onAlternativesUnblock {
+                connectedServerId = vpnStateMonitor.connectionParams?.server?.serverId
+            }
+
+            runCurrent()
+            assertEquals(BUILT_IN_GH_SERVER_ID, connectedServerId)
+            assertEquals(listOf(DOWNLOADED_SERVER_ID), serverManager.allServers.map { it.serverId })
+        }
+
+    @Test
+    fun `even if servers are downloaded, builtin Guest Holes included in the downloaded list can connect`() =
+        testScope.runTest {
+            setDownloadedServers(listOf(DOWNLOADED_SERVER_ID, BUILT_IN_GH_SERVER_ID))
+            setupConnectingBackend()
+
+            var connectedServerId: String? = null
+            guestHole.onAlternativesUnblock {
+                connectedServerId = vpnStateMonitor.connectionParams?.server?.serverId
+            }
+
+            runCurrent()
+            assertEquals(BUILT_IN_GH_SERVER_ID, connectedServerId)
+            assertEquals(
+                setOf(DOWNLOADED_SERVER_ID, BUILT_IN_GH_SERVER_ID),
+                serverManager.allServers.mapTo(HashSet()) { it.serverId }
+            )
+        }
+
     @Test
     fun `connecting to VPN while GH is active cancels GH`() = testScope.runTest(timeout = 5.seconds) {
+        setDownloadedServers()
         setupMockBackend(
             mockBackendProvider,
             mockBackend,
@@ -239,6 +313,7 @@ class GuestHoleVpnConnectionManagerTests {
     fun `GH finishing as VPN connection is being prepared doesn't cancel the VPN connection`() = testScope.runTest {
         val prepareDelayMs = 200L
         val unblockCallDurationMs = 100L
+        setDownloadedServers()
         setupMockBackend(
             mockBackendProvider,
             mockBackend,

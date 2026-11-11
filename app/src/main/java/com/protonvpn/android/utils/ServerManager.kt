@@ -181,11 +181,12 @@ class ServerManager @Inject constructor(
         // The server list itself is not deleted.
     }
 
-    suspend fun setGuestHoleServers(serverList: List<Server>) {
-        DebugUtils.debugAssert("Guest hole servers can only be set when regular servers are not available") {
-            !isDownloadedAtLeastOnce
-        }
-        setServers(serverList, null)
+    /**
+     * These servers are used only as guest holes: they do not contribute towards making [hasCountriesFlow]` = true`,
+     * and they don't appear in the server list in the UI. But they do still resolve by ID in [getServerById].
+     */
+    fun setGuestHoleServers(serverList: List<Server>) {
+        guestHoleServers = serverList
     }
 
     fun getDownloadedServersForGuestHole(

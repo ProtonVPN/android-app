@@ -135,14 +135,15 @@ class GuestHole @Inject constructor(
     private suspend fun getGuestHoleServers(): List<Server> {
         serverManager.get().ensureLoaded()
         val builtInHoles = builtInGuestHoles.loadGuestHoles()
+        // Always store guest holes in serverManager (in a dedicated list), or they won't be resolvable by id
+        serverManager.get().setGuestHoleServers(builtInHoles)
+
         val holes = if (serverManager.get().isDownloadedAtLeastOnce) {
             // Mix downloaded and builtin servers
             shuffler(builtInHoles).take(GUEST_HOLE_SERVER_COUNT_MIXED) +
                 serverManager.get().getDownloadedServersForGuestHole(GUEST_HOLE_SERVER_COUNT_MIXED, PROTOCOL, emptyList())
         } else {
-            shuffler(builtInHoles).take(GUEST_HOLE_SERVER_COUNT).apply {
-                serverManager.get().setGuestHoleServers(this)
-            }
+            shuffler(builtInHoles).take(GUEST_HOLE_SERVER_COUNT)
         }
 
         return appFeaturesPrefs.lastSuccessfulGuestHoleServerId?.let { id ->
