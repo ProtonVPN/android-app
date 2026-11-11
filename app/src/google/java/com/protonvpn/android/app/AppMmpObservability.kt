@@ -41,6 +41,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
 
 @Reusable
 class AppMmpObservability @Inject constructor(
@@ -85,6 +86,7 @@ class AppMmpObservability @Inject constructor(
                         updateSpec = arrayOf(
                             PeriodicUpdateSpec(
                                 intervalMs = sendMmpEventsIntervalMillis,
+                                intervalFailureMs = sendFailureMmpEventsIntervalMillis,
                                 conditions = emptySet(),
                             ),
                         ),
@@ -107,6 +109,8 @@ class AppMmpObservability @Inject constructor(
         private const val UPDATE_MMP_EVENTS_ACTION_ID = "update_mmp_events"
 
         private val sendMmpEventsIntervalMillis = 1.days.inWholeMilliseconds
+
+        private val sendFailureMmpEventsIntervalMillis = 1.hours.inWholeMilliseconds
 
     }
 

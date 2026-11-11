@@ -95,6 +95,7 @@ class AppMmpObservabilityTests {
 
     private val expectedPeriodicUpdateSpec = PeriodicUpdateSpec(
         intervalMs = 86_400_000,
+        intervalFailureMs = 3_600_000,
         conditions = emptySet(),
     )
 
