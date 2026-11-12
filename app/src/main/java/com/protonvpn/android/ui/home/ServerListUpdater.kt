@@ -37,6 +37,7 @@ import com.protonvpn.android.auth.usecase.CurrentUser
 import com.protonvpn.android.logging.LogCategory
 import com.protonvpn.android.logging.ProtonLogger
 import com.protonvpn.android.models.vpn.UserLocation
+import com.protonvpn.android.servers.ServerManager2
 import com.protonvpn.android.servers.UpdateLoadsFromApi
 import com.protonvpn.android.servers.UpdateServerListFromApi
 import com.protonvpn.android.servers.api.ServersCountResponse
@@ -58,9 +59,11 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 import me.proton.core.network.domain.ApiResult
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
@@ -101,6 +104,7 @@ class ServerListUpdater @Inject constructor(
     remoteConfig: ServerListUpdaterRemoteConfig,
     private val updateServerListFromApi: UpdateServerListFromApi,
     private val updateLoadsFromApi: UpdateLoadsFromApi,
+    serverManager: ServerManager2,
 ) {
     val ipAddress = prefs.ipAddressFlow
 
@@ -177,6 +181,19 @@ class ServerListUpdater @Inject constructor(
                 updateServerList(forceFreshUpdate = true)
             }
             .launchIn(scope)
+
+        // A logged-in user without a server list at startup means that the previous update has failed: report it as
+        // an error so that the UI offers a retry instead of showing the loading state until the next periodic update
+        // (can be hours away). compareAndSet: don't override the state of an update started in the meantime.
+        scope.launch {
+            val hasServers = serverManager.hasAnyCountryFlow.first() || serverManager.hasAnyGatewaysFlow.first()
+            if (!hasServers && loggedIn.first()) {
+                updateState.compareAndSet(
+                    UpdateState.Idle(null),
+                    UpdateState.Idle(UpdateServerListFromApi.Result.Error(null))
+                )
+            }
+        }
     }
 
     private fun ServerListUpdaterRemoteConfig.Config.listUpdateSpec() = buildList {

@@ -23,11 +23,15 @@ import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import com.protonvpn.android.api.GuestHole
 import com.protonvpn.android.api.ProtonApiRetroFit
 import com.protonvpn.android.appconfig.periodicupdates.PeriodicUpdateManager
+import com.protonvpn.android.appconfig.periodicupdates.UpdateState
 import com.protonvpn.android.auth.usecase.CurrentUser
+import com.protonvpn.android.models.vpn.ConnectionParams
 import com.protonvpn.android.models.vpn.UserLocation
 import com.protonvpn.android.models.vpn.data.LogicalsMetadata
+import com.protonvpn.android.redesign.vpn.AnyConnectIntent
 import com.protonvpn.android.servers.Server
 import com.protonvpn.android.servers.ServersDataManager
+import com.protonvpn.android.servers.ServerManager2
 import com.protonvpn.android.servers.UpdateServerListFromApi
 import com.protonvpn.android.servers.api.LogicalServer
 import com.protonvpn.android.servers.api.LogicalsResponse
@@ -50,20 +54,24 @@ import com.protonvpn.test.shared.MockSharedPreferencesProvider
 import com.protonvpn.test.shared.TestCurrentUserProvider
 import com.protonvpn.test.shared.TestDispatcherProvider
 import com.protonvpn.test.shared.TestUser
+import com.protonvpn.test.shared.createGetSmartProtocols
 import com.protonvpn.test.shared.createLogicalServer
 import com.protonvpn.test.shared.createServer
 import io.mockk.Called
 import io.mockk.MockKAnnotations
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.impl.annotations.MockK
 import io.mockk.impl.annotations.RelaxedMockK
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -121,6 +129,7 @@ class ServerListUpdaterTests {
     private lateinit var runWhileGettingServerList: () -> Unit
 
     private lateinit var serverListUpdater: ServerListUpdater
+    private lateinit var createServerListUpdater: (loggedIn: Flow<Boolean>) -> ServerListUpdater
 
     @Before
     fun setup() {
@@ -171,22 +180,26 @@ class ServerListUpdaterTests {
             fakeUpdateWithBinaryStatus,
             getTruncationMustHaveIds,
         )
-        serverListUpdater = ServerListUpdater(
-            scope = testScope.backgroundScope,
-            api = mockApi,
-            currentUser = currentUser,
-            vpnStateMonitor = vpnStateMonitor,
-            userPlanManager = mockPlanManager,
-            prefs = serverListUpdaterPrefs,
-            getNetZone = getNetZone,
-            guestHole = guestHole,
-            periodicUpdateManager = mockPeriodicUpdateManager,
-            loggedIn = emptyFlow(),
-            inForeground = emptyFlow(),
-            remoteConfig = remoteConfig,
-            updateServerListFromApi = updateServerListFromApi,
-            updateLoadsFromApi = mockk(relaxed = true),
-        )
+        createServerListUpdater = { loggedIn ->
+            ServerListUpdater(
+                scope = testScope.backgroundScope,
+                api = mockApi,
+                currentUser = currentUser,
+                vpnStateMonitor = vpnStateMonitor,
+                userPlanManager = mockPlanManager,
+                prefs = serverListUpdaterPrefs,
+                getNetZone = getNetZone,
+                guestHole = guestHole,
+                periodicUpdateManager = mockPeriodicUpdateManager,
+                loggedIn = loggedIn,
+                inForeground = emptyFlow(),
+                remoteConfig = remoteConfig,
+                updateServerListFromApi = updateServerListFromApi,
+                updateLoadsFromApi = mockk(relaxed = true),
+                serverManager = ServerManager2(serverManager, createGetSmartProtocols()),
+            )
+        }
+        serverListUpdater = createServerListUpdater(flowOf(false))
     }
 
     @Test
@@ -271,6 +284,21 @@ class ServerListUpdaterTests {
         coVerify {
             mockApi.getServerList(any(), any(), any(), mustHaveIDs = setOf("1", "2", "3"))
         }
+    }
+
+    @Test
+    fun `when logged in user has no servers on start then update state is error`() = testScope.runTest {
+        val updater = createServerListUpdater(flowOf(true))
+
+        assertEquals(
+            UpdateState.Idle<UpdateServerListFromApi.Result>(UpdateServerListFromApi.Result.Error(null)),
+            updater.updateState.value
+        )
+    }
+
+    @Test
+    fun `when user is not logged in on start then update state is not error`() = testScope.runTest {
+        assertEquals(UpdateState.Idle<UpdateServerListFromApi.Result>(null), serverListUpdater.updateState.value)
     }
 
     private fun List<Server>.toIds() = mapTo(HashSet()) { it.serverId }
