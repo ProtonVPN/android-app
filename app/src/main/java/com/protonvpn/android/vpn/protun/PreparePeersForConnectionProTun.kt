@@ -77,7 +77,8 @@ class PreparePeersForConnectionProTun(
                     requireNotNull(domain.publicKeyX25519),
                     0,
                     server.serverId,
-                    exitLabel = null // not used for v1
+                    exitLabel = null, // not used for v1
+                    serverName = domain.entryDomain,
                 )
             }
         }

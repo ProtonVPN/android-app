@@ -62,7 +62,7 @@ class PreparePeersForConnectionProTunTests {
             ))
         )
         val protocols = setOf(TransmissionProtocol.UDP, TransmissionProtocol.TLS)
-        val (_, peers) = prepare(server, protocols)!!
+        val (domain, peers) = prepare(server, protocols)!!
         assertEquals(
             listOf(Peer(
                 address = InetAddress.getByName("1.1.1.1"),
@@ -73,7 +73,8 @@ class PreparePeersForConnectionProTunTests {
                 publicKeyX25519Base64 = server.connectingDomains.first().publicKeyX25519!!,
                 0,
                 server.serverId,
-                null
+                null,
+                serverName = domain.entryDomain,
             )),
             peers
         )
@@ -91,7 +92,7 @@ class PreparePeersForConnectionProTunTests {
             ))
         )
         val protocols = setOf(TransmissionProtocol.UDP, TransmissionProtocol.TCP, TransmissionProtocol.TLS)
-        val (_, peers) = prepare(server, protocols)!!
+        val (domain, peers) = prepare(server, protocols)!!
         val publicKey = server.connectingDomains.first().publicKeyX25519!!
         assertEquals(
             setOf(
@@ -104,7 +105,8 @@ class PreparePeersForConnectionProTunTests {
                     publicKeyX25519Base64 = publicKey,
                     0,
                     server.serverId,
-                    null
+                    null,
+                    serverName = domain.entryDomain
                 ),
                 Peer(
                     address = InetAddress.getByName("2.2.2.2"),
@@ -114,7 +116,8 @@ class PreparePeersForConnectionProTunTests {
                     publicKeyX25519Base64 = publicKey,
                     0,
                     server.serverId,
-                    null
+                    null,
+                    serverName = domain.entryDomain
                 )
             ),
             peers.toSet()
