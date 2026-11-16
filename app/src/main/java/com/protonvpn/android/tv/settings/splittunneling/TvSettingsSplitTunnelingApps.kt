@@ -49,6 +49,7 @@ import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -84,6 +85,8 @@ fun TvSettingsSplitTunnelingAppsRoute(
     viewModel: TvSettingsSplitTunnelingAppsVM = hiltViewModel()
 ) {
     val viewState = viewModel.viewState.collectAsStateWithLifecycle().value
+    val iconSizePx = with(LocalDensity.current) { 24.dp.roundToPx() }
+    LaunchedEffect(iconSizePx) { viewModel.setIconSizePx(iconSizePx) }
     TvSettingsSplitTunnelingApps(
         mode = mode,
         viewState = viewState,

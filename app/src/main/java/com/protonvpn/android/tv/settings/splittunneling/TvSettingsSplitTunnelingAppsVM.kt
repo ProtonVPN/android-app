@@ -61,6 +61,10 @@ class TvSettingsSplitTunnelingAppsVM @Inject constructor(
         helper.toggleLoadSystemApps()
     }
 
+    fun setIconSizePx(iconSizePx: Int) {
+        helper.setIconSizePx(iconSizePx)
+    }
+
     fun addApp(item: LabeledItem) {
         updateApps(mode) { apps -> apps + item.id }
     }

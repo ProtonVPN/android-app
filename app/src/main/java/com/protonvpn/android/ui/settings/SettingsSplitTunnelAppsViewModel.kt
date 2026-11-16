@@ -69,6 +69,10 @@ class SettingsSplitTunnelAppsViewModel @Inject constructor(
         helper.toggleLoadSystemApps()
     }
 
+    fun setIconSizePx(iconSizePx: Int) {
+        helper.setIconSizePx(iconSizePx)
+    }
+
     fun addApp(item: LabeledItem) {
         selectedPackages.value += item.id
     }

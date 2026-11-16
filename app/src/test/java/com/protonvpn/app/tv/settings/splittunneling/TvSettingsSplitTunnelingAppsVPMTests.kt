@@ -202,7 +202,7 @@ class TvSettingsSplitTunnelingAppsVPMTests {
             TestDispatcherProvider(testDispatcher),
             mockAppsProvider,
             userSettingsManager,
-        )
+        ).apply { setIconSizePx(24) }
     }
 
     private fun pkg(appName: String) = requireNotNull(appNames.entries.find { (_, name) -> name == appName }).key

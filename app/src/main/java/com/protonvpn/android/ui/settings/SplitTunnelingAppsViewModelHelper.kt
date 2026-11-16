@@ -19,7 +19,6 @@
 
 package com.protonvpn.android.ui.settings
 
-import android.content.res.Resources
 import com.protonvpn.android.components.InstalledAppsProvider
 import com.protonvpn.android.utils.sortedByLocaleAware
 import kotlinx.coroutines.CoroutineScope
@@ -29,6 +28,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
@@ -38,9 +38,6 @@ import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import me.proton.core.util.kotlin.DispatcherProvider
-import kotlin.math.roundToInt
-
-private const val APP_ICON_SIZE_DP = 24
 
 class SplitTunnelingAppsViewModelHelper(
     viewModelScope: CoroutineScope,
@@ -66,6 +63,7 @@ class SplitTunnelingAppsViewModelHelper(
     }
 
     private val shouldLoadSystemApps = MutableStateFlow(false)
+    private val iconSizePxFlow = MutableStateFlow<Int?>(null)
 
     private val regularAppPackages = flow {
         emit(installedAppsProvider.getInstalledInternetApps(true, forTv))
@@ -139,12 +137,15 @@ class SplitTunnelingAppsViewModelHelper(
         shouldLoadSystemApps.update { !it }
     }
 
+    /** Set by the UI, which knows the density. Loading apps waits until it's set. */
+    fun setIconSizePx(iconSizePx: Int) {
+        iconSizePxFlow.value = iconSizePx
+    }
+
     private suspend fun loadApps(packageNames: List<String>): List<LabeledItem> {
         if (packageNames.isEmpty()) return emptyList()
 
-        // Here we can only access the system density, which may differ from the window's (e.g. multi-display), but it
-        // only affects the bitmap resolution.
-        val iconSizePx = (APP_ICON_SIZE_DP * Resources.getSystem().displayMetrics.density).roundToInt()
+        val iconSizePx = iconSizePxFlow.filterNotNull().first()
         return installedAppsProvider.getAppInfos(iconSizePx, packageNames).map {
             LabeledItem(
                 id = it.packageName,

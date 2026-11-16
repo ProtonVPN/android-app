@@ -41,11 +41,13 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -83,6 +85,8 @@ class SettingsSplitTunnelAppsActivity : SaveableSettingsActivity<SettingsSplitTu
         setContent {
             VpnTheme {
                 val state by viewModel.viewState.collectAsStateWithLifecycle()
+                val iconSizePx = with(LocalDensity.current) { 24.dp.roundToPx() }
+                LaunchedEffect(iconSizePx) { viewModel.setIconSizePx(iconSizePx) }
                 SplitTunnelingApps(
                     mode = mode,
                     viewState = state,
