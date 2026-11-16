@@ -26,6 +26,7 @@ import com.protonvpn.android.redesign.CountryId
 import com.protonvpn.android.settings.data.EffectiveCurrentUserSettings
 import com.protonvpn.android.telemetry.CommonDimensions.Companion.NO_VALUE
 import com.protonvpn.android.telemetry.experiments.ExperimentEnrollmentPrefs
+import com.protonvpn.android.telemetry.experiments.experimentVariant
 import com.protonvpn.android.ui.planupgrade.PaymentCycle
 import com.protonvpn.android.ui.planupgrade.UpgradeFlowType
 import com.protonvpn.android.utils.flatMapLatestNotNull
@@ -103,11 +104,6 @@ enum class PriceNotDisplayedReason {
 
 enum class AbTestCredentiallessUpsellVerification(val reportedValue: String) {
     A("a"), B("b");
-
-    companion object {
-        fun fromInstallationId(installationId: String) =
-            if (installationId.hashCode() % 2 == 0) A else B
-    }
 }
 
 @Singleton
@@ -161,7 +157,7 @@ class UpgradeTelemetry @Inject constructor(
         helper.runSerially {
             if (enrolledExperimentGroup != null) return@runSerially
             val measurementGroup = EXPERIMENT_CREDENTIALLESS_UPSELL_VERIFICATION_MEASUREMENT_GROUP
-            val experimentGroup = AbTestCredentiallessUpsellVerification.fromInstallationId(installationId())
+            val experimentGroup = experimentVariant<AbTestCredentiallessUpsellVerification>(installationId(), measurementGroup)
             enrolledExperimentGroup = experimentGroup
 
             // Report enrollment once per installation, not on every app start.

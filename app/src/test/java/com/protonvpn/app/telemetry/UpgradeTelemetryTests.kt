@@ -644,8 +644,9 @@ class UpgradeTelemetryTests {
     companion object {
         private const val UPSELL_GROUP = "vpn.any.upsell"
         private const val EXPERIMENT_GROUP = "vpn.any.experiment_credentialless_upsell_verification_202611"
-        private const val INSTALLATION_ID_A = "installation2"
-        private const val INSTALLATION_ID_B = "installation1"
+        // Variants for EXPERIMENT_GROUP, see assignExperimentVariant.
+        private const val INSTALLATION_ID_A = "3f2b8c1e-7a4d-4e9b-8c2f-1d5a6b7c8e90"
+        private const val INSTALLATION_ID_B = "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d"
         private val ALL_UPSELL_EVENTS =
             listOf("upsell_display", "upsell_price_display", "upsell_upgrade_attempt", "upsell_success")
     }
