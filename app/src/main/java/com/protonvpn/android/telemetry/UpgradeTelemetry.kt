@@ -23,11 +23,15 @@ import com.protonvpn.android.auth.usecase.CurrentUser
 import com.protonvpn.android.di.InstallationId
 import com.protonvpn.android.di.WallClock
 import com.protonvpn.android.redesign.CountryId
+import com.protonvpn.android.settings.data.EffectiveCurrentUserSettings
 import com.protonvpn.android.telemetry.CommonDimensions.Companion.NO_VALUE
+import com.protonvpn.android.telemetry.experiments.ExperimentEnrollmentPrefs
 import com.protonvpn.android.ui.planupgrade.PaymentCycle
 import com.protonvpn.android.ui.planupgrade.UpgradeFlowType
+import com.protonvpn.android.utils.flatMapLatestNotNull
 import com.protonvpn.android.utils.getValue
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -116,6 +120,8 @@ class UpgradeTelemetry @Inject constructor(
     private val isCredentiallessUpsellVerificationExperimentEnabled:
         IsCredentiallessUpsellVerificationExperimentEnabled,
     @param:InstallationId private val installationId: () -> String,
+    private val experimentEnrollmentPrefs: ExperimentEnrollmentPrefs,
+    private val effectiveCurrentUserSettings: EffectiveCurrentUserSettings,
 ) {
     private val helper by telemetryHelperLazy
 
@@ -128,10 +134,21 @@ class UpgradeTelemetry @Inject constructor(
     private var enrolledExperimentGroup: AbTestCredentiallessUpsellVerification? = null
 
     fun start() {
-        isCredentiallessUpsellVerificationExperimentEnabled.observe()
+        // Telemetry drops events while it's disabled, so record enrollment as reported only when the event
+        // can actually be sent. If telemetry is enabled later, enrollment is reported then.
+        // Enrollment is reported only for a logged in user, so that it always has the user dimensions.
+        currentUser.vpnUserFlow
+            .flatMapLatestNotNull {
+                combine(
+                    isCredentiallessUpsellVerificationExperimentEnabled.observe(),
+                    effectiveCurrentUserSettings.telemetry,
+                ) { isEnabled, isTelemetryEnabled ->
+                    isEnabled && isTelemetryEnabled
+                }
+            }
             .distinctUntilChanged()
-            .onEach { isEnabled ->
-                if (isEnabled) {
+            .onEach { isEnrolled ->
+                if (isEnrolled) {
                     onExperimentEnrolled()
                 } else {
                     resetExperimentEnrollment()
@@ -143,9 +160,14 @@ class UpgradeTelemetry @Inject constructor(
     private fun onExperimentEnrolled() {
         helper.runSerially {
             if (enrolledExperimentGroup != null) return@runSerially
-            val group = AbTestCredentiallessUpsellVerification.fromInstallationId(installationId())
-            enrolledExperimentGroup = group
-            eventExperiment("experiment_enrolled", emptyMap(), group)
+            val measurementGroup = EXPERIMENT_CREDENTIALLESS_UPSELL_VERIFICATION_MEASUREMENT_GROUP
+            val experimentGroup = AbTestCredentiallessUpsellVerification.fromInstallationId(installationId())
+            enrolledExperimentGroup = experimentGroup
+
+            // Report enrollment once per installation, not on every app start.
+            if (experimentEnrollmentPrefs.markEnrolled(measurementGroup)) {
+                eventExperiment("experiment_enrolled", createBasicUpsellDimensions(), experimentGroup)
+            }
         }
     }
 

@@ -34,12 +34,15 @@ import com.protonvpn.android.promooffers.data.ApiNotificationOfferPanel
 import com.protonvpn.android.promooffers.data.ApiNotificationProductDetails
 import com.protonvpn.android.promooffers.data.ApiNotificationProductDetailsGoogle
 import com.protonvpn.android.promooffers.data.ApiNotificationTypes
+import com.protonvpn.android.settings.data.EffectiveCurrentUserSettings
+import com.protonvpn.android.settings.data.LocalUserSettings
 import com.protonvpn.android.telemetry.FakeIsCredentiallessUpsellVerificationExperimentEnabled
 import com.protonvpn.android.telemetry.TelemetryEventData
 import com.protonvpn.android.telemetry.TelemetryFlowHelper
 import com.protonvpn.android.telemetry.UpgradeSource
 import com.protonvpn.android.telemetry.UpgradeTelemetry
 import com.protonvpn.android.telemetry.UpgradeTrigger
+import com.protonvpn.android.telemetry.experiments.ExperimentEnrollmentPrefs
 import com.protonvpn.android.ui.planupgrade.PaymentCycle
 import com.protonvpn.android.ui.planupgrade.PaymentRecurrence
 import com.protonvpn.android.ui.planupgrade.PlanCycle
@@ -53,6 +56,7 @@ import com.protonvpn.android.utils.formatPrice
 import com.protonvpn.mocks.FakeCommonDimensions
 import com.protonvpn.mocks.TestTelemetryReporter
 import com.protonvpn.test.shared.ApiNotificationTestHelper.mockOffer
+import com.protonvpn.test.shared.MockSharedPreferencesProvider
 import com.protonvpn.test.shared.TestCurrentUserProvider
 import com.protonvpn.test.shared.TestIapConstants
 import com.protonvpn.test.shared.TestVpnUser
@@ -71,6 +75,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -157,6 +162,8 @@ class UpgradeDialogViewModelTests {
             isCredentiallessUpsellVerificationExperimentEnabled =
                 FakeIsCredentiallessUpsellVerificationExperimentEnabled(false),
             installationId = { "installation" },
+            experimentEnrollmentPrefs = ExperimentEnrollmentPrefs(MockSharedPreferencesProvider()),
+            effectiveCurrentUserSettings = EffectiveCurrentUserSettings(testScope.backgroundScope, flowOf(LocalUserSettings.Default)),
         )
         coEvery { mockSaveMmpEvent(eventType = any()) } returns Unit
 

@@ -20,6 +20,8 @@
 package com.protonvpn.app.telemetry
 
 import com.protonvpn.android.auth.usecase.CurrentUser
+import com.protonvpn.android.settings.data.EffectiveCurrentUserSettings
+import com.protonvpn.android.settings.data.LocalUserSettings
 import com.protonvpn.android.telemetry.DefaultCommonDimensions
 import com.protonvpn.android.telemetry.DefaultTelemetryReporter
 import com.protonvpn.android.telemetry.FakeIsCredentiallessUpsellVerificationExperimentEnabled
@@ -29,6 +31,7 @@ import com.protonvpn.android.telemetry.TelemetryFlowHelper
 import com.protonvpn.android.telemetry.UpgradeSource
 import com.protonvpn.android.telemetry.UpgradeTelemetry
 import com.protonvpn.android.telemetry.UpgradeTrigger
+import com.protonvpn.android.telemetry.experiments.ExperimentEnrollmentPrefs
 import com.protonvpn.android.ui.home.ServerListUpdaterPrefs
 import com.protonvpn.android.ui.planupgrade.PaymentCycle
 import com.protonvpn.android.ui.planupgrade.UpgradeFlowType
@@ -46,6 +49,7 @@ import io.mockk.runs
 import io.mockk.slot
 import io.mockk.verify
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -73,6 +77,10 @@ class UpgradeTelemetryTests {
     private lateinit var testUserProvider: TestCurrentUserProvider
     private lateinit var experimentFF: FakeIsCredentiallessUpsellVerificationExperimentEnabled
     private var installationId = INSTALLATION_ID_B
+    private lateinit var experimentEnrollmentPrefs: ExperimentEnrollmentPrefs
+    private lateinit var currentUser: CurrentUser
+    private lateinit var commonDimensions: DefaultCommonDimensions
+    private lateinit var userSettingsFlow: MutableStateFlow<LocalUserSettings>
     private val freeVpnUserAbControl = TestUser.freeUser.vpnUser.copy(userId = UserId("id1"))
 
     private lateinit var upgradeTelemetry: UpgradeTelemetry
@@ -90,16 +98,23 @@ class UpgradeTelemetryTests {
         installationId = INSTALLATION_ID_B
 
         testUserProvider = TestCurrentUserProvider(freeVpnUserAbControl, createAccountUser(createdAtUtc = 100L))
-        val currentUser = CurrentUser(testUserProvider)
+        currentUser = CurrentUser(testUserProvider)
+        experimentEnrollmentPrefs = ExperimentEnrollmentPrefs(MockSharedPreferencesProvider())
+        userSettingsFlow = MutableStateFlow(LocalUserSettings.Default)
 
-        val commonDimensions = DefaultCommonDimensions(
+        commonDimensions = DefaultCommonDimensions(
             currentUser,
             VpnStateMonitor(),
             ServerListUpdaterPrefs(MockSharedPreferencesProvider()),
             FakeIsCredentialLessEnabled(true)
         )
+        upgradeTelemetry = createUpgradeTelemetry()
+    }
+
+    // Each call simulates a new app process; experimentEnrollmentPrefs is shared, like persistent storage.
+    private fun createUpgradeTelemetry(): UpgradeTelemetry {
         val helper = TelemetryFlowHelper(testScope.backgroundScope, DefaultTelemetryReporter(mockTelemetry))
-        upgradeTelemetry = UpgradeTelemetry(
+        return UpgradeTelemetry(
             mainScope = testScope.backgroundScope,
             commonDimensions = commonDimensions,
             currentUser = currentUser,
@@ -107,6 +122,8 @@ class UpgradeTelemetryTests {
             telemetryHelperLazy = { helper },
             isCredentiallessUpsellVerificationExperimentEnabled = experimentFF,
             installationId = { installationId },
+            experimentEnrollmentPrefs = experimentEnrollmentPrefs,
+            effectiveCurrentUserSettings = EffectiveCurrentUserSettings(testScope.backgroundScope, userSettingsFlow),
         )
     }
 
@@ -523,17 +540,90 @@ class UpgradeTelemetryTests {
         }
 
     @Test
-    fun `GIVEN enrolled WHEN enrollment is lost and regained THEN experiment_enrolled is reported again`() =
+    fun `GIVEN enrolled WHEN enrollment is lost and regained THEN experiment_enrolled is reported once`() =
         testScope.runTest {
-            testUserProvider.user = credentiallessUser
             experimentFF.setEnabled(true)
             upgradeTelemetry.start()
 
             experimentFF.setEnabled(false)
             experimentFF.setEnabled(true)
+            runFullUpgradeFlow()
 
-            verify(exactly = 2) {
+            verify(exactly = 1) {
                 mockTelemetry.event(EXPERIMENT_GROUP, "experiment_enrolled", any(), withArg(captureBlock = variantAssert("b")))
+            }
+            verify {
+                ALL_UPSELL_EVENTS.forEach { event ->
+                    mockTelemetry.event(EXPERIMENT_GROUP, event, any(), withArg(captureBlock = variantAssert("b")))
+                }
+            }
+        }
+
+    @Test
+    fun `GIVEN enrolled WHEN app is restarted THEN experiment_enrolled is not reported again`() =
+        testScope.runTest {
+            experimentFF.setEnabled(true)
+            upgradeTelemetry.start()
+
+            val restartedUpgradeTelemetry = createUpgradeTelemetry()
+            restartedUpgradeTelemetry.start()
+            with(restartedUpgradeTelemetry) {
+                onUpgradeFlowStarted(UpgradeSource.PROFILES, UpgradeTrigger.PROFILES)
+                onUpgradeAttempt(UpgradeFlowType.REGULAR, null, null)
+            }
+
+            verify(exactly = 1) {
+                mockTelemetry.event(EXPERIMENT_GROUP, "experiment_enrolled", any(), any())
+            }
+            verify {
+                listOf("upsell_display", "upsell_upgrade_attempt").forEach { event ->
+                    mockTelemetry.event(EXPERIMENT_GROUP, event, any(), withArg(captureBlock = variantAssert("b")))
+                }
+            }
+        }
+
+    @Test
+    fun `GIVEN telemetry disabled WHEN enrolled THEN experiment_enrolled is reported once telemetry is enabled`() =
+        testScope.runTest {
+            userSettingsFlow.value = LocalUserSettings.Default.copy(telemetry = false)
+            experimentFF.setEnabled(true)
+            upgradeTelemetry.start()
+
+            verify(exactly = 0) { mockTelemetry.event(EXPERIMENT_GROUP, "experiment_enrolled", any(), any()) }
+
+            userSettingsFlow.value = LocalUserSettings.Default.copy(telemetry = true)
+            userSettingsFlow.value = LocalUserSettings.Default.copy(telemetry = false)
+            userSettingsFlow.value = LocalUserSettings.Default.copy(telemetry = true)
+
+            verify(exactly = 1) {
+                mockTelemetry.event(EXPERIMENT_GROUP, "experiment_enrolled", any(), withArg(captureBlock = variantAssert("b")))
+            }
+        }
+
+    @Test
+    fun `GIVEN user logged out WHEN experiment enabled THEN experiment_enrolled is reported after login`() =
+        testScope.runTest {
+            testUserProvider.set(null, null)
+            experimentFF.setEnabled(true)
+            upgradeTelemetry.start()
+
+            verify(exactly = 0) { mockTelemetry.event(EXPERIMENT_GROUP, "experiment_enrolled", any(), any()) }
+
+            // Log in: the account user is available before the VPN user.
+            testUserProvider.user = createAccountUser(createdAtUtc = 100L)
+            testUserProvider.vpnUser = freeVpnUserAbControl
+
+            verify(exactly = 1) {
+                mockTelemetry.event(
+                    EXPERIMENT_GROUP,
+                    "experiment_enrolled",
+                    any(),
+                    withArg {
+                        assertEquals("b", it["experiment_variant"])
+                        assertEquals("free", it["user_plan"])
+                        assertEquals("0", it["days_since_account_creation"])
+                    }
+                )
             }
         }
 
