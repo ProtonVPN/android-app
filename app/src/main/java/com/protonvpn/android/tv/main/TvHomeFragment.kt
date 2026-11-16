@@ -77,7 +77,7 @@ import com.protonvpn.android.tv.upsell.TvUpsellActivity
 import com.protonvpn.android.tv.upsell.TvUpsellContent
 import com.protonvpn.android.utils.AndroidUtils.isRtl
 import com.protonvpn.android.utils.CountryTools
-import com.protonvpn.android.utils.ViewUtils.toPx
+import com.protonvpn.android.utils.ViewUtils.dpToPx
 import com.protonvpn.android.utils.relativePadding
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineStart
@@ -365,10 +365,10 @@ class TvHomeFragment : BaseTvBrowseFragment() {
             rowView.rowContent.clipToOutline = true
             if (requireActivity().isRtl()) {
                 rowView.rowContent.fadingRightEdge = true
-                rowView.rowContent.fadingRightEdgeLength = ROW_FADING_EDGE_DP.toPx()
+                rowView.rowContent.fadingRightEdgeLength = rowView.rowContent.dpToPx(ROW_FADING_EDGE_DP)
             } else {
                 rowView.rowContent.fadingLeftEdge = true
-                rowView.rowContent.fadingLeftEdgeLength = ROW_FADING_EDGE_DP.toPx()
+                rowView.rowContent.fadingLeftEdgeLength = rowView.rowContent.dpToPx(ROW_FADING_EDGE_DP)
             }
             rowView.rowContent.setHasFixedSize(false)
             return RowViewHolder(rowView, this)

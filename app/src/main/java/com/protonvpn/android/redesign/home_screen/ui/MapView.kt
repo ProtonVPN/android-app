@@ -44,7 +44,6 @@ import com.protonvpn.android.tv.main.RenderedMap
 import com.protonvpn.android.tv.main.TvMapRenderer
 import com.protonvpn.android.tv.main.translateNewToOldMapCoordinates
 import com.protonvpn.android.tv.main.translateRegionPointToMapCoordinates
-import com.protonvpn.android.utils.ViewUtils.toPx
 import com.protonvpn.android.utils.inCoordsOf
 import com.protonvpn.android.utils.scale
 import com.protonvpn.android.utils.withPadding
@@ -157,25 +156,25 @@ class MapView @JvmOverloads constructor(
     }
 
     private fun innerPinRadius(elapsedS: Float, stage: CountryHighlight?) : Float? {
-        if (!animate || stage == CountryHighlight.CONNECTED) return INNER_PIN_SIZE
+        if (!animate || stage == CountryHighlight.CONNECTED) return innerPinSize
 
         if (elapsedS < INNER_PIN_START_DELAY_S) return null
         val stageS = elapsedS - INNER_PIN_START_DELAY_S
         return if (stageS < INNER_PIN_SHOW_DURATION_S)
-            INNER_PIN_SIZE * pinInterpolator.getInterpolation(stageS / INNER_PIN_SHOW_DURATION_S)
+            innerPinSize * pinInterpolator.getInterpolation(stageS / INNER_PIN_SHOW_DURATION_S)
         else
-            INNER_PIN_SIZE
+            innerPinSize
     }
 
     private fun outerPinRadius(elapsedS: Float, stage: CountryHighlight?) : Float? {
-        if (!animate) return OUTER_PIN_FULL_SIZE
+        if (!animate) return outerPinFullSize
 
         val startDelay = if (stage == CountryHighlight.CONNECTED) 0f else OUTER_PIN_START_DELAY_S
         if (elapsedS < startDelay) return null
         val stageS = elapsedS - startDelay
         return if (stageS < OUTER_PIN_SHOW_DURATION_S) {
             // Showing
-            OUTER_PIN_FULL_SIZE * pinInterpolator.getInterpolation(stageS / OUTER_PIN_SHOW_DURATION_S)
+            outerPinFullSize * pinInterpolator.getInterpolation(stageS / OUTER_PIN_SHOW_DURATION_S)
         } else {
             // Pulsing
             val pulseStageS = (stageS - OUTER_PIN_SHOW_DURATION_S) % OUTER_PIN_PULSE_DURATION_S
@@ -187,8 +186,8 @@ class MapView @JvmOverloads constructor(
                 // Shrinking phase
                 1f - pinInterpolator.getInterpolation(pulseStageS / halfPulse)
             }
-            val diff = OUTER_PIN_FULL_SIZE - OUTER_PIN_SMALL_SIZE
-            OUTER_PIN_SMALL_SIZE + diff * size
+            val diff = outerPinFullSize - outerPinSmallSize
+            outerPinSmallSize + diff * size
         }
     }
 
@@ -267,6 +266,10 @@ class MapView @JvmOverloads constructor(
         targetRenderData = RenderData(newRegion, newPins, highlightStage, id)
     }
 
+    private val outerPinFullSize get() = 48 * resources.displayMetrics.density
+    private val outerPinSmallSize get() = 32 * resources.displayMetrics.density
+    private val innerPinSize get() = 12 * resources.displayMetrics.density
+
     companion object {
         const val BITMAP_MAX_PIXELS = 5_000_000 // ~2.7k
 
@@ -276,10 +279,6 @@ class MapView @JvmOverloads constructor(
         const val OUTER_PIN_START_DELAY_S = 0.7f
         const val OUTER_PIN_SHOW_DURATION_S = 1f
         const val OUTER_PIN_PULSE_DURATION_S = 3f
-
-        val OUTER_PIN_FULL_SIZE = 48.toPx().toFloat()
-        val OUTER_PIN_SMALL_SIZE = 32.toPx().toFloat()
-        val INNER_PIN_SIZE = 12.toPx().toFloat()
     }
 }
 

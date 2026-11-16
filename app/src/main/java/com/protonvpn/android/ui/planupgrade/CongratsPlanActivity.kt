@@ -33,7 +33,7 @@ import com.protonvpn.android.base.ui.theme.enableEdgeToEdgeVpn
 import com.protonvpn.android.components.BaseActivityV2
 import com.protonvpn.android.databinding.ActivityCongratsPlanBinding
 import com.protonvpn.android.utils.Constants
-import com.protonvpn.android.utils.ViewUtils.toPx
+import com.protonvpn.android.utils.ViewUtils.dpToPx
 import com.protonvpn.android.utils.ViewUtils.viewBinding
 import com.protonvpn.android.utils.applySystemBarInsets
 import dagger.hilt.android.AndroidEntryPoint
@@ -104,8 +104,8 @@ class CongratsPlanActivity : BaseActivityV2() {
 
     private fun setupEdgeToEdge() = with(binding) {
         applySystemBarInsets(root) { _, insets ->
-            fragmentContent.updatePadding(top = 24.toPx() + insets.top)
-            root.updatePadding(bottom = 16.toPx() + insets.bottom)
+            fragmentContent.updatePadding(top = root.dpToPx(24) + insets.top)
+            root.updatePadding(bottom = root.dpToPx(16) + insets.bottom)
         }
     }
 

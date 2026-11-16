@@ -22,7 +22,6 @@ import android.animation.Animator
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
-import android.content.res.Resources
 import android.graphics.Rect
 import android.os.Build
 import android.util.TypedValue
@@ -52,7 +51,7 @@ import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.Target
 import com.google.android.material.color.MaterialColors
 import com.protonvpn.android.R
-import com.protonvpn.android.utils.ViewUtils.toPx
+import com.protonvpn.android.utils.ViewUtils.dpToPx
 import kotlin.math.roundToInt
 
 object ViewUtils {
@@ -100,15 +99,12 @@ object ViewUtils {
         }
     }
 
-    private fun convertDpToPixel(dp: Int): Int =
-            (dp * Resources.getSystem().displayMetrics.density).roundToInt()
-
-    fun convertPixelsToDp(px: Int): Float =
-            px.toFloat() / Resources.getSystem().displayMetrics.density
-
-    fun Int.toPx(): Int = convertDpToPixel(this)
-
-    fun Int.toDp(): Float = convertPixelsToDp(this)
+    /**
+     * Uses the view's density, which matches the display the view's window is on. Don't use `Resources.getSystem()` or
+     * an application context for this: they may report a different display's density (e.g. multi-display setups).
+     * In Compose use `LocalDensity` instead.
+     */
+    fun View.dpToPx(dp: Int): Int = (dp * resources.displayMetrics.density).roundToInt()
 }
 
 fun LottieAnimationView.onAnimationEnd(onEnd: (Animator?) -> Unit) =
@@ -169,7 +165,7 @@ fun View.getThemeColorId(@AttrRes attr: Int): Int = context.getThemeColorId(attr
 
 fun View.setMinSizeTouchDelegate() {
     doOnLayout {
-        val minSizePx = 48.toPx()
+        val minSizePx = dpToPx(48)
         val rect = Rect()
         getHitRect(rect)
 

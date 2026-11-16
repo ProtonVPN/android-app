@@ -40,7 +40,7 @@ import com.protonvpn.android.databinding.InfoFreeCountryItemBinding
 import com.protonvpn.android.telemetry.UpgradeTrigger
 import com.protonvpn.android.ui.planupgrade.UpgradeDialogLauncherVM
 import com.protonvpn.android.utils.CountryTools
-import com.protonvpn.android.utils.ViewUtils.toPx
+import com.protonvpn.android.utils.ViewUtils.dpToPx
 import me.proton.core.compose.theme.ProtonTheme
 import me.proton.core.compose.theme.subheadlineNorm
 import me.proton.core.presentation.utils.onClick
@@ -107,10 +107,12 @@ private fun FreeConnectionsInfoBinding.setupViews(
         item.imageFlag.outlineProvider = object: ViewOutlineProvider() {
             override fun getOutline(view: View?, outline: android.graphics.Outline?) {
                 val dyDp = (FLAG_WIDTH_DP - FLAG_HEIGHT_DP) / 2
-                outline?.setRoundRect(
-                    Rect(0, dyDp.toPx(), FLAG_WIDTH_DP.toPx(), (FLAG_WIDTH_DP - dyDp).toPx()),
-                    4.toPx().toFloat()
-                )
+                with (item.imageFlag) {
+                    outline?.setRoundRect(
+                        Rect(0, dpToPx(dyDp), dpToPx(FLAG_WIDTH_DP), dpToPx(FLAG_WIDTH_DP - dyDp)),
+                        dpToPx(4).toFloat()
+                    )
+                }
             }
         }
         item.imageFlag.clipToOutline = true

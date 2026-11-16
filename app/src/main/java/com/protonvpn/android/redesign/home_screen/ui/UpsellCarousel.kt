@@ -36,12 +36,13 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -56,7 +57,6 @@ import com.protonvpn.android.base.ui.optional
 import com.protonvpn.android.base.ui.rtlMirror
 import com.protonvpn.android.telemetry.UpgradeSource
 import com.protonvpn.android.utils.Constants
-import com.protonvpn.android.utils.ViewUtils.toDp
 import me.proton.core.compose.theme.ProtonTheme
 import kotlin.math.roundToInt
 
@@ -138,7 +138,7 @@ fun HomeUpsellCarousel(
     val pageScope = remember(state.roundedServerCount, state.countryCount) {
         PageScope(state.roundedServerCount, state.countryCount)
     }
-    var minHeight by remember { mutableFloatStateOf(0F) }
+    var minHeight by remember { mutableIntStateOf(0) }
     val pages = remember { createPages() }
     HorizontalPager(
         state = rememberPagerState { pages.size },
@@ -147,11 +147,11 @@ fun HomeUpsellCarousel(
         pageSize = UpsellCarouselPageSize,
         beyondViewportPageCount = pages.size,
         verticalAlignment = Alignment.Top,
-        modifier = modifier.onGloballyPositioned { minHeight = it.size.height.toDp() },
+        modifier = modifier.onGloballyPositioned { minHeight = it.size.height },
     ) { pageIndex ->
         val pageSizeModifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = minHeight.dp)
+            .heightIn(min = with(LocalDensity.current) { minHeight.toDp() })
         val page = pages[pageIndex]
         with(page) {
             pageScope.content(
