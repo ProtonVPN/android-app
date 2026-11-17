@@ -54,30 +54,7 @@
     *;
 }
 
-# R8 class merging bug: release_tests crashed at app startup with
-# "VerifyError: Verifier rejected class eo.k6: ... eo.k6.v0(int, int, l1.m)
-# failed to verify: ... returning 'Reference: androidx.compose.ui.graphics.
-# vector.VectorPainter', but expected from declaration 'Reference: l2.a'".
-# Deobfuscating with the mapping.txt in that build showed the merged method
-# body was androidx.compose.ui.res.PainterResources_androidKt.painterResource().
-# R8 had merged it into an unrelated synthetic class together with other
-# library/app code and narrowed its declared return type incorrectly, which
-# ART's verifier then rejects when the class is loaded. Keeping this class
-# prevents R8 from merging/optimizing it this way.
--keep class androidx.compose.ui.res.PainterResources_androidKt {
-    *;
-}
-
 ### END: R8 bugs
-
-# ProcessLifecycleOwner
-# release_tests crash when ProcessLifecycleOwner is not excluded from obfuscation.
-# Perhaps it's because we have some dependencies that were built with old lifecycle library (esp. Sentry).
-# Can be re-evaluated later.
--keep class androidx.lifecycle.ProcessLifecycleOwner {
-    *;
-}
--keep class androidx.lifecycle.ProcessLifecycleOwner$*
 
 # Keep kotlinx serializable classes.
 -keep @kotlinx.serialization.Serializable public class * {

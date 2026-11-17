@@ -18,19 +18,22 @@ These tests serve two purposes:
 ```
 - Run the tests
 
-With Test Orchestrator that clears app data between tests:
+The test app instruments itself (not Proton VPN) and drives the app with UiAutomator, so
+the app under test runs unmodified in its own process. Because of this the orchestrator's
+`clearPackageData` option would clear the test app's data, not Proton VPN's. Clear the app's
+data manually when needed:
 
 ```
-adb shell 'CLASSPATH=$(pm path androidx.test.services) app_process / \
- androidx.test.services.shellexecutor.ShellMain am instrument -w \
- -e clearPackageData true \
- -e class com.protonvpn.android.release_tests.suites.AllTests \
- -e targetInstrumentation com.protonvpn.android.release_tests/androidx.test.runner.AndroidJUnitRunner \
- androidx.test.orchestrator/.AndroidTestOrchestrator'
+adb shell pm clear ch.protonvpn.android.dev
 ```
 
-Directly run single test (`testSignIn` in the example below):  
-(app state is preserved between tests but it's faster, use for running single tests)
+Run all tests:
+
+```
+adb shell am instrument -w -e class com.protonvpn.android.release_tests.suites.AllTests com.protonvpn.android.release_tests/androidx.test.runner.AndroidJUnitRunner
+```
+
+Run a single test (`testSignIn` in the example below):
 ```
 adb shell am instrument -w -e class com.protonvpn.android.release_tests.tests.smoke.SmokeTest#testSignIn com.protonvpn.android.release_tests/androidx.test.runner.AndroidJUnitRunner
 ```

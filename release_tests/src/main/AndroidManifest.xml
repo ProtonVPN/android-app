@@ -32,10 +32,16 @@
 
     </application>
 
-    <!-- Target a dummy process to prevent instrumentation from attaching to any process.
-         Attaching to a R8-optimized build sometimes leads to crashes. -->
+    <!-- Needed to launch the app under test. -->
+    <queries>
+        <package android:name="ch.protonvpn.android.dev" />
+    </queries>
+
+    <!-- The tests instrument only themselves and drive the app with UiAutomator.
+         The R8-optimized app runs in its own process, as in production: instrumenting
+         it would load the app and this APK into one class loader and the
+         (unobfuscated) library classes from this APK conflict with the app's. -->
     <instrumentation android:name="androidx.test.runner.AndroidJUnitRunner"
-        android:targetPackage="ch.protonvpn.android.dev"
-        android:targetProcesses="nonexistent"
+        android:targetPackage="com.protonvpn.android.release_tests"
         android:label="Release tests for ProtonVPN" />
 </manifest>
