@@ -482,7 +482,7 @@
     <string name="upsell_panel_general_benefit_server">Choose your server</string>
     <string name="upsell_panel_general_benefit_shows">Watch your shows from any country</string>
     <string name="upsell_panel_general_benefit_speed">Server speed</string>
-    <string name="upsell_panel_general_benefit_speed_standard">Standardowy</string>
+    <string name="upsell_panel_general_benefit_speed_standard">Standardowa</string>
     <string name="upsell_panel_general_benefit_speed_highest">Najwyższa</string>
     <string name="upsell_panel_adv_customization_title">Fine-tune your connection</string>
     <string name="upsell_panel_adv_customization_description">Allow LAN connections, set a custom DNS, and choose your NAT type. The advanced controls, all on Plus.</string>
@@ -1653,7 +1653,7 @@
     <plurals name="connection_details_days">
         <item quantity="one">%1$d dzień</item>
         <item quantity="few">%1$d dni</item>
-        <item quantity="many">%1$d dnia</item>
+        <item quantity="many">%1$d dni</item>
         <item quantity="other">%1$d dnia</item>
     </plurals>
     <!-- tag(Redesign_2023) -->

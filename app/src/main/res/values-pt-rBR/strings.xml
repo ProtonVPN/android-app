@@ -334,7 +334,7 @@
     <!-- VPN status shown at the top of the TV home screen when the VPN is connected. -->
     <string name="tv_vpn_status_protected">Protegido</string>
     <!-- Button below the VPN status on the TV home screen, shown when the VPN is not connected. Connects to the fastest server. -->
-    <string name="tv_vpn_status_action_connect_fastest">Connect to fastest</string>
+    <string name="tv_vpn_status_action_connect_fastest">Conectar ao mais rápido</string>
     <!-- Status label below a country flag on the TV home screen while the VPN is connected to that country. -->
     <string name="tv_country_tile_connected">Conectado</string>
     <!-- Status label below a country flag on the TV home screen while the VPN is connecting to that country. -->
@@ -576,11 +576,11 @@
     <string name="upsell_tv_fallback_description">Vá para o site do Proton VPN para fazer upgrade do seu plano.</string>
     <!-- Displayed below a QR code and above a URL represented by the QR code. -->
     <string name="upsell_tv_non_iap_scan_code">Escaneie o código ou visite:</string>
-    <string name="upsell_tv_non_iap_country_benefit_speed">High-speed servers for streaming and gaming</string>
-    <string name="upsell_tv_non_iap_netshield_title">Keep malware off your TV</string>
-    <string name="upsell_tv_non_iap_netshield_benefit_ads">Fewer ads on the websites you open on your TV</string>
+    <string name="upsell_tv_non_iap_country_benefit_speed">Servidores de alta velocidade para streaming e gaming</string>
+    <string name="upsell_tv_non_iap_netshield_title">Mantenha malware fora da sua TV</string>
+    <string name="upsell_tv_non_iap_netshield_benefit_ads">Menos propagandas nos sites que você abre na sua TV</string>
     <string name="upsell_tv_non_iap_benefit_lan">Acesse seu servidor de mídia e seus dispositivos domésticos</string>
-    <string name="upsell_tv_non_iap_customization_description">Allow LAN connections and set a custom DNS.</string>
+    <string name="upsell_tv_non_iap_customization_description">Permitir conexões de LAN e colocar uma DNS customizada.</string>
     <string name="upsell_tv_non_iap_subscription_expired_description">Seu plano foi rebaixado para o Proton Free, e estamos reconectando-o ao servidor gratuito mais rápido.</string>
     <string name="upsell_tv_non_iap_maybe_later">Talvez mais tarde</string>
     <string name="upsell_tv_non_iap_payment_pending_description">Você conseguirá acessar os recursos premium novamente após estes serem pagos. Por enquanto, estamos reconectando ao servidor mais rápido disponível no plano gratuito.</string>

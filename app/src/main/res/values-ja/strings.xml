@@ -255,10 +255,10 @@
     <string name="custom_dns_state_on" comment="Describes state, not action">オン</string>
     <string name="custom_dns_state_off" comment="Describes state, not action">オフ</string>
     <string name="custom_dns_state_unavailable" comment="Describes state, not action">使用不可</string>
-    <string name="auto_connect_state_on" comment="Describes state, not action">On</string>
-    <string name="auto_connect_state_off" comment="Describes state, not action">Off</string>
-    <string name="ipv6_state_on" comment="Describes state, not action">On</string>
-    <string name="ipv6_state_off" comment="Describes state, not action">Off</string>
+    <string name="auto_connect_state_on" comment="Describes state, not action">有効</string>
+    <string name="auto_connect_state_off" comment="Describes state, not action">無効</string>
+    <string name="ipv6_state_on" comment="Describes state, not action">有効</string>
+    <string name="ipv6_state_off" comment="Describes state, not action">無効</string>
     <string name="custom_dns_item_removed_snackbar">アイテムが削除されました</string>
     <string name="netshield_free_description">ウェブサイトとアプリの広告、トラッカー、マルウェアをブロック</string>
     <string name="netshield_what_data_means">NetShield統計について</string>
@@ -326,11 +326,11 @@
     <string name="tv_server_list">サーバーリスト</string>
     <string name="tv_server_list_action_unavailable">使用不可</string>
     <!-- VPN status shown at the top of the TV home screen when the VPN is not connected. -->
-    <string name="tv_vpn_status_unprotected">Unprotected</string>
+    <string name="tv_vpn_status_unprotected">保護されていません</string>
     <!-- VPN status shown at the top of the TV home screen while the VPN is connecting. -->
-    <string name="tv_vpn_status_connecting">Connecting</string>
+    <string name="tv_vpn_status_connecting">接続中</string>
     <!-- VPN status shown at the top of the TV home screen when the VPN is connected. -->
-    <string name="tv_vpn_status_protected">Protected</string>
+    <string name="tv_vpn_status_protected">保護されています</string>
     <!-- Button below the VPN status on the TV home screen, shown when the VPN is not connected. Connects to the fastest server. -->
     <string name="tv_vpn_status_action_connect_fastest">Connect to fastest</string>
     <!-- Status label below a country flag on the TV home screen while the VPN is connected to that country. -->
@@ -348,13 +348,13 @@
         <item quantity="other">%1$d states</item>
     </plurals>
     <!-- Title above the grid of all country flags on the TV home screen. -->
-    <string name="tv_countries_grid_all_countries_title">All countries</string>
+    <string name="tv_countries_grid_all_countries_title">すべての国</string>
     <!-- Option in the TV country menu (opened with a long press on a country flag) that connects to the fastest server in the country. -->
-    <string name="tv_country_menu_fastest">Fastest</string>
+    <string name="tv_country_menu_fastest">最速</string>
     <!-- Option in the TV country menu (opened with a long press on a country flag) that connects to a random server in the country. -->
-    <string name="tv_country_menu_random">Random</string>
+    <string name="tv_country_menu_random">ランダム</string>
     <!-- Shown below a city or state name in the TV country menu when all of its servers are under maintenance. -->
-    <string name="tv_country_menu_in_maintenance">In maintenance</string>
+    <string name="tv_country_menu_in_maintenance">メンテナンス中</string>
     <string name="notification_subscription_expired_title">Proton VPN サブスクリプションのプランの有効期限が切れました</string>
     <string name="notification_subscription_expired_content">プランをダウングレードしました、そのためこのプランで利用できる最速のサーバーに接続します。</string>
     <string name="notification_subscription_expired_no_reconnection_content">サブスクリプションはダウングレードされました。</string>
@@ -569,10 +569,10 @@
     <string name="upsell_tv_non_iap_country_benefit_speed">High-speed servers for streaming and gaming</string>
     <string name="upsell_tv_non_iap_netshield_title">Keep malware off your TV</string>
     <string name="upsell_tv_non_iap_netshield_benefit_ads">Fewer ads on the websites you open on your TV</string>
-    <string name="upsell_tv_non_iap_benefit_lan">Reach your media server and home devices</string>
+    <string name="upsell_tv_non_iap_benefit_lan">メデュアサーバーや自宅のデバイスにアクセス</string>
     <string name="upsell_tv_non_iap_customization_description">Allow LAN connections and set a custom DNS.</string>
     <string name="upsell_tv_non_iap_subscription_expired_description">Your plan has been downgraded to Proton Free, and we’re reconnecting you to the fastest free server.</string>
-    <string name="upsell_tv_non_iap_maybe_later">Maybe later</string>
+    <string name="upsell_tv_non_iap_maybe_later">後で行う</string>
     <string name="upsell_tv_non_iap_payment_pending_description">You will be able to access premium features again after these are paid. For now, we are reconnecting to the fastest Free plan server available.</string>
     <!-- Format for price per period of time.
         %1$s - replaced with price and currency (e.g. "$100")
@@ -958,7 +958,7 @@
          the user is connected with in the TV country menu.
          Only used by accessibility services.
         -->
-    <string name="accessibility_action_disconnect">disconnect</string>
+    <string name="accessibility_action_disconnect">接続解除</string>
     <!-- Name of the long press action on a country on the TV home screen. The action opens a menu
          with ways to connect to that country (fastest server, random server, a specific city).
          Only used by accessibility services, they read it as part of the hint for the long press

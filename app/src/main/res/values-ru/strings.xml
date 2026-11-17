@@ -144,7 +144,7 @@
     <string name="settings_beta_label_badge">БЕТА</string>
     <string name="settingsExcludedIPAddressesListHeader">Исключённые IP-адреса (%1$d)</string>
     <string name="settingsIncludedIPAddressesListHeader">Выбранные IP-адреса (%1$d)</string>
-    <string name="settingsExcludedApps">Исключенные приложения</string>
+    <string name="settingsExcludedApps">Исключённые приложения</string>
     <string name="settingsExcludedAppsEmpty">Добавьте приложения, трафик которых должен идти в обход VPN.</string>
     <string name="settingsIncludedAppsEmpty">Добавьте приложения, которые будут включены в VPN-трафик.</string>
     <string name="settingsExcludedAppsSelectedHeader">Исключённые приложения (%1$d)</string>
@@ -1568,11 +1568,11 @@
     <string name="connection_details_unknown_ip">Неизвестен</string>
     <!-- tag(Redesign_2023) -->
     <string name="connection_details_vpn_speed_description">Этот график показывает скорость загрузки и скачивания в настоящий момент. Ваше подключение к VPN вряд ли замедлит нормальную работу в Интернете.</string>
-    <string name="speed_bytes_per_second">%1$s Б/c.</string>
-    <string name="speed_kilobytes_per_second">%1$s КБ/c.</string>
-    <string name="speed_megabytes_per_second">%1$s МБ/c.</string>
-    <string name="speed_gigabytes_per_second">%1$s ГБ/c.</string>
-    <string name="speed_terabytes_per_second">%1$s ТБ/c.</string>
+    <string name="speed_bytes_per_second">%1$s Б/c</string>
+    <string name="speed_kilobytes_per_second">%1$s КБ/c</string>
+    <string name="speed_megabytes_per_second">%1$s МБ/c</string>
+    <string name="speed_gigabytes_per_second">%1$s ГБ/c</string>
+    <string name="speed_terabytes_per_second">%1$s ТБ/c</string>
     <!-- Used as graph label to indicate speed measurement. Example: Speed KB/s or Speed MB/s-->
     <string name="speed_graph_title">Скорость %1$s</string>
     <string name="bytes_per_second">Б/с</string>

@@ -123,7 +123,7 @@
     <string name="noNotificationPermissionGrantTitle">No te dejes sorprender…</string>
     <string name="noNotificationPermissionGrantDescription">Activa las notificaciones para recibir alertas cuando ocurran cambios en tu conexión.</string>
     <string name="noNotificationPermissionGrantNowTitle">Activar las notificaciones</string>
-    <string name="error_prepare_vpn_description"><![CDATA[Please disable always-on VPN for all other VPN apps in the Android VPN system settings, as that prevents Proton VPN from establishing a VPN connection. Please also grant VPN permissions if a dialog requesting VPN permissions appears. Other VPN apps may also need to be uninstalled to prevent conflicts. Afterwards, please try again. <a href="%1$s">Learn more</a>]]></string>
+    <string name="error_prepare_vpn_description"><![CDATA[Desactiva la opción &quot;VPN siempre activa&quot; para el resto de aplicaciones de VPN en los ajustes de Android, ya que esto impide que Proton VPN establezca una conexión VPN. Además, concede los permisos de VPN si aparece un cuadro de diálogo solicitándolos. Es posible que también sea necesario desinstalar otras aplicaciones de VPN para evitar conflictos. A continuación, vuelve a intentarlo. <a href="%1$s">Más información</a>]]></string>
     <string name="error_prepare_vpn_settings">Ir a la configuración de VPN en Android</string>
     <string name="error_prepare_vpn_title">Error: problema de permisos de VPN</string>
     <string name="error_server_not_set">El servidor ya no está disponible</string>
@@ -255,10 +255,10 @@
     <string name="custom_dns_state_on" comment="Describes state, not action">Activado</string>
     <string name="custom_dns_state_off" comment="Describes state, not action">Desactivado</string>
     <string name="custom_dns_state_unavailable" comment="Describes state, not action">No disponible</string>
-    <string name="auto_connect_state_on" comment="Describes state, not action">On</string>
-    <string name="auto_connect_state_off" comment="Describes state, not action">Off</string>
-    <string name="ipv6_state_on" comment="Describes state, not action">On</string>
-    <string name="ipv6_state_off" comment="Describes state, not action">Off</string>
+    <string name="auto_connect_state_on" comment="Describes state, not action">Activado</string>
+    <string name="auto_connect_state_off" comment="Describes state, not action">Desactivado</string>
+    <string name="ipv6_state_on" comment="Describes state, not action">Activado</string>
+    <string name="ipv6_state_off" comment="Describes state, not action">Desactivado</string>
     <string name="custom_dns_item_removed_snackbar">Elemento eliminado</string>
     <string name="netshield_free_description">Bloquea anuncios, rastreadores y software malicioso en sitios web y apps</string>
     <string name="netshield_what_data_means">Estadísticas de NetShield explicadas</string>
@@ -320,7 +320,7 @@
          Please note the double % sign after the placeholder. It is displayed as a single % sign in the app.
 
          Example: 76% server load -->
-    <string name="tv_server_list_load">%1$s%% server load</string>
+    <string name="tv_server_list_load">Carga del servidor %1$s%%</string>
     <string name="tv_recently_used_servers">Servidores utilizados recientemente</string>
     <string name="tv_available_servers">Servidores disponibles</string>
     <string name="tv_locked_servers">Servidores bloqueados</string>
@@ -328,13 +328,13 @@
     <string name="tv_server_list">Lista de servidores</string>
     <string name="tv_server_list_action_unavailable">No disponible</string>
     <!-- VPN status shown at the top of the TV home screen when the VPN is not connected. -->
-    <string name="tv_vpn_status_unprotected">Unprotected</string>
+    <string name="tv_vpn_status_unprotected">Sin protección</string>
     <!-- VPN status shown at the top of the TV home screen while the VPN is connecting. -->
-    <string name="tv_vpn_status_connecting">Connecting</string>
+    <string name="tv_vpn_status_connecting">Conectando</string>
     <!-- VPN status shown at the top of the TV home screen when the VPN is connected. -->
-    <string name="tv_vpn_status_protected">Protected</string>
+    <string name="tv_vpn_status_protected">Protegido</string>
     <!-- Button below the VPN status on the TV home screen, shown when the VPN is not connected. Connects to the fastest server. -->
-    <string name="tv_vpn_status_action_connect_fastest">Connect to fastest</string>
+    <string name="tv_vpn_status_action_connect_fastest">Conectarse a la red más rápida</string>
     <!-- Status label below a country flag on the TV home screen while the VPN is connected to that country. -->
     <string name="tv_country_tile_connected">Conectado</string>
     <!-- Status label below a country flag on the TV home screen while the VPN is connecting to that country. -->
@@ -343,22 +343,22 @@
     <string name="tv_country_tile_maintenance">Mantenimiento</string>
     <!-- Label below a focused country flag on the TV home screen, the number of cities with servers in that country. -->
     <plurals name="tv_country_tile_cities">
-        <item quantity="one">%1$d city</item>
-        <item quantity="other">%1$d cities</item>
+        <item quantity="one">%1$d ciudad</item>
+        <item quantity="other">%1$d ciudades</item>
     </plurals>
     <!-- Label below a focused country flag on the TV home screen, the number of states with servers in that country (e.g. in the US). -->
     <plurals name="tv_country_tile_states">
-        <item quantity="one">%1$d state</item>
-        <item quantity="other">%1$d states</item>
+        <item quantity="one">%1$d país</item>
+        <item quantity="other">%1$d países</item>
     </plurals>
     <!-- Title above the grid of all country flags on the TV home screen. -->
-    <string name="tv_countries_grid_all_countries_title">All countries</string>
+    <string name="tv_countries_grid_all_countries_title">Todos los países</string>
     <!-- Option in the TV country menu (opened with a long press on a country flag) that connects to the fastest server in the country. -->
-    <string name="tv_country_menu_fastest">Fastest</string>
+    <string name="tv_country_menu_fastest">La más rápida</string>
     <!-- Option in the TV country menu (opened with a long press on a country flag) that connects to a random server in the country. -->
-    <string name="tv_country_menu_random">Random</string>
+    <string name="tv_country_menu_random">Aleatoria</string>
     <!-- Shown below a city or state name in the TV country menu when all of its servers are under maintenance. -->
-    <string name="tv_country_menu_in_maintenance">In maintenance</string>
+    <string name="tv_country_menu_in_maintenance">En mantenimiento</string>
     <string name="notification_subscription_expired_title">Tu plan de suscripción a Proton VPN ha expirado.</string>
     <string name="notification_subscription_expired_content">Hemos tenido que atribuirte un plan con menos funciones pero te estamos reconectando al servidor más rápido disponible en ese plan.</string>
     <string name="notification_subscription_expired_no_reconnection_content">Has pasado a una suscripción con menos funciones.</string>
@@ -468,9 +468,9 @@
     <string name="upsell_panel_general_benefit_speed_highest">Máxima</string>
     <string name="upsell_panel_adv_customization_title">Ajusta tu conexión</string>
     <string name="upsell_panel_adv_customization_description">Permite conexiones LAN, configura un DNS personalizado y elige tu tipo de NAT. Los controles avanzados, todos con Plus.</string>
-    <string name="upsell_panel_adv_customization_benefit_lan">Reach your printer and home devices</string>
-    <string name="upsell_panel_adv_customization_benefit_dns">Use your own DNS service</string>
-    <string name="upsell_panel_adv_customization_benefit_gaming">Better connections for gaming</string>
+    <string name="upsell_panel_adv_customization_benefit_lan">Accede a tu impresora y a tus dispositivos domésticos</string>
+    <string name="upsell_panel_adv_customization_benefit_dns">Usa tu propio servicio de DNS</string>
+    <string name="upsell_panel_adv_customization_benefit_gaming">Mejores conexiones para los videojuegos</string>
     <!--
         %1$s - country name in nominative
 
@@ -482,23 +482,23 @@
     <string name="upsell_panel_countries_title">Desbloquea todos los países con VPN Plus</string>
     <string name="upsell_panel_country_benefit_speed">Servidores de alta velocidad</string>
     <string name="upsell_panel_country_benefit_shows">Mira series que solo están disponibles en el extranjero</string>
-    <string name="upsell_panel_devices_title">Protect every device you own</string>
-    <string name="upsell_panel_devices_description">Your phone, laptop, TV, and everything in between.</string>
+    <string name="upsell_panel_devices_title">Protege todos los dispositivos que tengas</string>
+    <string name="upsell_panel_devices_description">Tu móvil, tu portátil, tu televisor y todo lo demás.</string>
     <string name="upsell_panel_netshield_title">Navega sin interrupciones</string>
     <string name="upsell_panel_netshield_benefit_ads">Bloqueo de anuncios mientras navegas</string>
     <string name="upsell_panel_netshield_benefit_trackers">Evita que los rastreadores te sigan</string>
     <string name="upsell_panel_netshield_benefit_malware">Protección contra malware y phishing</string>
     <string name="upsell_panel_netshield_benefit_load_speed">Las páginas cargan más rápido </string>
     <string name="upsell_panel_onboarding_title">Consigue más con VPN Plus</string>
-    <string name="upsell_panel_p2p_title">Downloads at full speed</string>
-    <string name="upsell_panel_p2p_description">Servers built for file sharing, with your usual torrent client.</string>
-    <string name="upsell_panel_p2p_benefit_p2p">P2P file sharing</string>
-    <string name="upsell_panel_profiles_title">Streaming, gaming, work: a profile for each</string>
-    <string name="upsell_panel_profiles_description">Set up your connections your way, then reconnect to any of them in one tap.</string>
-    <string name="upsell_panel_profiles_benefit_profiles">Saved profiles</string>
+    <string name="upsell_panel_p2p_title">Descargas a máxima velocidad</string>
+    <string name="upsell_panel_p2p_description">Servidores diseñados para compartir archivos con tu cliente de torrents habitual.</string>
+    <string name="upsell_panel_p2p_benefit_p2p">Intercambio de archivos P2P</string>
+    <string name="upsell_panel_profiles_title">Streaming, videojuegos, trabajo: un perfil para cada uno</string>
+    <string name="upsell_panel_profiles_description">Configura tus conexiones a tu gusto y, después, vuelve a conectarte a cualesquiera de ellas con un solo toque.</string>
+    <string name="upsell_panel_profiles_benefit_profiles">Perfiles guardados</string>
     <string name="upsell_panel_profiles_benefit_profiles_unlimited">Ilimitado</string>
-    <string name="upsell_panel_secure_core_title">Two layers of encryption between you and the web</string>
-    <string name="upsell_panel_secure_core_description">Routed through a Proton server in Switzerland, Iceland, or Sweden before your chosen country.</string>
+    <string name="upsell_panel_secure_core_title">Dos capas de cifrado entre tú y la web</string>
+    <string name="upsell_panel_secure_core_description">Se redirige a través de un servidor de Proton en Suiza, Islandia o Suecia antes de llegar al país que hayas elegido.</string>
     <string name="upsell_panel_secure_core_benefit_secure_core">Secure Core</string>
     <string name="upsell_panel_speed_title">Haz streaming, juega y descarga más rápido</string>
     <string name="upsell_panel_speed_benefit_servers">Servidores de alta velocidad</string>
@@ -507,8 +507,8 @@
     <string name="upsell_panel_speed_benefit_gaming_fast">Rápido</string>
     <string name="upsell_panel_speed_benefit_video">Streaming de vídeo sin interrupciones</string>
     <string name="upsell_panel_speed_benefit_p2p">Compatible con descargas P2P</string>
-    <string name="upsell_panel_split_tunneling_title">Choose which apps use the VPN</string>
-    <string name="upsell_panel_split_tunneling_description">Your browser through the VPN, your banking app around it. You choose, app by app.</string>
+    <string name="upsell_panel_split_tunneling_title">Elige qué aplicaciones utilizan la VPN</string>
+    <string name="upsell_panel_split_tunneling_description">Tu navegador a través de la VPN, tu aplicación bancaria sin ella. Tú eliges, aplicación por aplicación.</string>
     <string name="upsell_panel_split_tunneling_benefit_split">Túnel dividido</string>
     <string name="upsell_panel_streaming_title">Ve tus servicios de streaming favoritos</string>
     <string name="upsell_panel_streaming_benefit_shows">Ver series de cualquier país</string>
@@ -519,8 +519,8 @@
     <string name="upsell_panel_streaming_footer">* Se requiere suscripción a la plataforma de streaming.</string>
     <string name="upsell_panel_streaming_block_title">Mejora tu plan para eludir los bloqueos de VPN</string>
     <string name="upsell_panel_streaming_block_description">Los servidores VPN Plus te permiten disfrutar de tus películas y programas de televisión favoritos de todo el mundo.</string>
-    <string name="upsell_panel_tor_title">Onion sites, no Tor Browser needed</string>
-    <string name="upsell_panel_tor_description">Reach .onion sites in the browser you already use.</string>
+    <string name="upsell_panel_tor_title">Sitios .onion, sin necesidad de utilizar el navegador Tor</string>
+    <string name="upsell_panel_tor_description">Accede a sitios .onion desde el navegador que ya utilizas.</string>
     <string name="upsell_panel_tor_benefit_tor">Tor a través de VPN</string>
     <string name="upsell_card_countries_title">Cobertura mundial</string>
     <!-- Parameters:
@@ -575,15 +575,15 @@
     <string name="upsell_tv_customization_description"><![CDATA[Desbloquea <b>conexiones LAN</b>, <b>DNS personalizado</b>, y más funciones VPN avanzadas.]]></string>
     <string name="upsell_tv_fallback_description">Ve al sitio web de Proton VPN para mejorar tu plan.</string>
     <!-- Displayed below a QR code and above a URL represented by the QR code. -->
-    <string name="upsell_tv_non_iap_scan_code">Scan the code or visit:</string>
-    <string name="upsell_tv_non_iap_country_benefit_speed">High-speed servers for streaming and gaming</string>
-    <string name="upsell_tv_non_iap_netshield_title">Keep malware off your TV</string>
-    <string name="upsell_tv_non_iap_netshield_benefit_ads">Fewer ads on the websites you open on your TV</string>
-    <string name="upsell_tv_non_iap_benefit_lan">Reach your media server and home devices</string>
-    <string name="upsell_tv_non_iap_customization_description">Allow LAN connections and set a custom DNS.</string>
-    <string name="upsell_tv_non_iap_subscription_expired_description">Your plan has been downgraded to Proton Free, and we’re reconnecting you to the fastest free server.</string>
-    <string name="upsell_tv_non_iap_maybe_later">Maybe later</string>
-    <string name="upsell_tv_non_iap_payment_pending_description">You will be able to access premium features again after these are paid. For now, we are reconnecting to the fastest Free plan server available.</string>
+    <string name="upsell_tv_non_iap_scan_code">Escanea el código o visita:</string>
+    <string name="upsell_tv_non_iap_country_benefit_speed">Servidores de alta velocidad para streaming y videojuegos</string>
+    <string name="upsell_tv_non_iap_netshield_title">Mantén tu televisor a salvo del malware</string>
+    <string name="upsell_tv_non_iap_netshield_benefit_ads">Menos anuncios en las páginas web que abres en tu televisor</string>
+    <string name="upsell_tv_non_iap_benefit_lan">Accede a tu servidor multimedia y a tus dispositivos domésticos</string>
+    <string name="upsell_tv_non_iap_customization_description">Permite las conexiones de red local y configura un DNS personalizado.</string>
+    <string name="upsell_tv_non_iap_subscription_expired_description">Tu plan ha cambiado a Proton Free y te estamos reconectando al servidor gratuito más rápido.</string>
+    <string name="upsell_tv_non_iap_maybe_later">Más tarde</string>
+    <string name="upsell_tv_non_iap_payment_pending_description">Podrás volver a acceder a las funciones premium una vez que hayas abonado su importe. Por ahora, te estamos reconectando al servidor más rápido disponible del plan gratuito.</string>
     <!-- Format for price per period of time.
         %1$s - replaced with price and currency (e.g. "$100")
         %2$s - replaced with time period, one of payment_price_per_ (e.g. "month", "week")
@@ -624,57 +624,57 @@
          %1$s - replaced with price (e.g. "CHF 100")
          %2$d - replaced with number of days -->
     <plurals name="payment_discount_renewal_price_message_daily">
-        <item quantity="one">Special offer. Auto renews at %1$s/day</item>
-        <item quantity="other">Special offer. Auto renews at %1$s every %2$d days</item>
+        <item quantity="one">Oferta especial. Se renueva automáticamente a %1$s al día</item>
+        <item quantity="other">Oferta especial. Se renueva automáticamente por %1$s cada %2$d días</item>
     </plurals>
     <!-- Parameters:
      %1$s - replaced with price (e.g. "CHF 100")
      %2$d - replaced with number of weeks -->
     <plurals name="payment_discount_renewal_price_message_weekly">
-        <item quantity="one">Special offer. Auto renews at %1$s/week</item>
-        <item quantity="other">Special offer. Auto renews at %1$s every %2$d weeks</item>
+        <item quantity="one">Oferta especial. Se renueva automáticamente a %1$s a la semana</item>
+        <item quantity="other">Oferta especial. Se renueva automáticamente por %1$s cada %2$d semanas</item>
     </plurals>
     <!-- Parameters:
          %1$s - replaced with price (e.g. "CHF 100")
          %2$d - replaced with number of months -->
     <plurals name="payment_discount_renewal_price_message_monthly">
-        <item quantity="one">Special offer. Auto renews at %1$s/month</item>
-        <item quantity="other">Special offer. Auto renews at %1$s every %2$d months</item>
+        <item quantity="one">Oferta especial. Se renueva automáticamente por %1$s al mes</item>
+        <item quantity="other">Oferta especial. Se renueva automáticamente por %1$s cada %2$d meses</item>
     </plurals>
     <!-- Parameters:
      %1$s - replaced with price (e.g. "CHF 100")
      %2$d - replaced with number of years -->
     <plurals name="payment_discount_renewal_price_message_yearly">
-        <item quantity="one">Special offer. Auto renews at %1$s/year</item>
-        <item quantity="other">Special offer. Auto renews at %1$s every %2$d years</item>
+        <item quantity="one">Oferta especial. Se renueva automáticamente por %1$s al año</item>
+        <item quantity="other">Oferta especial. Se renueva automáticamente por %1$s cada %2$d años</item>
     </plurals>
     <!-- Parameters:
          %1$s - replaced with price (e.g. "CHF 100")
          %2$d - replaced with number of days -->
     <plurals name="payment_renewal_price_message_daily">
-        <item quantity="one">Subscription auto renews at %1$s/day</item>
-        <item quantity="other">Subscription auto renews at %1$s every %2$d days</item>
+        <item quantity="one">La suscripción se renueva automáticamente por %1$s al día</item>
+        <item quantity="other">La suscripción se renueva automáticamente por %1$s cada %2$d días</item>
     </plurals>
     <!-- Parameters:
      %1$s - replaced with price (e.g. "CHF 100")
      %2$d - replaced with number of weeks -->
     <plurals name="payment_renewal_price_message_weekly">
-        <item quantity="one">Subscription auto renews at %1$s/week</item>
-        <item quantity="other">Subscription auto renews at %1$s every %2$d weeks</item>
+        <item quantity="one">La suscripción se renueva automáticamente por %1$s a la semana</item>
+        <item quantity="other">La suscripción se renueva automáticamente por %1$s cada %2$d semanas</item>
     </plurals>
     <!-- Parameters:
          %1$s - replaced with price (e.g. "CHF 100")
          %2$d - replaced with number of months -->
     <plurals name="payment_renewal_price_message_monthly">
-        <item quantity="one">La suscripción se renueva automáticamente por %1$s/mes.</item>
-        <item quantity="other">Subscription auto renews at %1$s every %2$d months</item>
+        <item quantity="one">La suscripción se renueva automáticamente por %1$s/mes</item>
+        <item quantity="other">La suscripción se renueva automáticamente por %1$s cada %2$d meses</item>
     </plurals>
     <!-- Parameters:
      %1$s - replaced with price (e.g. "CHF 100")
      %2$d - replaced with number of years -->
     <plurals name="payment_renewal_price_message_yearly">
-        <item quantity="one">La suscripción se renueva automáticamente por %1$s/año.</item>
-        <item quantity="other">Subscription auto renews at %1$s every %2$d years</item>
+        <item quantity="one">La suscripción se renueva automáticamente por %1$s/año</item>
+        <item quantity="other">La suscripción se renueva automáticamente por %1$s cada %2$d años</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
@@ -682,8 +682,8 @@
      %1$s - replaced with price (e.g. "CHF 100")
      %2$d - replaced with number of days -->
     <plurals name="payment_multi_renewal_discount_daily">
-        <item quantity="one">%1$s/day</item>
-        <item quantity="other">%1$s every %2$d days</item>
+        <item quantity="one">%1$s al día</item>
+        <item quantity="other">%1$s cada %2$d días</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
@@ -691,8 +691,8 @@
      %1$s - replaced with price (e.g. "CHF 100")
      %2$d - replaced with number of weeks -->
     <plurals name="payment_multi_renewal_discount_weekly">
-        <item quantity="one">%1$s/week</item>
-        <item quantity="other">%1$s every %2$d weeks</item>
+        <item quantity="one">%1$s a la semana</item>
+        <item quantity="other">%1$s cada %2$d semanas</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
@@ -701,7 +701,7 @@
      %2$d - replaced with number of months -->
     <plurals name="payment_multi_renewal_discount_monthly">
         <item quantity="one">%1$s/mes</item>
-        <item quantity="other">%1$s every %2$d months</item>
+        <item quantity="other">%1$s cada %2$d meses</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
@@ -709,40 +709,40 @@
      %1$s - replaced with price (e.g. "CHF 100")
      %2$d - replaced with number of days -->
     <plurals name="payment_multi_renewal_discount_yearly">
-        <item quantity="one">%1$s/year</item>
-        <item quantity="other">%1$s every %2$d years</item>
+        <item quantity="one">%1$s al año</item>
+        <item quantity="other">%1$s cada %2$d años</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
      Parameters:
      %1$d - replaced with number of days -->
     <plurals name="payment_multi_renewal_discount_for_days">
-        <item quantity="one">for the first day</item>
-        <item quantity="other">for the first %1$d days</item>
+        <item quantity="one">por un día</item>
+        <item quantity="other">por %1$d días</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
      Parameters:
      %1$d - replaced with number of weeks -->
     <plurals name="payment_multi_renewal_discount_for_weeks">
-        <item quantity="one">for the first week</item>
-        <item quantity="other">for the first %1$d weeks</item>
+        <item quantity="one">por una semana</item>
+        <item quantity="other">por %1$d semanas</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
      Parameters:
      %1$d - replaced with number of months -->
     <plurals name="payment_multi_renewal_discount_for_months">
-        <item quantity="one">por el primer mes</item>
-        <item quantity="other">for the first %1$d months</item>
+        <item quantity="one">por un mes</item>
+        <item quantity="other">por %1$d meses</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
      Parameters:
      %1$d - replaced with number of years -->
     <plurals name="payment_multi_renewal_discount_for_years">
-        <item quantity="one">for the first year</item>
-        <item quantity="other">for the first %1$d years</item>
+        <item quantity="one">por un año</item>
+        <item quantity="other">por %1$d años</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
@@ -750,8 +750,8 @@
      %1$s - replaced with price (e.g. "CHF 100")
      %2$d - replaced with number of days -->
     <plurals name="payment_multi_renewal_rest_daily">
-        <item quantity="one">then auto renews at %1$s/day</item>
-        <item quantity="other">then auto renews at %1$s every %2$d days</item>
+        <item quantity="one">y, después, se renueva automáticamente a %1$s al día</item>
+        <item quantity="other">y, después, se renueva automáticamente por %1$s cada %2$d días</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
@@ -759,8 +759,8 @@
      %1$s - replaced with price (e.g. "CHF 100")
      %2$d - replaced with number of weeks -->
     <plurals name="payment_multi_renewal_rest_weekly">
-        <item quantity="one">then auto renews at %1$s/week</item>
-        <item quantity="other">then auto renews at %1$s every %2$d weeks</item>
+        <item quantity="one">y, después, se renueva automáticamente a %1$s a la semana</item>
+        <item quantity="other">y, después, se renueva automáticamente por %1$s cada %2$d semanas</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
@@ -768,8 +768,8 @@
      %1$s - replaced with price (e.g. "CHF 100")
      %2$d - replaced with number of months -->
     <plurals name="payment_multi_renewal_rest_monthly">
-        <item quantity="one">then auto renews at %1$s/month</item>
-        <item quantity="other">then auto renews at %1$s every %2$d months</item>
+        <item quantity="one">y, después, se renueva automáticamente a %1$s al mes</item>
+        <item quantity="other">y, después, se renueva automáticamente por %1$s cada %2$d meses</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
@@ -777,8 +777,8 @@
      %1$s - replaced with price (e.g. "CHF 100")
      %2$d - replaced with number of years -->
     <plurals name="payment_multi_renewal_rest_yearly">
-        <item quantity="one">then auto renews at %1$s/year</item>
-        <item quantity="other">then auto renews at %1$s every %2$d years</item>
+        <item quantity="one">y, después, se renueva automáticamente a %1$s al año</item>
+        <item quantity="other">y, después, se renueva automáticamente por %1$s cada %2$d años</item>
     </plurals>
     <!-- Explains renewal cycle when first there's a discount price for several periods
      (e.g. 2 months) and then the subscription renews at full price.
@@ -997,13 +997,13 @@
          the user is connected with in the TV country menu.
          Only used by accessibility services.
         -->
-    <string name="accessibility_action_disconnect">disconnect</string>
+    <string name="accessibility_action_disconnect">desconectar</string>
     <!-- Name of the long press action on a country on the TV home screen. The action opens a menu
          with ways to connect to that country (fastest server, random server, a specific city).
          Only used by accessibility services, they read it as part of the hint for the long press
          action.
         -->
-    <string name="accessibility_action_show_connection_options">show connection options</string>
+    <string name="accessibility_action_show_connection_options">mostrar opciones de conexión</string>
     <!-- tag(Redesign_2023)
      Text added to clickable elements that initiate a search.
      Only used by accessibility services.
@@ -1645,7 +1645,7 @@
     <string name="settings_split_tunneling_mode_title">Modo</string>
     <string name="settings_split_tunneling_mode_standard">Excluir</string>
     <string name="settings_split_tunneling_mode_inverse">Incluir</string>
-    <string name="settings_split_tunneling_mode_description_standard">Las aplicaciones y direcciones IP seleccionadas están excluidas de la conexión VPN.</string>
+    <string name="settings_split_tunneling_mode_description_standard">Las aplicaciones y direcciones IP seleccionadas quedan excluidas de la conexión VPN.</string>
     <string name="settings_split_tunneling_mode_description_inverse">Solo las aplicaciones y direcciones IP seleccionadas se conectan mediante VPN. El resto del tráfico no está protegido.</string>
     <string name="settings_split_tunneling_excluded_apps">Aplicaciones excluidas</string>
     <string name="settings_split_tunneling_excluded_ips">Direcciones IP excluidas</string>

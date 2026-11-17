@@ -149,7 +149,7 @@
     <string name="settingsIncludedAppsEmpty">Ajoutez les applications à inclure dans le trafic VPN.</string>
     <string name="settingsExcludedAppsSelectedHeader">Applications exclues (%1$d)</string>
     <string name="settingsIncludedAppsSelectedHeader">Applications incluses (%1$d)</string>
-    <string name="settingsSplitTunnelingAvailableRegularHeader">Toutes les autres applications régulières (%1$d)</string>
+    <string name="settingsSplitTunnelingAvailableRegularHeader">Toutes les autres applications classiques (%1$d)</string>
     <string name="settingsSplitTunnelingAvailableSystemHeader">Toutes les autres applications du système (%1$d)</string>
     <string name="settingsSplitTunnelingAvailableHeader">Toutes les autres applications (%1$d)</string>
     <string name="settingsExcludedAppsLoadSystemAppsButton">Afficher les applications système</string>
@@ -189,7 +189,7 @@
     <string name="accessibility_action_item_move_up">Déplacer vers le haut</string>
     <string name="accessibility_action_item_move_down">Déplacer vers le bas</string>
     <string name="tileConnected">Connecté : %1$s</string>
-    <string name="openUrlError">%1$s ne peut être ouvert. Le navigateur web n\'a pas été détecté sur votre appareil.</string>
+    <string name="openUrlError">%1$s ne peut être ouvert. Aucun navigateur web n\'a pas été détecté sur votre appareil.</string>
     <string name="loaderErrorTimeout">La connexion a expiré. Nous vous invitons à réessayer.</string>
     <string name="troubleshootButton">Dépannage</string>
     <string name="activityTroubleshootTitle">Dépannage</string>
@@ -207,9 +207,9 @@
     <string name="troubleshootContactUsSectionTitle">Vous avez toujours besoin d\'aide ? Contactez-nous directement.</string>
     <string name="troubleshootCustomerSupport">Service client</string>
     <string name="settingsAllowAlternativeRoutingTitle">Routage alternatif</string>
-    <string name="settingsAllowAlternativeRoutingDescription"><![CDATA[Si Proton est bloqué, autorisez l\'application à essayer des chemins alternatifs pour atteindre les serveurs Proton. <a href="%1$s">En savoir plus</a>]]></string>
+    <string name="settingsAllowAlternativeRoutingDescription"><![CDATA[Si Proton est bloqué, autorisez l\'application à essayer des chemins alternatifs afin d\'atteindre les serveurs Proton. <a href="%1$s">En savoir plus</a>]]></string>
     <string name="troubleshootGovernmentBlockTitle">Blocage gouvernemental</string>
-    <string name="troubleshootGovernmentBlockDescription"><![CDATA[Votre pays bloque peut-être l\'accès à Proton. Essayez d\'utiliser <a href=\'%1$s\'>Tor</a> pour accéder à Proton.]]></string>
+    <string name="troubleshootGovernmentBlockDescription"><![CDATA[Votre pays bloque peut-être l\'accès à Proton. Essayez d\'utiliser <a href=\'%1$s\'>Tor</a> pour y accéder.]]></string>
     <string name="settingsKillSwitchEnableTitle">Comment activer la fonction Arrêt d\'urgence (kill switch) ?</string>
     <string name="settingsKillSwitchEnableStep1">1. Ouvrez les paramètres de votre appareil</string>
     <!-- %1$s here will be replaced by "gear" icon -->
@@ -320,7 +320,7 @@
          Please note the double % sign after the placeholder. It is displayed as a single % sign in the app.
 
          Example: 76% server load -->
-    <string name="tv_server_list_load">%1$s%% server load</string>
+    <string name="tv_server_list_load">%1$s%% de charge sur ce serveur</string>
     <string name="tv_recently_used_servers">Serveurs récemment utilisés</string>
     <string name="tv_available_servers">Serveurs disponibles</string>
     <string name="tv_locked_servers">Serveurs verrouillés</string>
@@ -334,7 +334,7 @@
     <!-- VPN status shown at the top of the TV home screen when the VPN is connected. -->
     <string name="tv_vpn_status_protected">Protégé</string>
     <!-- Button below the VPN status on the TV home screen, shown when the VPN is not connected. Connects to the fastest server. -->
-    <string name="tv_vpn_status_action_connect_fastest">Connect to fastest</string>
+    <string name="tv_vpn_status_action_connect_fastest">Se connecter au serveur le plus rapide</string>
     <!-- Status label below a country flag on the TV home screen while the VPN is connected to that country. -->
     <string name="tv_country_tile_connected">Connecté</string>
     <!-- Status label below a country flag on the TV home screen while the VPN is connecting to that country. -->
@@ -718,7 +718,7 @@
      %1$d - replaced with number of days -->
     <plurals name="payment_multi_renewal_discount_for_days">
         <item quantity="one">pour le premier jour</item>
-        <item quantity="other">for the first %1$d days</item>
+        <item quantity="other">Pour les %1$d premiers jours</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
@@ -726,7 +726,7 @@
      %1$d - replaced with number of weeks -->
     <plurals name="payment_multi_renewal_discount_for_weeks">
         <item quantity="one">pour la première semaine</item>
-        <item quantity="other">for the first %1$d weeks</item>
+        <item quantity="other">Pour les %1$d premières semaines</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
@@ -734,7 +734,7 @@
      %1$d - replaced with number of months -->
     <plurals name="payment_multi_renewal_discount_for_months">
         <item quantity="one">pour le premier mois</item>
-        <item quantity="other">for the first %1$d months</item>
+        <item quantity="other">Pour les %1$d premiers mois</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
@@ -742,7 +742,7 @@
      %1$d - replaced with number of years -->
     <plurals name="payment_multi_renewal_discount_for_years">
         <item quantity="one">pour la première année</item>
-        <item quantity="other">for the first %1$d years</item>
+        <item quantity="other">Pour les %1$d premières années</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.

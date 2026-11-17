@@ -726,7 +726,7 @@
      %1$d - replaced with number of weeks -->
     <plurals name="payment_multi_renewal_discount_for_weeks">
         <item quantity="one">den første uge</item>
-        <item quantity="other">for the first %1$d weeks</item>
+        <item quantity="other">de første %1$d uger</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
@@ -734,7 +734,7 @@
      %1$d - replaced with number of months -->
     <plurals name="payment_multi_renewal_discount_for_months">
         <item quantity="one">den første måned</item>
-        <item quantity="other">for the first %1$d months</item>
+        <item quantity="other">de første %1$d måneder</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
@@ -742,7 +742,7 @@
      %1$d - replaced with number of years -->
     <plurals name="payment_multi_renewal_discount_for_years">
         <item quantity="one">det første år</item>
-        <item quantity="other">for the first %1$d years</item>
+        <item quantity="other">de første %1$d år</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.

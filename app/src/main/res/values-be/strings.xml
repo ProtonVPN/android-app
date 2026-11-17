@@ -255,10 +255,10 @@
     <string name="custom_dns_state_on" comment="Describes state, not action">Уключана</string>
     <string name="custom_dns_state_off" comment="Describes state, not action">Выключана</string>
     <string name="custom_dns_state_unavailable" comment="Describes state, not action">Недаступна</string>
-    <string name="auto_connect_state_on" comment="Describes state, not action">On</string>
-    <string name="auto_connect_state_off" comment="Describes state, not action">Off</string>
-    <string name="ipv6_state_on" comment="Describes state, not action">On</string>
-    <string name="ipv6_state_off" comment="Describes state, not action">Off</string>
+    <string name="auto_connect_state_on" comment="Describes state, not action">Уключана</string>
+    <string name="auto_connect_state_off" comment="Describes state, not action">Выключана</string>
+    <string name="ipv6_state_on" comment="Describes state, not action">Уключана</string>
+    <string name="ipv6_state_off" comment="Describes state, not action">Выключана</string>
     <string name="custom_dns_item_removed_snackbar">Элемент выдалены</string>
     <string name="netshield_free_description">Блакіроўка рэкламы, праграм сачэння, шкодных праграм на вэб-сайтах і праграмах</string>
     <string name="netshield_what_data_means">Тлумачэнне статыстыкі NetShield</string>

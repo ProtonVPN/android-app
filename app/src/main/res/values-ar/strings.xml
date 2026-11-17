@@ -371,11 +371,11 @@
     <!-- Title above the grid of all country flags on the TV home screen. -->
     <string name="tv_countries_grid_all_countries_title">All countries</string>
     <!-- Option in the TV country menu (opened with a long press on a country flag) that connects to the fastest server in the country. -->
-    <string name="tv_country_menu_fastest">Fastest</string>
+    <string name="tv_country_menu_fastest">الأسرع</string>
     <!-- Option in the TV country menu (opened with a long press on a country flag) that connects to a random server in the country. -->
-    <string name="tv_country_menu_random">Random</string>
+    <string name="tv_country_menu_random">خادم عشوائي</string>
     <!-- Shown below a city or state name in the TV country menu when all of its servers are under maintenance. -->
-    <string name="tv_country_menu_in_maintenance">In maintenance</string>
+    <string name="tv_country_menu_in_maintenance">قيد الصيانة</string>
     <string name="notification_subscription_expired_title">انتهت صلاحية اشتراكك في Proton VPN</string>
     <string name="notification_subscription_expired_content">تم تغيير باقتك، ونعمل على إعادة توصيلك بأسرع خادم متاح لك الآن.</string>
     <string name="notification_subscription_expired_no_reconnection_content">تم تعديل فئة اشتراكك.</string>
@@ -616,14 +616,14 @@
     <string name="upsell_tv_customization_description"><![CDATA[إتاحة الوصول إلى <b>اتصالات LAN</b> و<b>DNS المخصص</b> والمزيد من مزايا الـ VPN المتقدمة.]]></string>
     <string name="upsell_tv_fallback_description">تفضل بزيارة موقع Proton VPN لترقية اشتراكك.</string>
     <!-- Displayed below a QR code and above a URL represented by the QR code. -->
-    <string name="upsell_tv_non_iap_scan_code">Scan the code or visit:</string>
+    <string name="upsell_tv_non_iap_scan_code">امسح الرمز ضوئيًا أو تفضل بزيارة:</string>
     <string name="upsell_tv_non_iap_country_benefit_speed">High-speed servers for streaming and gaming</string>
-    <string name="upsell_tv_non_iap_netshield_title">Keep malware off your TV</string>
+    <string name="upsell_tv_non_iap_netshield_title">حافظ على تلفازك من البرامج الضارة.</string>
     <string name="upsell_tv_non_iap_netshield_benefit_ads">Fewer ads on the websites you open on your TV</string>
     <string name="upsell_tv_non_iap_benefit_lan">Reach your media server and home devices</string>
     <string name="upsell_tv_non_iap_customization_description">Allow LAN connections and set a custom DNS.</string>
     <string name="upsell_tv_non_iap_subscription_expired_description">Your plan has been downgraded to Proton Free, and we’re reconnecting you to the fastest free server.</string>
-    <string name="upsell_tv_non_iap_maybe_later">Maybe later</string>
+    <string name="upsell_tv_non_iap_maybe_later">ربما لاحقا</string>
     <string name="upsell_tv_non_iap_payment_pending_description">You will be able to access premium features again after these are paid. For now, we are reconnecting to the fastest Free plan server available.</string>
     <!-- Format for price per period of time.
         %1$s - replaced with price and currency (e.g. "$100")
@@ -1154,7 +1154,7 @@
          the user is connected with in the TV country menu.
          Only used by accessibility services.
         -->
-    <string name="accessibility_action_disconnect">disconnect</string>
+    <string name="accessibility_action_disconnect">قطع الاتصال</string>
     <!-- Name of the long press action on a country on the TV home screen. The action opens a menu
          with ways to connect to that country (fastest server, random server, a specific city).
          Only used by accessibility services, they read it as part of the hint for the long press

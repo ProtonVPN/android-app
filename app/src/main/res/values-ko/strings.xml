@@ -256,10 +256,10 @@
     <string name="custom_dns_state_on" comment="Describes state, not action">켬</string>
     <string name="custom_dns_state_off" comment="Describes state, not action">끔</string>
     <string name="custom_dns_state_unavailable" comment="Describes state, not action">사용할 수 없음</string>
-    <string name="auto_connect_state_on" comment="Describes state, not action">On</string>
-    <string name="auto_connect_state_off" comment="Describes state, not action">Off</string>
-    <string name="ipv6_state_on" comment="Describes state, not action">On</string>
-    <string name="ipv6_state_off" comment="Describes state, not action">Off</string>
+    <string name="auto_connect_state_on" comment="Describes state, not action">켬</string>
+    <string name="auto_connect_state_off" comment="Describes state, not action">끔</string>
+    <string name="ipv6_state_on" comment="Describes state, not action">켬</string>
+    <string name="ipv6_state_off" comment="Describes state, not action">끔</string>
     <string name="custom_dns_item_removed_snackbar">항목이 삭제되었습니다</string>
     <string name="netshield_free_description">웹사이트 및 앱에서 광고, 트래커와 멀웨어를 차단하세요</string>
     <string name="netshield_what_data_means">NetShield 통계 설명</string>
@@ -319,7 +319,7 @@
          Please note the double % sign after the placeholder. It is displayed as a single % sign in the app.
 
          Example: 76% server load -->
-    <string name="tv_server_list_load">%1$s%% server load</string>
+    <string name="tv_server_list_load">서버 부하 %1$s%%</string>
     <string name="tv_recently_used_servers">최근 사용된 서버</string>
     <string name="tv_available_servers">사용 가능한 서버</string>
     <string name="tv_locked_servers">잠금된 서버</string>
@@ -327,13 +327,13 @@
     <string name="tv_server_list">서버 목록</string>
     <string name="tv_server_list_action_unavailable">사용할 수 없음</string>
     <!-- VPN status shown at the top of the TV home screen when the VPN is not connected. -->
-    <string name="tv_vpn_status_unprotected">Unprotected</string>
+    <string name="tv_vpn_status_unprotected">보호되지 않음</string>
     <!-- VPN status shown at the top of the TV home screen while the VPN is connecting. -->
-    <string name="tv_vpn_status_connecting">Connecting</string>
+    <string name="tv_vpn_status_connecting">연결 중</string>
     <!-- VPN status shown at the top of the TV home screen when the VPN is connected. -->
-    <string name="tv_vpn_status_protected">Protected</string>
+    <string name="tv_vpn_status_protected">보호됨</string>
     <!-- Button below the VPN status on the TV home screen, shown when the VPN is not connected. Connects to the fastest server. -->
-    <string name="tv_vpn_status_action_connect_fastest">Connect to fastest</string>
+    <string name="tv_vpn_status_action_connect_fastest">가장 빠른 서버에 연결</string>
     <!-- Status label below a country flag on the TV home screen while the VPN is connected to that country. -->
     <string name="tv_country_tile_connected">연결됨</string>
     <!-- Status label below a country flag on the TV home screen while the VPN is connecting to that country. -->
@@ -342,20 +342,20 @@
     <string name="tv_country_tile_maintenance">유지 보수</string>
     <!-- Label below a focused country flag on the TV home screen, the number of cities with servers in that country. -->
     <plurals name="tv_country_tile_cities">
-        <item quantity="other">%1$d cities</item>
+        <item quantity="other">%1$d개 도시</item>
     </plurals>
     <!-- Label below a focused country flag on the TV home screen, the number of states with servers in that country (e.g. in the US). -->
     <plurals name="tv_country_tile_states">
-        <item quantity="other">%1$d states</item>
+        <item quantity="other">%1$d개 주</item>
     </plurals>
     <!-- Title above the grid of all country flags on the TV home screen. -->
-    <string name="tv_countries_grid_all_countries_title">All countries</string>
+    <string name="tv_countries_grid_all_countries_title">전체 국가</string>
     <!-- Option in the TV country menu (opened with a long press on a country flag) that connects to the fastest server in the country. -->
-    <string name="tv_country_menu_fastest">Fastest</string>
+    <string name="tv_country_menu_fastest">가장 빠른 서버</string>
     <!-- Option in the TV country menu (opened with a long press on a country flag) that connects to a random server in the country. -->
-    <string name="tv_country_menu_random">Random</string>
+    <string name="tv_country_menu_random">무작위</string>
     <!-- Shown below a city or state name in the TV country menu when all of its servers are under maintenance. -->
-    <string name="tv_country_menu_in_maintenance">In maintenance</string>
+    <string name="tv_country_menu_in_maintenance">점검 중</string>
     <string name="notification_subscription_expired_title">회원님의 Proton VPN 구독이 만료되었습니다</string>
     <string name="notification_subscription_expired_content">비록 회원님의 요금제가 다운그레이드 되었지만, 해당 요금제에서 사용 가능한 가장 빠른 서버에 접속하고 있습니다.</string>
     <string name="notification_subscription_expired_no_reconnection_content">회원님의 구독 단계가 하락되었습니다.</string>
