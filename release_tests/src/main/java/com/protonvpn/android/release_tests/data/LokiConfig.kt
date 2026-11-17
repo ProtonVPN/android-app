@@ -27,13 +27,17 @@ import me.proton.core.test.performance.MeasurementConfig
 import java.util.UUID
 
 object LokiConfig {
+    const val ENVIRONMENT = "api.protonvpn.ch"
+
+    // Correlates logs uploaded by LokiLogcatUploader with metrics.
+    val logsId = UUID.randomUUID().toString()
+
+    // Only passes logsId to Core's measurements, logs are uploaded by LokiLogcatUploader.
     val logcatFilter = LogcatFilter()
-        .addTag("ProtonLogger")
-        .setLokiLogsId(UUID.randomUUID().toString())
-        .failTestOnEmptyLogs()
+        .setLokiLogsId(logsId)
 
     val measurementConfig = MeasurementConfig
-        .setEnvironment("api.protonvpn.ch")
+        .setEnvironment(ENVIRONMENT)
         .setLokiEndpoint(BuildConfig.LOKI_ENDPOINT)
         .setLokiPrivateKey(BuildConfig.LOKI_PRIVATE_KEY_ANDROID)
         .setLokiCertificate(BuildConfig.LOKI_CERTIFICATE_ANDROID)

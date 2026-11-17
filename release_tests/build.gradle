@@ -53,7 +53,7 @@ android {
         buildConfigField "String", "LOKI_CERTIFICATE_ANDROID",  "\"${StringEscapeUtils.escapeJava(lokiCertificate)}\""
         buildConfigField "String", "TEST_ACCOUNT_PASSWORD",  "\"${StringEscapeUtils.escapeJava(testAccountPass)}\""
         buildConfigField "String", "CI_COMMIT_SHORT_SHA",  "\"${StringEscapeUtils.escapeJava(commitSha)}\""
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner = "com.protonvpn.android.release_tests.ReleaseTestsRunner"
     }
 
     buildFeatures {
@@ -80,4 +80,6 @@ dependencies {
     implementation(libs.proton.test.fusion)
     implementation(libs.proton.core.test.performance)
     implementation(libs.androidx.test.rules)
+    implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.retrofit)
 }

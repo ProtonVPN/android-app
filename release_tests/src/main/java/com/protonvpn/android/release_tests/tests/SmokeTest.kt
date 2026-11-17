@@ -22,16 +22,20 @@
 package com.protonvpn.android.release_tests.tests
 
 import com.protonvpn.android.release_tests.BuildConfig
+import com.protonvpn.android.release_tests.rules.ClearAppDataRule
 import com.protonvpn.android.release_tests.rules.LaunchVpnAppRule
 import com.protonvpn.android.ui_automator_test_util.data.TestConstants
 import com.protonvpn.android.ui_automator_test_util.robots.LoginRobot
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.RuleChain
 
 class SmokeTest {
 
     @get:Rule
-    val rule = LaunchVpnAppRule()
+    val rule: RuleChain = RuleChain
+        .outerRule(ClearAppDataRule())
+        .around(LaunchVpnAppRule())
 
     @Test
     fun testSignIn() {

@@ -24,7 +24,8 @@ package com.protonvpn.android.release_tests.tests
 import android.os.Build
 import androidx.annotation.RequiresApi
 import com.protonvpn.android.release_tests.BuildConfig
-import com.protonvpn.android.release_tests.data.LokiConfig
+import com.protonvpn.android.release_tests.helpers.SliProfiles
+import com.protonvpn.android.release_tests.rules.ClearAppDataRule
 import com.protonvpn.android.release_tests.rules.LaunchVpnAppRule
 import com.protonvpn.android.release_tests.rules.ProtonPermissionsRule
 import com.protonvpn.android.release_tests.rules.ScreenshotTakingRule
@@ -32,7 +33,6 @@ import com.protonvpn.android.ui_automator_test_util.data.TestConstants
 import com.protonvpn.android.ui_automator_test_util.robots.CountriesRobot
 import com.protonvpn.android.ui_automator_test_util.robots.HomeRobot
 import com.protonvpn.android.ui_automator_test_util.robots.LoginRobot
-import me.proton.core.test.performance.MeasurementProfile
 import me.proton.core.test.performance.MeasurementRule
 import me.proton.core.test.performance.annotation.Measure
 import me.proton.core.test.performance.measurement.DurationMeasurement
@@ -45,13 +45,13 @@ import org.junit.rules.RuleChain
 @RequiresApi(Build.VERSION_CODES.O)
 class MainMeasurementsSli {
 
-    private lateinit var profile: MeasurementProfile
     private val measurementRule = MeasurementRule()
-    private val measurementContext = measurementRule.measurementContext(LokiConfig.measurementConfig)
+    private val sliProfiles = SliProfiles(measurementRule)
 
     @get:Rule
     val rule: RuleChain = RuleChain
-        .outerRule(LaunchVpnAppRule())
+        .outerRule(ClearAppDataRule())
+        .around(LaunchVpnAppRule())
         .around(ProtonPermissionsRule())
         .around(ScreenshotTakingRule())
         .around(measurementRule)
@@ -64,11 +64,8 @@ class MainMeasurementsSli {
     @Test
     @Measure
     fun loginSli() {
-        profile = measurementContext
-            .setWorkflow("login_flow")
-            .setServiceLevelIndicator("login")
+        val profile = sliProfiles.setupProfile("login_flow", "login")
             .addMeasurement(DurationMeasurement())
-            .setLogcatFilter(LokiConfig.logcatFilter)
 
         profile.measure {
             LoginRobot.waitUntilLoggedIn()
@@ -78,11 +75,8 @@ class MainMeasurementsSli {
     @Test
     @Measure
     fun connectionSli(){
-        profile = measurementContext
-            .setWorkflow("connection_flow")
-            .setServiceLevelIndicator("quick_connect")
+        val profile = sliProfiles.setupProfile("connection_flow", "quick_connect")
             .addMeasurement(DurationMeasurement())
-            .setLogcatFilter(LokiConfig.logcatFilter)
 
         LoginRobot.waitUntilLoggedIn()
         HomeRobot.connect()
@@ -98,10 +92,7 @@ class MainMeasurementsSli {
     @Test
     @Measure
     fun connectionToSpecificServer(){
-       profile = measurementContext
-            .setWorkflow("specific_server_connection_flow")
-            .setServiceLevelIndicator("specific_server_connect")
-            .setLogcatFilter(LokiConfig.logcatFilter)
+        val profile = sliProfiles.setupProfile("specific_server_connection_flow", "specific_server_connect")
 
         LoginRobot.waitUntilLoggedIn()
         HomeRobot.navigateToCountries()
@@ -120,8 +111,7 @@ class MainMeasurementsSli {
 
     @After
     fun tearDown(){
-        profile.pushLogcatLogs()
-        profile.clearLogcatLogs()
+        sliProfiles.uploadLogsAndClearLogcat()
     }
 
     private fun getRandomCountryCode(): String {

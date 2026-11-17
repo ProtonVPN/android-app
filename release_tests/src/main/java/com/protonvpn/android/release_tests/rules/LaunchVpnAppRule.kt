@@ -21,9 +21,7 @@
 
 package com.protonvpn.android.release_tests.rules
 
-import android.content.Context
 import android.content.Intent
-import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
@@ -67,7 +65,8 @@ open class LaunchVpnAppRule : TestWatcher() {
         )
 
         // Launch the app
-        val context = ApplicationProvider.getApplicationContext<Context>()
+        // Use the test app's own context, the target context is the app under test (see ReleaseTestsRunner).
+        val context = InstrumentationRegistry.getInstrumentation().context
         val intent = context.packageManager.getLaunchIntentForPackage(TestConstants.TEST_PACKAGE)?.apply {
             // Clear out any previous instances
             addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)

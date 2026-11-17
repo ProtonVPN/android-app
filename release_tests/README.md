@@ -30,12 +30,12 @@ adb shell pm clear ch.protonvpn.android.dev
 Run all tests:
 
 ```
-adb shell am instrument -w -e class com.protonvpn.android.release_tests.suites.AllTests com.protonvpn.android.release_tests/androidx.test.runner.AndroidJUnitRunner
+adb shell am instrument -w -e class com.protonvpn.android.release_tests.suites.AllTests com.protonvpn.android.release_tests/.ReleaseTestsRunner
 ```
 
 Run a single test (`testSignIn` in the example below):
 ```
-adb shell am instrument -w -e class com.protonvpn.android.release_tests.tests.smoke.SmokeTest#testSignIn com.protonvpn.android.release_tests/androidx.test.runner.AndroidJUnitRunner
+adb shell am instrument -w -e class com.protonvpn.android.release_tests.tests.smoke.SmokeTest#testSignIn com.protonvpn.android.release_tests/.ReleaseTestsRunner
 ```
 
 See https://developer.android.com/studio/test/command-line#run-tests-with-adb for more.

@@ -24,15 +24,15 @@ package com.protonvpn.android.release_tests.tests
 import android.os.Build
 import androidx.annotation.RequiresApi
 import com.protonvpn.android.release_tests.BuildConfig
-import com.protonvpn.android.release_tests.data.LokiConfig
 import com.protonvpn.android.release_tests.helpers.BtiScenarios
+import com.protonvpn.android.release_tests.helpers.SliProfiles
 import com.protonvpn.android.release_tests.helpers.TestApiClient
 import com.protonvpn.android.release_tests.rules.BtiScenarioRule
+import com.protonvpn.android.release_tests.rules.ClearAppDataRule
 import com.protonvpn.android.release_tests.rules.LaunchVpnAppRule
 import com.protonvpn.android.release_tests.rules.ScreenshotTakingRule
 import com.protonvpn.android.ui_automator_test_util.data.TestConstants
 import com.protonvpn.android.ui_automator_test_util.robots.LoginRobot
-import me.proton.core.test.performance.MeasurementProfile
 import me.proton.core.test.performance.MeasurementRule
 import me.proton.core.test.performance.annotation.Measure
 import me.proton.core.test.performance.measurement.DurationMeasurement
@@ -44,15 +44,15 @@ import org.junit.rules.RuleChain
 @RequiresApi(Build.VERSION_CODES.O)
 class AltRoutingSli {
 
-    private lateinit var profile: MeasurementProfile
     private val measurementRule = MeasurementRule()
-    private val measurementContext = measurementRule.measurementContext(LokiConfig.measurementConfig)
+    private val sliProfiles = SliProfiles(measurementRule)
 
     private val altRoutingScenario = listOf(BtiScenarios.BLOCK_PROD_ENDPOINT)
 
     @get:Rule
     val rule: RuleChain = RuleChain
         .outerRule(BtiScenarioRule(altRoutingScenario))
+        .around(ClearAppDataRule())
         .around(LaunchVpnAppRule())
         .around(ScreenshotTakingRule())
         .around(measurementRule)
@@ -60,11 +60,8 @@ class AltRoutingSli {
     @Test
     @Measure
     fun loginSli() {
-        profile = measurementContext
-            .setWorkflow("alternative_routing")
-            .setServiceLevelIndicator("alt_routing_login")
+        val profile = sliProfiles.setupProfile("alternative_routing", "alt_routing_login")
             .addMeasurement(DurationMeasurement())
-            .setLogcatFilter(LokiConfig.logcatFilter)
 
         LoginRobot.signIn(TestConstants.USERNAME_PLUS, BuildConfig.TEST_ACCOUNT_PASSWORD)
 
@@ -75,8 +72,10 @@ class AltRoutingSli {
 
     @After
     fun tearDown(){
-        TestApiClient.setBtiScenario(BtiScenarios.RESET)
-        profile.pushLogcatLogs()
-        profile.clearLogcatLogs()
+        try {
+            TestApiClient.setBtiScenario(BtiScenarios.RESET)
+        } finally {
+            sliProfiles.uploadLogsAndClearLogcat()
+        }
     }
 }
