@@ -580,7 +580,7 @@
     <string name="upsell_tv_non_iap_netshield_title">Hold skadelig programvare borte fra TV-en din</string>
     <string name="upsell_tv_non_iap_netshield_benefit_ads">Færre annonser på nettstedene du åpner på TV-en din</string>
     <string name="upsell_tv_non_iap_benefit_lan">Oppnå kontakt med medieserveren og enhetene i hjemmet ditt</string>
-    <string name="upsell_tv_non_iap_customization_description">Tillat LAN-tilkoblinger å angi en egendefinert DNS.</string>
+    <string name="upsell_tv_non_iap_customization_description">Tillat LAN-tilkoblinger og angi en egendefinert DNS.</string>
     <string name="upsell_tv_non_iap_subscription_expired_description">Planen din har blitt nedgradert til Proton Free, og vi kobler deg til den raskeste gratisserveren igjen.</string>
     <string name="upsell_tv_non_iap_maybe_later">Kanskje senere</string>
     <string name="upsell_tv_non_iap_payment_pending_description">Du vil kunne få tilgang til premiumfunksjoner igjen etter at disse er betalt. Foreløpig kobler vi til den raskeste Free-plantjeneren som er tilgjengelig.</string>

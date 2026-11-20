@@ -507,7 +507,7 @@
     <string name="upsell_panel_speed_benefit_gaming_fast">Snabb</string>
     <string name="upsell_panel_speed_benefit_video">Video streams without buffering</string>
     <string name="upsell_panel_speed_benefit_p2p">P2P-nedladdningar stöds</string>
-    <string name="upsell_panel_split_tunneling_title">Choose which apps use the VPN</string>
+    <string name="upsell_panel_split_tunneling_title">Välj vilka appar som ska använda VPN</string>
     <string name="upsell_panel_split_tunneling_description">Your browser through the VPN, your banking app around it. You choose, app by app.</string>
     <string name="upsell_panel_split_tunneling_benefit_split">Split tunneling</string>
     <string name="upsell_panel_streaming_title">Watch your favorite streaming services</string>
@@ -1003,7 +1003,7 @@
          Only used by accessibility services, they read it as part of the hint for the long press
          action.
         -->
-    <string name="accessibility_action_show_connection_options">show connection options</string>
+    <string name="accessibility_action_show_connection_options">visa anslutningsalternativ</string>
     <!-- tag(Redesign_2023)
      Text added to clickable elements that initiate a search.
      Only used by accessibility services.

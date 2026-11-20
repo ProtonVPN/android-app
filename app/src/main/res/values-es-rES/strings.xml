@@ -348,8 +348,8 @@
     </plurals>
     <!-- Label below a focused country flag on the TV home screen, the number of states with servers in that country (e.g. in the US). -->
     <plurals name="tv_country_tile_states">
-        <item quantity="one">%1$d país</item>
-        <item quantity="other">%1$d países</item>
+        <item quantity="one">%1$d estado</item>
+        <item quantity="other">%1$d estados</item>
     </plurals>
     <!-- Title above the grid of all country flags on the TV home screen. -->
     <string name="tv_countries_grid_all_countries_title">Todos los países</string>

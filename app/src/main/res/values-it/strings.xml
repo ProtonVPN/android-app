@@ -579,7 +579,7 @@
     <string name="upsell_tv_non_iap_country_benefit_speed">Server ad alta velocità per lo streaming e i videogiochi</string>
     <string name="upsell_tv_non_iap_netshield_title">Proteggi la tua TV dai malware</string>
     <string name="upsell_tv_non_iap_netshield_benefit_ads">Meno pubblicità sui siti web che apri sulla TV</string>
-    <string name="upsell_tv_non_iap_benefit_lan">Raggiungi la tua stampante e i tuoi dispositivi domestici</string>
+    <string name="upsell_tv_non_iap_benefit_lan">Accedi al tuo media server e ai tuoi dispositivi domestici</string>
     <string name="upsell_tv_non_iap_customization_description">Consenti le connessioni LAN e imposta un DNS personalizzato.</string>
     <string name="upsell_tv_non_iap_subscription_expired_description">Il tuo piano è stato declassato a Proton Free e ti stiamo ricollegando al server gratuito più veloce.</string>
     <string name="upsell_tv_non_iap_maybe_later">Forse più tardi</string>

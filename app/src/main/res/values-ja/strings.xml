@@ -569,7 +569,7 @@
     <string name="upsell_tv_non_iap_country_benefit_speed">High-speed servers for streaming and gaming</string>
     <string name="upsell_tv_non_iap_netshield_title">Keep malware off your TV</string>
     <string name="upsell_tv_non_iap_netshield_benefit_ads">Fewer ads on the websites you open on your TV</string>
-    <string name="upsell_tv_non_iap_benefit_lan">メデュアサーバーや自宅のデバイスにアクセス</string>
+    <string name="upsell_tv_non_iap_benefit_lan">メディアサーバーや自宅のデバイスにアクセス</string>
     <string name="upsell_tv_non_iap_customization_description">Allow LAN connections and set a custom DNS.</string>
     <string name="upsell_tv_non_iap_subscription_expired_description">Your plan has been downgraded to Proton Free, and we’re reconnecting you to the fastest free server.</string>
     <string name="upsell_tv_non_iap_maybe_later">後で行う</string>

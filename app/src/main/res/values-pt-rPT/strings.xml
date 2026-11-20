@@ -52,7 +52,7 @@
     <string name="close">Fechar</string>
     <string name="dialogContinue">Continuar</string>
     <string name="drawerReportProblem">Reportar um problema</string>
-    <string name="action_done">Feito</string>
+    <string name="action_done">Concluído</string>
     <string name="action_share">Partilhar</string>
     <string name="accountFree">Proton Free</string>
     <string name="restrictedMaintenanceTitle">Em manutenção</string>
@@ -96,14 +96,14 @@
     <string name="copy_to_clipboard">Copiar</string>
     <string name="copied_to_clipboard">Copiado para a área de transferência</string>
     <string name="got_it">Entendido</string>
-    <string name="exclude_locations">Exclude locations</string>
-    <string name="excluded_locations">Excluded locations</string>
-    <string name="cannot_connect">Cannot connect</string>
+    <string name="exclude_locations">Excluir localizações=</string>
+    <string name="excluded_locations">Ligações excluídas</string>
+    <string name="cannot_connect">Não é possível ligar</string>
     <string name="skip">Saltar</string>
     <string name="something_went_wrong">Ocorreu um erro</string>
     <string name="try_again">Tente de novo</string>
     <string name="delete">Eliminar</string>
-    <string name="menu_option_move_to_top" comment="command used to move an item to the top of the list">Move to top</string>
+    <string name="menu_option_move_to_top" comment="command used to move an item to the top of the list">Mover para topo</string>
     <string name="menu_option_move_up" comment="command used to move an item one position up in the list">Mover para cima</string>
     <string name="menu_option_move_down" comment="command used to move an item one position down in the list">Mover para baixo</string>
     <string name="remove">Remover</string>
@@ -227,12 +227,12 @@
     <string name="settingsEnableTelemetryTitle">Partilhar estatísticas anónimas de utilização</string>
     <string name="settingsEnableTelemetryDescription">Os dados de utilização ajudam-nos a ultrapassar bloqueios de VPN e a melhorar a aplicação.</string>
     <string name="settingsSendCrashReportsTitle">Partilhar relatórios de erros anónimos</string>
-    <string name="settingsSendCrashReportsDescription">Os relatórios de erros ajudam-nos a corrigir os problemas, a detetar firewalls e a evitar bloqueios de VPN.</string>
+    <string name="settingsSendCrashReportsDescription">Os relatórios de crache ajudam-nos a corrigir erros, a detetar firewalls e a evitar bloqueios de VPN.</string>
     <string name="settingsTelemetryScreenTitle">Estatísticas de utilização</string>
-    <string name="settingsTelemetryScreenInfo"><![CDATA[Estas estatísticas não contêm o seu endereço IP e não podem ser utilizadas para o identificar. Nunca as partilharemos com terceiros. <a href="%1$s">Saiba mais</a>]]></string>
+    <string name="settingsTelemetryScreenInfo"><![CDATA[Estas estatísticas não contêm o seu endereço de IP e não podem ser utilizadas para o identificar. Nós nunca as partilharemos com terceiros. <a href="%1$s">Saiba mais</a>]]></string>
     <string name="netshield_settings_description_not_html">Proteja-se de anúncios, malware e rastreadores em sítios web e aplicações. %1$s</string>
     <string name="netshield_settings_description_tv">Protects you from third-party ads, trackers, and malware. NetShield doesn\'t block ads that are built into streaming services like YouTube and Netflix.</string>
-    <string name="netshield_settings_more_info_title_tv">How NetShield works</string>
+    <string name="netshield_settings_more_info_title_tv">Como funciona NetShield</string>
     <string-array name="netshield_settings_more_info_paragraphs_tv">
         <item>NetShield blocks DNS requests to third-party domains known for ads, trackers, and malware.</item>
         <item>This means you won\'t receive ads from your browser or free apps that use third-party ad services.</item>
@@ -328,13 +328,13 @@
     <string name="tv_server_list">Lista de servidores</string>
     <string name="tv_server_list_action_unavailable">Indisponível</string>
     <!-- VPN status shown at the top of the TV home screen when the VPN is not connected. -->
-    <string name="tv_vpn_status_unprotected">Unprotected</string>
+    <string name="tv_vpn_status_unprotected">Desprotegido</string>
     <!-- VPN status shown at the top of the TV home screen while the VPN is connecting. -->
-    <string name="tv_vpn_status_connecting">Connecting</string>
+    <string name="tv_vpn_status_connecting">A ligar</string>
     <!-- VPN status shown at the top of the TV home screen when the VPN is connected. -->
-    <string name="tv_vpn_status_protected">Protected</string>
+    <string name="tv_vpn_status_protected">Protegido</string>
     <!-- Button below the VPN status on the TV home screen, shown when the VPN is not connected. Connects to the fastest server. -->
-    <string name="tv_vpn_status_action_connect_fastest">Connect to fastest</string>
+    <string name="tv_vpn_status_action_connect_fastest">Ligar ao mais rápido</string>
     <!-- Status label below a country flag on the TV home screen while the VPN is connected to that country. -->
     <string name="tv_country_tile_connected">Ligado</string>
     <!-- Status label below a country flag on the TV home screen while the VPN is connecting to that country. -->
@@ -343,20 +343,20 @@
     <string name="tv_country_tile_maintenance">Manutenção</string>
     <!-- Label below a focused country flag on the TV home screen, the number of cities with servers in that country. -->
     <plurals name="tv_country_tile_cities">
-        <item quantity="one">%1$d city</item>
-        <item quantity="other">%1$d cities</item>
+        <item quantity="one">%1$d cidade</item>
+        <item quantity="other">%1$d cidades</item>
     </plurals>
     <!-- Label below a focused country flag on the TV home screen, the number of states with servers in that country (e.g. in the US). -->
     <plurals name="tv_country_tile_states">
-        <item quantity="one">%1$d state</item>
-        <item quantity="other">%1$d states</item>
+        <item quantity="one">%1$d estado</item>
+        <item quantity="other">%1$d estados</item>
     </plurals>
     <!-- Title above the grid of all country flags on the TV home screen. -->
-    <string name="tv_countries_grid_all_countries_title">All countries</string>
+    <string name="tv_countries_grid_all_countries_title">Todos os países</string>
     <!-- Option in the TV country menu (opened with a long press on a country flag) that connects to the fastest server in the country. -->
     <string name="tv_country_menu_fastest">Fastest</string>
     <!-- Option in the TV country menu (opened with a long press on a country flag) that connects to a random server in the country. -->
-    <string name="tv_country_menu_random">Random</string>
+    <string name="tv_country_menu_random">Aleatório</string>
     <!-- Shown below a city or state name in the TV country menu when all of its servers are under maintenance. -->
     <string name="tv_country_menu_in_maintenance">In maintenance</string>
     <string name="notification_subscription_expired_title">O seu plano de subscrição Proton VPN expirou</string>
@@ -493,9 +493,9 @@
     <string name="upsell_panel_p2p_title">Downloads at full speed</string>
     <string name="upsell_panel_p2p_description">Servers built for file sharing, with your usual torrent client.</string>
     <string name="upsell_panel_p2p_benefit_p2p">P2P file sharing</string>
-    <string name="upsell_panel_profiles_title">Streaming, gaming, work: a profile for each</string>
+    <string name="upsell_panel_profiles_title">Transmitir, jogar, trabalhar: um perfil para cada</string>
     <string name="upsell_panel_profiles_description">Set up your connections your way, then reconnect to any of them in one tap.</string>
-    <string name="upsell_panel_profiles_benefit_profiles">Saved profiles</string>
+    <string name="upsell_panel_profiles_benefit_profiles">Perfis guardados</string>
     <string name="upsell_panel_profiles_benefit_profiles_unlimited">Ilimitado</string>
     <string name="upsell_panel_secure_core_title">Two layers of encryption between you and the web</string>
     <string name="upsell_panel_secure_core_description">Routed through a Proton server in Switzerland, Iceland, or Sweden before your chosen country.</string>
@@ -1003,7 +1003,7 @@
          Only used by accessibility services, they read it as part of the hint for the long press
          action.
         -->
-    <string name="accessibility_action_show_connection_options">show connection options</string>
+    <string name="accessibility_action_show_connection_options">mostrar opções de ligação</string>
     <!-- tag(Redesign_2023)
      Text added to clickable elements that initiate a search.
      Only used by accessibility services.
@@ -1069,7 +1069,7 @@
     <string name="server_feature_content_description_smart_routing">Smart Routing</string>
     <!-- tag(Redesign_2023): label used in place of country when the fastest country is connected to. -->
     <string name="fastest_country">País mais rápido</string>
-    <string name="fastest_country_excluding_my_country">País mais rápido (exceto o meu país)</string>
+    <string name="fastest_country_excluding_my_country">País mais rápido (excluindo o meu país)</string>
     <!-- tag(Redesign_2023): label used in place of country when the fastest free server is connected to. -->
     <string name="fastest_free_server">Servidor gratuito mais rápido</string>
     <!-- tag(Redesign_2023)
@@ -1368,9 +1368,9 @@
     <string name="accessibility_back">Voltar</string>
     <string name="accessibility_close">Fechar</string>
     <!-- tag(Redesign_2023) -->
-    <string name="connection_details_my_ip">O meu IP</string>
-    <string name="connection_details_my_ipv4">O meu IPv4</string>
-    <string name="connection_details_my_ipv6">O meu IPv6</string>
+    <string name="connection_details_my_ip">Meu IP</string>
+    <string name="connection_details_my_ipv4">Meu IPv4</string>
+    <string name="connection_details_my_ipv6">Meu IPv6</string>
     <!-- tag(Redesign_2023) -->
     <string name="connection_details_vpn_ip">IP da VPN</string>
     <string name="connection_details_vpn_ip4_6">VPN IPv4/IPv6</string>
@@ -1767,22 +1767,22 @@
     <string name="generic_info_label">Informação</string>
     <!-- Branded name for a feature that opens url after VPN connection to given profile is established.
          Please don't use & in translation and capitalize key words. -->
-    <string name="create_profile_connect_and_go_label">Conectar e pronto</string>
+    <string name="create_profile_connect_and_go_label">Ligar e Ir</string>
     <!-- Displayed as a badge next to create_profile_auto_open_label ("Auto-launch website [NEW]") -->
     <string name="create_profile_auto_open_label_badge">Nova</string>
-    <string name="create_profile_auto_open_url_input_label">URL do sítio web</string>
-    <string name="create_profile_auto_open_url_private_mode_label">Use private browsing mode</string>
+    <string name="create_profile_auto_open_url_input_label">URL do site da Web</string>
+    <string name="create_profile_auto_open_url_private_mode_label">Usar modo de navegação privada</string>
     <!-- Label for disabled "Auto-launch website" setting in profile creation -->
     <string name="profile_auto_open_off">Desligado</string>
-    <string name="profile_auto_open_app_failed_to_launch">Connect and Go: application not found</string>
+    <string name="profile_auto_open_app_failed_to_launch">Ligar e Ir: aplicação não encontrada</string>
     <!-- Label for enabled "Auto-launch website" setting in profile creation -->
-    <string name="profile_auto_open_website">Open a website</string>
-    <string name="profile_auto_open_app">Open an app</string>
-    <string name="create_profile_auto_open_description">Abra automaticamente um sítio web da sua escolha quando se conectar a este perfil.</string>
-    <string name="create_profile_auto_open_app_input_hint">Select an app</string>
+    <string name="profile_auto_open_website">Abrir um site da Web</string>
+    <string name="profile_auto_open_app">Abrir uma aplicação</string>
+    <string name="create_profile_auto_open_description">Abra automaticamente um site da Web à sua escolha quando liga a este perfil.</string>
+    <string name="create_profile_auto_open_app_input_hint">Selecionar uma aplicação</string>
     <string name="create_profile_auto_open_app_input_label">Aplicação</string>
-    <string name="create_profile_auto_open_app_no_apps">No apps found.</string>
-    <string name="profile_auto_open_error_invalid_url">Introduza um URL válido</string>
+    <string name="create_profile_auto_open_app_no_apps">Não foram encontradas aplicações.</string>
+    <string name="profile_auto_open_error_invalid_url">Insira um URL válido</string>
     <string name="nps_how_likely_question">Qual a probabilidade de recomendar o Proton VPN a um amigo ou colega?</string>
     <string name="nps_additional_comment_title">Diga-nos por que razão deu essa classificação.</string>
     <string name="nps_additional_comment_optional">Opcional</string>
