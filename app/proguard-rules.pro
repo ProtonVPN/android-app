@@ -64,6 +64,11 @@
 # WireGuard
 -keep class com.wireguard.android.backend.** { *; }
 
+# IPAddress (seancfoley)
+# HostIdentifierException loads the IPAddressResources.properties bundle using its own package name
+# at runtime. If R8 renames the class/package the bundle is not found and parsing errors crash.
+-keepnames class inet.ipaddr.HostIdentifierException
+
 # Logback
 # (we only use a small part, the rules can be further optimized)
 -keep class ch.qos.logback.** { *; }
