@@ -13,7 +13,7 @@ smokeTest:
   - model: shiba
     version: 34
 tvTest:
-  timeout: 30m
+  timeout: 45m
   device:
   - model: AmatiTvEmulator
     orientation: landscape
