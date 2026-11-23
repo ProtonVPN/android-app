@@ -22,4 +22,9 @@
 
     <!-- The launcher will clip the background to match system rounded corners -->
     <dimen name="widget_background_radius" type="dimen">0dp</dimen>
+
+    <!-- Buttons are inset from the widget edge by 8dp, which the system inner radius is based on:
+         inner radius = system widget radius - 8dp. -->
+    <dimen name="widget_button_radius" type="dimen">@android:dimen/system_app_widget_inner_radius</dimen>
+    <dimen name="widget_background_radius_preview" type="dimen">@android:dimen/system_app_widget_background_radius</dimen>
 </resources>

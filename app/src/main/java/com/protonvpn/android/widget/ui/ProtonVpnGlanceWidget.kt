@@ -137,7 +137,7 @@ class ProtonVpnGlanceWidget : GlanceAppWidget() {
                             .clickable(viewState.launchMainActivityAction)
                     ) {
                         val contentModifier = GlanceModifier
-                            .padding(if (size.width >= WIDE && size.height >= TALL) 12.dp else 8.dp)
+                            .padding(8.dp) // Matches the system inner corner radius on Android 12+.
                             .fillMaxWidth()
                         when (viewState) {
                             is WidgetViewState.NeedLogin -> NeedLogin(
