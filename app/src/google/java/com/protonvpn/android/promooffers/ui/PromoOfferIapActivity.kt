@@ -27,19 +27,23 @@ import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidViewBinding
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.bumptech.glide.integration.compose.ExperimentalGlideComposeApi
 import com.bumptech.glide.integration.compose.GlideImage
@@ -51,22 +55,29 @@ import com.protonvpn.android.base.ui.largeScreenContentPadding
 import com.protonvpn.android.base.ui.theme.VpnTheme
 import com.protonvpn.android.base.ui.theme.enableEdgeToEdgeVpn
 import com.protonvpn.android.components.BaseActivityV2
-import com.protonvpn.android.databinding.FragmentPaymentPanelBinding
 import com.protonvpn.android.logging.LogCategory
 import com.protonvpn.android.logging.LogLevel
 import com.protonvpn.android.logging.ProtonLogger
+import com.protonvpn.android.redesign.base.ui.ProtonSnackbar
+import com.protonvpn.android.redesign.base.ui.ProtonSnackbarType
+import com.protonvpn.android.redesign.base.ui.showSnackbar
 import com.protonvpn.android.telemetry.UpgradeSource
+import com.protonvpn.android.ui.planupgrade.PaymentPanel
+import com.protonvpn.android.ui.planupgrade.PaymentPanelState
 import com.protonvpn.android.ui.planupgrade.UpgradeActivityHelper
 import com.protonvpn.android.ui.planupgrade.UpgradeDialogViewModel
+import com.protonvpn.android.ui.planupgrade.getPaymentErrorString
 import com.protonvpn.android.utils.isNightMode
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class PromoOfferIapActivity : BaseActivityV2() {
 
     private val viewModel by viewModels<PromoOfferIapViewModel>()
-    // This screen is an activity because PaymentPanelFragment expects an UpgradeDialogViewModel in its parent activity.
     private val upgradeViewModel by viewModels<UpgradeDialogViewModel>()
     private val upgradeActivityHelper = UpgradeActivityHelper(this)
 
@@ -75,11 +86,21 @@ class PromoOfferIapActivity : BaseActivityV2() {
         super.onCreate(savedInstanceState)
         val bgImageUrl = mutableStateOf<String?>(null)
         val bgImageContentDescription = mutableStateOf<String?>(null)
+        val snackbarHostState = SnackbarHostState()
+        upgradeViewModel.eventErrorMessage.receiveAsFlow()
+            .flowWithLifecycle(lifecycle)
+            .onEach { error ->
+                val snackbarString = error.getPaymentErrorString(this)
+                snackbarHostState.showSnackbar(snackbarString, type = ProtonSnackbarType.ERROR)
+            }
+            .launchIn(lifecycleScope)
         setContent {
             VpnTheme {
                 PromoOfferIap(
                     bgImageUrl = bgImageUrl.value,
                     bgImageContentDescription = bgImageContentDescription.value,
+                    paymentPanelState = upgradeViewModel.fullPanelState.collectAsStateWithLifecycle().value,
+                    snackbarHostState = snackbarHostState,
                     onClose = ::finish
                 )
             }
@@ -133,6 +154,8 @@ class PromoOfferIapActivity : BaseActivityV2() {
 private fun PromoOfferIap(
     bgImageUrl: String?,
     bgImageContentDescription: String?,
+    paymentPanelState: PaymentPanelState,
+    snackbarHostState: SnackbarHostState,
     onClose: () -> Unit,
 ) {
     Scaffold(
@@ -144,9 +167,20 @@ private fun PromoOfferIap(
             )
         },
         bottomBar = {
-            PaymentPanelBottomBar(modifier = Modifier
-                .navigationBarsPadding()
-                .largeScreenContentPadding()
+            PaymentPanel(
+                viewState = paymentPanelState,
+                onClose = onClose,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .largeScreenContentPadding()
+                    .padding(horizontal = 16.dp)
+            )
+        },
+        snackbarHost = {
+            SnackbarHost(
+                hostState = snackbarHostState,
+                snackbar = { snackbarData -> ProtonSnackbar(snackbarData = snackbarData) },
             )
         },
     ) { paddingValues ->
@@ -169,9 +203,4 @@ private fun PromoOfferIap(
             )
         }
     }
-}
-
-@Composable
-private fun PaymentPanelBottomBar(modifier: Modifier = Modifier) {
-    AndroidViewBinding(FragmentPaymentPanelBinding::inflate, modifier = modifier)
 }
