@@ -36,7 +36,6 @@ import kotlin.time.Duration.Companion.seconds
 data class UpgradeDialogLoadPlansConfig(
     val planSelection: LoadPlansConfig,
     val preselectedCycle: PaymentCycle?,
-    val buttonLabelOverride: String?,
     val showDiscountBadge: Boolean,
     val notificationReference: String?,
     val notificationId: String? = null,
@@ -94,7 +93,6 @@ class GetUpgradeDialogPlansConfig(
                     ),
                     preselectedCycle = iapParams.preselectedCycle,
                     showDiscountBadge = false,
-                    buttonLabelOverride = panel.button?.text,
                     notificationReference = notification.reference,
                     notificationId = notification.id,
                 )
@@ -108,7 +106,6 @@ class GetUpgradeDialogPlansConfig(
                     ),
                     preselectedCycle = iapParams.preselectedCycle,
                     showDiscountBadge = false,
-                    buttonLabelOverride = panel.button?.text,
                     notificationReference = notification.reference,
                     notificationId = notification.id,
                 )
@@ -122,7 +119,6 @@ class GetUpgradeDialogPlansConfig(
                     ),
                     preselectedCycle = PaymentCycle.Year(1),
                     showDiscountBadge = true,
-                    buttonLabelOverride = null,
                     notificationReference = null,
                 )
             }
@@ -131,13 +127,11 @@ class GetUpgradeDialogPlansConfig(
 
     suspend fun forNotification(
         iapParams: NotificationIapParams,
-        buttonLabelOverride: String?,
         notificationReference: String?,
     ): UpgradeDialogLoadPlansConfig {
         return UpgradeDialogLoadPlansConfig(
             planSelection = iapParams.loadPlansConfig,
             preselectedCycle = iapParams.preselectedCycle,
-            buttonLabelOverride = buttonLabelOverride,
             showDiscountBadge = false,
             notificationReference = notificationReference,
         )

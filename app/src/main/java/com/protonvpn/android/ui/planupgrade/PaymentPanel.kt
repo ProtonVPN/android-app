@@ -180,13 +180,16 @@ fun PaymentPanel(
                     /* empty button */
                 }
                 is UpgradeDialogViewModel.State.LoadingPlans -> {
-                    val buttonText = viewState.upgradeState.buttonLabelOverride
-                        ?: stringResource(R.string.payment_button_get_plan, Constants.CURRENT_PLUS_PLAN_LABEL)
-                    Text(buttonText)
+                    Text(stringResource(R.string.payment_button_get_plan, Constants.CURRENT_PLUS_PLAN_LABEL))
                 }
                 is UpgradeDialogViewModel.State.PurchaseReady -> {
-                    val buttonText = viewState.upgradeState.buttonLabelOverride
-                        ?: stringResource(R.string.payment_button_get_plan, upgradeState.selectedPlan.displayName)
+                    val selectedCycleInfo = upgradeState.selectedPlan.cycles
+                        .find { it.cycle.paymentCycle == viewState.selectedCycle }
+                    val buttonText = if (selectedCycleInfo?.priceInfo?.hasDiscountPrice == true) {
+                        stringResource(R.string.payment_button_claim_offer)
+                    } else {
+                        stringResource(R.string.payment_button_get_plan, upgradeState.selectedPlan.displayName)
+                    }
                     Text(buttonText)
                 }
                 is UpgradeDialogViewModel.State.LoadError ->
@@ -359,7 +362,6 @@ private fun PreviewPlan() {
                     allPlans = listOf(plan),
                     selectedPlan = plan,
                     inProgress = false,
-                    buttonLabelOverride = null,
                 ),
                 selectedCycle = PaymentCycle.Year(1),
                 {}, {}, {},
@@ -400,7 +402,6 @@ private fun PreviewPlanWithWelcomePrice() {
                     allPlans = listOf(plan),
                     selectedPlan = plan,
                     inProgress = false,
-                    buttonLabelOverride = null,
                 ),
                 selectedCycle = PaymentCycle.Year(1),
                 {}, {}, {},
@@ -416,7 +417,7 @@ private fun PreviewLoadingPlans() {
     ProtonVpnPreview {
         PaymentPanel(
             viewState = PaymentPanelState(
-                UpgradeDialogViewModel.State.LoadingPlans(2, null),
+                UpgradeDialogViewModel.State.LoadingPlans(2),
                 null,
                 {}, {}, {},
             ),

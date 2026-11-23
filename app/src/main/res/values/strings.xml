@@ -637,6 +637,8 @@
 
          Example: "Get VPN Plus", "Get Proton Unlimited". -->
     <string name="payment_button_get_plan">Get %1$s</string>
+    <!-- Label of the purchase button when the selected plan cycle has a discounted price. -->
+    <string name="payment_button_claim_offer">Claim offer</string>
     <!-- Parameters:
          %1$s - replaced with price (e.g. "CHF 100")
          %2$d - replaced with number of days -->

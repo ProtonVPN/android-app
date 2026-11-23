@@ -93,7 +93,7 @@ class TvUpsellContentProvider : PreviewParameterProvider<TvUpsellContent> {
 
 class UpgradeStateProvider : PreviewParameterProvider<UpgradeDialogViewModel.State> {
     override val values = sequenceOf(
-        UpgradeDialogViewModel.State.LoadingPlans(2, null),
+        UpgradeDialogViewModel.State.LoadingPlans(2),
         UpgradeDialogViewModel.State.PurchaseReady(listOf(plusPlan), plusPlan, inProgress = false),
         UpgradeDialogViewModel.State.LoadError,
         // Shown in the IAP layout only when the non-IAP screen is disabled with the kill-switch.

@@ -22,7 +22,6 @@ package com.protonvpn.android.promooffers.ui
 import androidx.lifecycle.ViewModel
 import com.protonvpn.android.promooffers.data.ApiNotificationActions
 import com.protonvpn.android.promooffers.data.ApiNotificationManager
-import com.protonvpn.android.promooffers.data.ApiNotificationOfferButton
 import com.protonvpn.android.promooffers.data.ApiNotificationOfferFullScreenImage
 import com.protonvpn.android.promooffers.data.ApiNotificationTypes
 import com.protonvpn.android.promooffers.logShownNotification
@@ -30,7 +29,6 @@ import com.protonvpn.android.promooffers.usecase.EnsureIapOfferStillValid
 import com.protonvpn.android.telemetry.UpgradeTrigger
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.first
-import me.proton.core.util.kotlin.takeIfNotBlank
 import javax.inject.Inject
 
 @HiltViewModel
@@ -43,7 +41,6 @@ class PromoOfferIapViewModel @Inject constructor(
         val imageUrlLight: String,
         val imageUrlDark: String,
         val imageContentDescription: String?,
-        val buttonLabel: String?,
         val iapParams: NotificationIapParams,
         val notificationReference: String?,
         val upgradeTrigger: UpgradeTrigger,
@@ -61,7 +58,6 @@ class PromoOfferIapViewModel @Inject constructor(
                 getOfferViewState(
                     image = panel?.fullScreenImage,
                     width = width,
-                    button = panel?.button,
                     iapParams = panel?.iapProductDetails?.google?.toIapParams(),
                     reference = notification.reference,
                     upgradeTrigger = UpgradeTrigger.PROMO_OFFER_POPUP,
@@ -74,7 +70,6 @@ class PromoOfferIapViewModel @Inject constructor(
                 getOfferViewState(
                     image = panel?.fullScreenImage,
                     width = width,
-                    button = panel?.button,
                     iapParams = panel?.iapProductDetails?.google?.toIapParams(),
                     reference = notification.reference,
                     upgradeTrigger = UpgradeTrigger.PROMO_OFFER_BANNER,
@@ -94,7 +89,6 @@ class PromoOfferIapViewModel @Inject constructor(
     private fun getOfferViewState(
         image: ApiNotificationOfferFullScreenImage?,
         width: Int,
-        button: ApiNotificationOfferButton?,
         iapParams: NotificationIapParams?,
         reference: String?,
         upgradeTrigger: UpgradeTrigger,
@@ -106,7 +100,6 @@ class PromoOfferIapViewModel @Inject constructor(
                 imageUrlDark = imageSource.url,
                 imageUrlLight = imageSource.urlLight,
                 imageContentDescription = imageContentDescription,
-                buttonLabel = button?.text?.takeIfNotBlank(),
                 iapParams = iapParams,
                 notificationReference = reference,
                 upgradeTrigger = upgradeTrigger,

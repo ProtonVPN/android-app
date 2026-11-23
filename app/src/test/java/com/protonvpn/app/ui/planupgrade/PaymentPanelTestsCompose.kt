@@ -27,6 +27,7 @@ import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.printToLog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -193,6 +194,27 @@ class PaymentPanelTestsCompose : FusionComposeTest() {
     }
 
     @Test
+    fun `when selected cycle has discount price then button says claim offer`() = runTest {
+        val discountOffers = createOffersWithDiscount(PaymentCycle.Year(1), 4999, 9999, "USD")
+        setupComposablesAndLoadPlans(
+            listOf(createProduct("id", "vpn2022", discountOffers)),
+            LoadPlansConfig.WithOfferTag(TestIapConstants.INTRO_PRICE_TAG, null)
+        )
+        composeRule.onNodeWithText("Claim offer").assertExists()
+    }
+
+    @Test
+    fun `when selected cycle has base price then button says get plan`() = runTest {
+        val baseOffer = createOffer(PaymentCycle.Month(1), listOf(199))
+        setupComposablesAndLoadPlans(
+            listOf(createProduct("id", "vpn2022", listOf(baseOffer))),
+            LoadPlansConfig.WithOptionalDiscount(listOf("vpn2022"), listOf(PaymentCycle.Month(1)), listOf("unknownTag"))
+        )
+        composeRule.onNodeWithText("Claim offer").assertDoesNotExist()
+        composeRule.onNodeWithText("Get ", substring = true).assertExists()
+    }
+
+    @Test
     fun cyclePerMonthPrice() = runTest {
         val tags = listOf("tag")
         val offers = listOf(
@@ -230,7 +252,6 @@ class PaymentPanelTestsCompose : FusionComposeTest() {
         val config = UpgradeDialogLoadPlansConfig(
             planSelection = loadPlansConfig,
             preselectedCycle = preselectedCycle,
-            buttonLabelOverride = null,
             showDiscountBadge = false,
             notificationReference = null,
         )

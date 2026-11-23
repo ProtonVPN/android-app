@@ -148,7 +148,7 @@ private const val PLUS_COUNTRIES_ROUNDED = (Constants.FALLBACK_COUNTRY_COUNT / 1
 private fun UpgradeDialogScreenshot(state: BenefitsViewState) {
     ProtonVpnPreview {
         val paymentPanelState = PaymentPanelState(
-            upgradeState = UpgradeDialogViewModel.State.LoadingPlans(2, null),
+            upgradeState = UpgradeDialogViewModel.State.LoadingPlans(2),
             selectedCycle = null,
             { _ -> }, {}, {},
         )

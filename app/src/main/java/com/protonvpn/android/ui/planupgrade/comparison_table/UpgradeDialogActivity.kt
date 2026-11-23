@@ -487,7 +487,7 @@ private fun PreviewPlanUpgradeDialog(
 ) {
     ProtonVpnPreview {
         val paymentPanelState = PaymentPanelState(
-            upgradeState = UpgradeDialogViewModel.State.LoadingPlans(2, null),
+            upgradeState = UpgradeDialogViewModel.State.LoadingPlans(2),
             selectedCycle = null,
             {}, {}, {},
         )

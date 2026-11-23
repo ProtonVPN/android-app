@@ -103,7 +103,6 @@ class PromoOfferIapActivity : BaseActivityV2() {
                 bgImageContentDescription.value = offer.imageContentDescription
                 upgradeViewModel.loadPlansForNotification(
                     offer.iapParams,
-                    offer.buttonLabel,
                     shouldReportTelemetry = savedInstanceState == null,
                     upgradeSource = UpgradeSource.PROMO_OFFER,
                     upgradeTrigger = offer.upgradeTrigger,

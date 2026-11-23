@@ -164,7 +164,6 @@ class UpgradeDialogViewModel(
         data class UpgradeDisabled(val isPayingUser: Boolean) : LoadPurchase
         data class LoadingPlans(
             val expectedCycleCount: Int,
-            val buttonLabelOverride: String?,
         ) : LoadPurchase {
             override val inProgress: Boolean = true
         }
@@ -173,7 +172,6 @@ class UpgradeDialogViewModel(
             val allPlans: List<PlanModel>,
             val selectedPlan: PlanModel,
             override val inProgress: Boolean,
-            val buttonLabelOverride: String? = null,
         ) : LoadPurchase
 
         data class PurchaseSuccess(
@@ -297,7 +295,7 @@ class UpgradeDialogViewModel(
     fun reloadPlans() {
         plansForReload?.let {
             viewModelScope.launch {
-                loadPlans(it.planSelection, null, it.preselectedCycle, it.buttonLabelOverride, it.showDiscountBadge)
+                loadPlans(it.planSelection, null, it.preselectedCycle, it.showDiscountBadge)
             }
         }
     }
@@ -313,7 +311,7 @@ class UpgradeDialogViewModel(
         viewModelScope.launch {
             // Stay in Initializing until it's known whether upgrade is possible, the UI may depend on it.
             val config = if (getUpgradeDialogPlansConfig.isUpgradeAllowed()) {
-                loadPurchaseState.value = State.LoadingPlans(2, null)
+                loadPurchaseState.value = State.LoadingPlans(2)
                 getUpgradeDialogPlansConfig.forBuiltinUpsell(notificationType, supportedPlanNames)
             } else {
                 null
@@ -336,7 +334,6 @@ class UpgradeDialogViewModel(
 
     fun loadPlansForNotification(
         iapParams: NotificationIapParams,
-        buttonLabelOverride: String?,
         shouldReportTelemetry: Boolean,
         upgradeSource: UpgradeSource,
         upgradeTrigger: UpgradeTrigger,
@@ -345,8 +342,8 @@ class UpgradeDialogViewModel(
         viewModelScope.launch {
             // Stay in Initializing until it's known whether upgrade is possible, the UI may depend on it.
             val config = if (getUpgradeDialogPlansConfig.isUpgradeAllowed()) {
-                loadPurchaseState.value = State.LoadingPlans(1, null)
-                getUpgradeDialogPlansConfig.forNotification(iapParams, buttonLabelOverride, notificationReference)
+                loadPurchaseState.value = State.LoadingPlans(1)
+                getUpgradeDialogPlansConfig.forNotification(iapParams, notificationReference)
             } else {
                 null
             }
@@ -376,7 +373,6 @@ class UpgradeDialogViewModel(
                     planSelection,
                     null,
                     preselectedCycle,
-                    buttonLabelOverride,
                     showDiscountBadge
                 )
             }
@@ -387,10 +383,9 @@ class UpgradeDialogViewModel(
         selection: LoadPlansConfig,
         preselectedPlan: String?,
         preselectedCycle: PaymentCycle?,
-        buttonLabelOverride: String?,
         showDiscountBadge: Boolean,
     ) {
-        loadPurchaseState.value = State.LoadingPlans(2, buttonLabelOverride)
+        loadPurchaseState.value = State.LoadingPlans(2)
         suspend {
             val unorderedPlans = loadSubscriptionPlans(selection)
                 .map { planInfo ->
@@ -430,7 +425,7 @@ class UpgradeDialogViewModel(
                 )
             } else {
                 reportPricesLoaded(loadedPlans.hasDiscountPrice())
-                selectPlan(preselectedPlan, buttonLabelOverride)
+                selectPlan(preselectedPlan)
             }
         }.runCatchingCheckedExceptions { e ->
             // loadGoogleSubscriptionPlans throws errors.
@@ -451,15 +446,10 @@ class UpgradeDialogViewModel(
     }
 
     fun selectPlan(plan: PlanModel) {
-        selectPlan(plan, plansForReload?.buttonLabelOverride)
-    }
-
-    private fun selectPlan(plan: PlanModel, buttonLabelOverride: String?) {
         loadPurchaseState.value = State.PurchaseReady(
             allPlans = loadedPlans,
             selectedPlan = plan,
             inProgress = false,
-            buttonLabelOverride = buttonLabelOverride
         )
         if (plan.cycles.none { it.cycle.paymentCycle == selectedCycle.value }) {
             selectedCycle.value = plan.preselectedCycle
