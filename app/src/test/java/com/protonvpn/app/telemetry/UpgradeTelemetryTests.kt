@@ -345,6 +345,25 @@ class UpgradeTelemetryTests {
     }
 
     @Test
+    fun `external upgrade success reports n_a billing cycle`() = testScope.runTest {
+        upgradeTelemetry.onUpgradeFlowStarted(UpgradeSource.ADVANCED_CUSTOMIZATION, UpgradeTrigger.SETTINGS, null)
+        upgradeTelemetry.onUpgradeSuccess("new_plan", UpgradeFlowType.EXTERNAL, null)
+
+        verify {
+            mockTelemetry.event(
+                UPSELL_GROUP,
+                "upsell_success",
+                emptyMap(),
+                withArg {
+                    assertEquals("external", it["flow_type"])
+                    assertEquals("new_plan", it["upgraded_user_plan"])
+                    assertEquals("n/a", it["billing_cycle"])
+                }
+            )
+        }
+    }
+
+    @Test
     fun `test days_since_account_creation buckets`() = testScope.runTest {
         fun testCase(timeSinceCreation: Duration, expectedBucket: String, createdAtUtc: Long = 1) {
             testUserProvider.user = createAccountUser(createdAtUtc = createdAtUtc)

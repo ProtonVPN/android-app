@@ -26,6 +26,7 @@ import com.protonvpn.android.managed.ManagedConfig
 import com.protonvpn.android.telemetry.UpgradeTelemetry
 import com.protonvpn.android.ui.ForegroundActivityTracker
 import com.protonvpn.android.ui.planupgrade.ShowUpgradeSuccess
+import com.protonvpn.android.ui.planupgrade.UpgradeFlowType
 import com.protonvpn.android.utils.UserPlanManager
 import com.protonvpn.test.shared.TestCurrentUserProvider
 import com.protonvpn.test.shared.TestUser
@@ -75,6 +76,9 @@ class UpgradeDialogSuccessTests {
     private lateinit var purchaseManager: PurchaseManager
 
     @RelaxedMockK
+    private lateinit var upgradeTelemetry: UpgradeTelemetry
+
+    @RelaxedMockK
     private lateinit var showDialog: ((Context, String, Boolean) -> Unit)
     @Before
     fun setUp() {
@@ -100,7 +104,7 @@ class UpgradeDialogSuccessTests {
             foregroundActivityTracker,
             userPlanManager,
             currentUser,
-            { mockk<UpgradeTelemetry>(relaxed = true) },
+            { upgradeTelemetry },
             showDialog,
             { purchaseManager },
         )
@@ -153,5 +157,24 @@ class UpgradeDialogSuccessTests {
         foregroundActivityFlow.emit(mockk())
 
         verify(exactly = 1) { showDialog.invoke(any(), any(), any()) }
+    }
+
+    @Test
+    fun `external upgrade reports upgrade success telemetry`() = testScope.runTest {
+        userPlanManager.infoChangeFlow.emit(listOf(UserPlanManager.InfoChange.PlanChange(sameAccountFreeUser, sameAccountPlusUser)))
+        foregroundActivityFlow.emit(mockk())
+
+        verify(exactly = 1) {
+            upgradeTelemetry.onUpgradeSuccess(sameAccountPlusUser.userTierName, UpgradeFlowType.EXTERNAL, null)
+        }
+    }
+
+    @Test
+    fun `in-app purchase upgrade doesn't report external upgrade success telemetry`() = testScope.runTest {
+        coEvery { purchaseManager.getPurchase(any()) } returns mockk()
+        userPlanManager.infoChangeFlow.emit(listOf(UserPlanManager.InfoChange.PlanChange(sameAccountFreeUser, sameAccountPlusUser)))
+        foregroundActivityFlow.emit(mockk())
+
+        verify { upgradeTelemetry wasNot Called }
     }
 }

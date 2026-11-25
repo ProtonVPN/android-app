@@ -75,8 +75,9 @@ class ShowUpgradeSuccess(
                 val upgradedUser = planUpgrade.newUser
                 if (shouldShowUpgradeSuccess(upgradedUser)) {
                     val newPlan = upgradedUser.userTierName
+                    // In-app purchases report success in UpgradeDialogViewModel, report only external upgrades here.
                     val purchase = purchaseManager.get().getPurchase(newPlan)
-                    if (purchase != null) {
+                    if (purchase == null) {
                         upgradeTelemetry.get().onUpgradeSuccess(newPlan, UpgradeFlowType.EXTERNAL, null)
                     }
                     showPlanUpgradeSuccess(
