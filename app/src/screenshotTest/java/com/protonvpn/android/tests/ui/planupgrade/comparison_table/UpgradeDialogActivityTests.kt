@@ -30,7 +30,7 @@ import com.protonvpn.android.redesign.CountryId
 import com.protonvpn.android.ui.planupgrade.PaymentPanelState
 import com.protonvpn.android.ui.planupgrade.UpgradeDialogViewModel
 import com.protonvpn.android.ui.planupgrade.comparison_table.PlanUpgradeDialog
-import com.protonvpn.android.ui.planupgrade.comparison_table.UpgradeDialogActivity.BenefitsViewState
+import com.protonvpn.android.ui.planupgrade.comparison_table.PlusBenefits
 import com.protonvpn.android.utils.Constants
 
 // One function per state instead of @PreviewParameter: reference image names then don't depend on a provider class
@@ -40,7 +40,7 @@ import com.protonvpn.android.utils.Constants
 @ProtonVpnTestPreview
 @Composable
 fun UpgradeDialogAdvancedCustomization() {
-    UpgradeDialogScreenshot(BenefitsViewState.AdvancedCustomization)
+    UpgradeDialogScreenshot(PlusBenefits.AdvancedCustomization)
 }
 
 @PreviewTest
@@ -48,7 +48,7 @@ fun UpgradeDialogAdvancedCustomization() {
 @Composable
 fun UpgradeDialogCountriesWithCountry() {
     UpgradeDialogScreenshot(
-        BenefitsViewState.Countries(
+        PlusBenefits.Countries(
             country = CountryId.sweden,
             freeCountries = Constants.FALLBACK_FREE_COUNTRY_COUNT,
             plusCountriesRounded = PLUS_COUNTRIES_ROUNDED,
@@ -61,7 +61,7 @@ fun UpgradeDialogCountriesWithCountry() {
 @Composable
 fun UpgradeDialogCountries() {
     UpgradeDialogScreenshot(
-        BenefitsViewState.Countries(
+        PlusBenefits.Countries(
             country = null,
             freeCountries = Constants.FALLBACK_FREE_COUNTRY_COUNT,
             plusCountriesRounded = PLUS_COUNTRIES_ROUNDED,
@@ -74,7 +74,7 @@ fun UpgradeDialogCountries() {
 @Composable
 fun UpgradeDialogDevices() {
     UpgradeDialogScreenshot(
-        BenefitsViewState.Devices(
+        PlusBenefits.Devices(
             freeCountries = Constants.FALLBACK_FREE_COUNTRY_COUNT,
             plusCountriesRounded = PLUS_COUNTRIES_ROUNDED,
         )
@@ -85,7 +85,7 @@ fun UpgradeDialogDevices() {
 @ProtonVpnTestPreview
 @Composable
 fun UpgradeDialogNetShield() {
-    UpgradeDialogScreenshot(BenefitsViewState.NetShield)
+    UpgradeDialogScreenshot(PlusBenefits.NetShield)
 }
 
 @PreviewTest
@@ -93,7 +93,7 @@ fun UpgradeDialogNetShield() {
 @Composable
 fun UpgradeDialogOnboarding() {
     UpgradeDialogScreenshot(
-        BenefitsViewState.Onboarding(
+        PlusBenefits.Onboarding(
             freeCountries = Constants.FALLBACK_FREE_COUNTRY_COUNT,
             plusCountriesRounded = PLUS_COUNTRIES_ROUNDED,
         )
@@ -104,48 +104,48 @@ fun UpgradeDialogOnboarding() {
 @ProtonVpnTestPreview
 @Composable
 fun UpgradeDialogP2p() {
-    UpgradeDialogScreenshot(BenefitsViewState.P2p)
+    UpgradeDialogScreenshot(PlusBenefits.P2p)
 }
 
 @PreviewTest
 @ProtonVpnTestPreview
 @Composable
 fun UpgradeDialogProfiles() {
-    UpgradeDialogScreenshot(BenefitsViewState.Profiles)
+    UpgradeDialogScreenshot(PlusBenefits.Profiles)
 }
 
 @PreviewTest
 @ProtonVpnTestPreview
 @Composable
 fun UpgradeDialogSecureCore() {
-    UpgradeDialogScreenshot(BenefitsViewState.SecureCore)
+    UpgradeDialogScreenshot(PlusBenefits.SecureCore)
 }
 
 @PreviewTest
 @ProtonVpnTestPreview
 @Composable
 fun UpgradeDialogSpeed() {
-    UpgradeDialogScreenshot(BenefitsViewState.Speed)
+    UpgradeDialogScreenshot(PlusBenefits.Speed)
 }
 
 @PreviewTest
 @ProtonVpnTestPreview
 @Composable
 fun UpgradeDialogStreaming() {
-    UpgradeDialogScreenshot(BenefitsViewState.Streaming)
+    UpgradeDialogScreenshot(PlusBenefits.Streaming)
 }
 
 @PreviewTest
 @ProtonVpnTestPreview
 @Composable
 fun UpgradeDialogTor() {
-    UpgradeDialogScreenshot(BenefitsViewState.Tor)
+    UpgradeDialogScreenshot(PlusBenefits.Tor)
 }
 
 private const val PLUS_COUNTRIES_ROUNDED = (Constants.FALLBACK_COUNTRY_COUNT / 10) * 10
 
 @Composable
-private fun UpgradeDialogScreenshot(state: BenefitsViewState) {
+private fun UpgradeDialogScreenshot(state: PlusBenefits) {
     ProtonVpnPreview {
         val paymentPanelState = PaymentPanelState(
             upgradeState = UpgradeDialogViewModel.State.LoadingPlans(2),
@@ -156,8 +156,9 @@ private fun UpgradeDialogScreenshot(state: BenefitsViewState) {
             state,
             paymentPanelState,
             SnackbarHostState(),
-            {},
-            Modifier.fillMaxSize()
+            onClose = {},
+            modifier = Modifier.fillMaxSize(),
+            showNotNowButton = state is PlusBenefits.Onboarding,
         )
     }
 }

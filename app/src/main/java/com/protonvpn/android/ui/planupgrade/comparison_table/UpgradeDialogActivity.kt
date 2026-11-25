@@ -29,7 +29,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,14 +36,11 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -56,13 +52,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.protonvpn.android.R
-import com.protonvpn.android.base.ui.BoxWithVerticalScrollEdgeFade
 import com.protonvpn.android.base.ui.ProtonVpnPreview
 import com.protonvpn.android.base.ui.SimpleTopAppBar
 import com.protonvpn.android.base.ui.TopAppBarCloseIcon
 import com.protonvpn.android.base.ui.VpnTextButton
 import com.protonvpn.android.base.ui.copy
-import com.protonvpn.android.base.ui.horizontalPaddingForWindowSize
 import com.protonvpn.android.base.ui.largeScreenContentPadding
 import com.protonvpn.android.base.ui.theme.VpnTheme
 import com.protonvpn.android.base.ui.theme.enableEdgeToEdgeVpn
@@ -81,10 +75,8 @@ import com.protonvpn.android.ui.planupgrade.PaymentPanelState
 import com.protonvpn.android.ui.planupgrade.UpgradeActivityHelper
 import com.protonvpn.android.ui.planupgrade.UpgradeDialogLauncherVM
 import com.protonvpn.android.ui.planupgrade.UpgradeDialogViewModel
-import com.protonvpn.android.ui.planupgrade.comparison_table.UpgradeDialogActivity.BenefitsViewState
 import com.protonvpn.android.ui.planupgrade.getPaymentErrorString
 import com.protonvpn.android.utils.Constants
-import com.protonvpn.android.utils.mixDstOver
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -100,40 +92,6 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class UpgradeDialogActivity : AppCompatActivity() {
 
-    sealed class BenefitsViewState {
-        open val showNotNowButton = false
-
-        object AdvancedCustomization : BenefitsViewState()
-        data class Countries(
-            val country: CountryId?,
-            val freeCountries: Int,
-            val plusCountriesRounded: Int,
-        ) : BenefitsViewState()
-        data class Devices(
-            val freeCountries: Int,
-            val plusCountriesRounded: Int,
-        ) : BenefitsViewState()
-        object NetShield : BenefitsViewState()
-        data class Onboarding(
-            val freeCountries: Int,
-            val plusCountriesRounded: Int,
-        ) : BenefitsViewState() {
-            override val showNotNowButton: Boolean = true
-        }
-        object P2p : BenefitsViewState()
-        object Profiles : BenefitsViewState()
-        object SecureCore : BenefitsViewState()
-        object Speed : BenefitsViewState()
-        data class SplitTunneling(
-            val freeCountries: Int,
-            val plusCountriesRounded: Int,
-        ) : BenefitsViewState()
-        object Streaming : BenefitsViewState()
-        object StreamingBlocked : BenefitsViewState()
-        object Tor : BenefitsViewState()
-
-    }
-
     private val viewModel by viewModels<UpgradeDialogViewModel>()
     private val upsellBenefitsViewModel by viewModels<UpsellBenefitsViewModel>()
 
@@ -147,24 +105,24 @@ class UpgradeDialogActivity : AppCompatActivity() {
 
         val plusCountries = upsellBenefitsViewModel.getAllCountryCount()
         val (upgradeSource, upgradeTrigger, country) = UpgradeDialogLauncherVM.getUpgradeSourceInfo(intent)
-        val initialContent = upgradeSource?.let { getContentType(upgradeSource, country, plusCountries) }
-        if (initialContent == null || upgradeTrigger == null) {
+        val initialPlusBenefits = upgradeSource?.let { plusBenefitsFor(upgradeSource, country, plusCountries) }
+        if (initialPlusBenefits == null || upgradeTrigger == null) {
             Toast.makeText(this, R.string.something_went_wrong, Toast.LENGTH_SHORT).show()
             finish()
             return
         }
 
-        val content = mutableStateOf(initialContent)
+        val plusBenefits = mutableStateOf(initialPlusBenefits)
         upgradeActivityHelper.onCreate(viewModel)
 
         lifecycleScope.launch {
-            when(val current = content.value) {
-                is BenefitsViewState.Countries ->
-                    content.value = current.copy(freeCountries = upsellBenefitsViewModel.getFreeCountryCount())
-                is BenefitsViewState.Devices ->
-                    content.value = current.copy(freeCountries = upsellBenefitsViewModel.getFreeCountryCount())
-                is BenefitsViewState.SplitTunneling ->
-                    content.value = current.copy(freeCountries = upsellBenefitsViewModel.getFreeCountryCount())
+            when(val current = plusBenefits.value) {
+                is PlusBenefits.Countries ->
+                    plusBenefits.value = current.copy(freeCountries = upsellBenefitsViewModel.getFreeCountryCount())
+                is PlusBenefits.Devices ->
+                    plusBenefits.value = current.copy(freeCountries = upsellBenefitsViewModel.getFreeCountryCount())
+                is PlusBenefits.SplitTunneling ->
+                    plusBenefits.value = current.copy(freeCountries = upsellBenefitsViewModel.getFreeCountryCount())
 
                 else -> Unit
             }
@@ -190,7 +148,8 @@ class UpgradeDialogActivity : AppCompatActivity() {
         setContent {
             VpnTheme {
                 PlanUpgradeDialog(
-                    benefitsViewState = content.value,
+                    plusBenefits = plusBenefits.value,
+                    showNotNowButton = upgradeSource == UpgradeSource.ONBOARDING,
                     paymentPanelState = viewModel.fullPanelState.collectAsStateWithLifecycle().value,
                     snackbarHostState = snackbarHostState,
                     onClose = ::finish,
@@ -209,46 +168,46 @@ class UpgradeDialogActivity : AppCompatActivity() {
     }
 
     companion object {
-        private fun getContentType(
+        private fun plusBenefitsFor(
             upgradeSource: UpgradeSource,
             country: CountryId?,
             plusCountries: Int,
-        ): BenefitsViewState? = when (upgradeSource) {
+        ): PlusBenefits? = when (upgradeSource) {
             UpgradeSource.ADVANCED_CUSTOMIZATION,
             UpgradeSource.ALLOW_LAN,
             UpgradeSource.CUSTOM_DNS,
             UpgradeSource.DEFAULT_CONNECTION,
             UpgradeSource.EXCLUDE_LOCATIONS,
-            UpgradeSource.MODERATE_NAT -> BenefitsViewState.AdvancedCustomization
+            UpgradeSource.MODERATE_NAT -> PlusBenefits.AdvancedCustomization
 
             UpgradeSource.ACCOUNT,
             UpgradeSource.CHANGE_SERVER,
             UpgradeSource.DOWNGRADE,
-            UpgradeSource.COUNTRIES -> BenefitsViewState.Countries(
+            UpgradeSource.COUNTRIES -> PlusBenefits.Countries(
                 country = country,
                 freeCountries = Constants.FALLBACK_FREE_COUNTRY_COUNT,
                 plusCountriesRounded = plusCountries.roundToTens(),
             )
-            UpgradeSource.DEVICES -> BenefitsViewState.Devices(
+            UpgradeSource.DEVICES -> PlusBenefits.Devices(
                 freeCountries = Constants.FALLBACK_FREE_COUNTRY_COUNT,
                 plusCountriesRounded = plusCountries.roundToTens(),
             )
-            UpgradeSource.NETSHIELD -> BenefitsViewState.NetShield
-            UpgradeSource.ONBOARDING -> BenefitsViewState.Onboarding(
+            UpgradeSource.NETSHIELD -> PlusBenefits.NetShield
+            UpgradeSource.ONBOARDING -> PlusBenefits.Onboarding(
                 freeCountries = Constants.FALLBACK_FREE_COUNTRY_COUNT,
                 plusCountriesRounded = plusCountries.roundToTens(),
             )
-            UpgradeSource.P2P -> BenefitsViewState.P2p
-            UpgradeSource.PROFILES -> BenefitsViewState.Profiles
-            UpgradeSource.SECURE_CORE -> BenefitsViewState.SecureCore
-            UpgradeSource.SPLIT_TUNNELING -> BenefitsViewState.SplitTunneling(
+            UpgradeSource.P2P -> PlusBenefits.P2p
+            UpgradeSource.PROFILES -> PlusBenefits.Profiles
+            UpgradeSource.SECURE_CORE -> PlusBenefits.SecureCore
+            UpgradeSource.SPLIT_TUNNELING -> PlusBenefits.SplitTunneling(
                 freeCountries = Constants.FALLBACK_FREE_COUNTRY_COUNT,
                 plusCountriesRounded = plusCountries.roundToTens(),
             )
-            UpgradeSource.STREAMING -> BenefitsViewState.Streaming
-            UpgradeSource.STREAMING_ACTIVITY -> BenefitsViewState.StreamingBlocked
-            UpgradeSource.TOR -> BenefitsViewState.Tor
-            UpgradeSource.VPN_ACCELERATOR -> BenefitsViewState.Speed
+            UpgradeSource.STREAMING -> PlusBenefits.Streaming
+            UpgradeSource.STREAMING_ACTIVITY -> PlusBenefits.StreamingBlocked
+            UpgradeSource.TOR -> PlusBenefits.Tor
+            UpgradeSource.VPN_ACCELERATOR -> PlusBenefits.Speed
 
             UpgradeSource.PROMO_OFFER -> {
                 throw IllegalArgumentException("Notifications don't open UpgradeDialogActivity.")
@@ -260,12 +219,13 @@ class UpgradeDialogActivity : AppCompatActivity() {
 @VisibleForTesting
 @Composable
 fun PlanUpgradeDialog(
-    benefitsViewState: BenefitsViewState,
+    plusBenefits: PlusBenefits,
     paymentPanelState: PaymentPanelState,
     snackbarHostState: SnackbarHostState,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     windowInsets: WindowInsets = WindowInsets.systemBars,
+    showNotNowButton: Boolean = false,
 ) {
     val backgroundGradient = Brush.verticalGradient(
         0f to ProtonTheme.colors.upsellGradientStart,
@@ -274,7 +234,7 @@ fun PlanUpgradeDialog(
     )
     Scaffold(
         topBar = {
-            if (!benefitsViewState.showNotNowButton) {
+            if (!showNotNowButton) {
                 SimpleTopAppBar(
                     title = {},
                     navigationIcon = { TopAppBarCloseIcon(onClose) },
@@ -295,7 +255,7 @@ fun PlanUpgradeDialog(
                     onClose = onClose,
                     modifier = Modifier
                 )
-                if (benefitsViewState.showNotNowButton) {
+                if (showNotNowButton) {
                     VerticalSpacer(height = 8.dp)
                     VpnTextButton(
                         text = stringResource(R.string.upgrade_not_now_button),
@@ -317,8 +277,8 @@ fun PlanUpgradeDialog(
             .background(backgroundGradient),
         containerColor = Color.Transparent,
     ) { paddingValues ->
-        UpgradeBenefitsPanel(
-            benefitsViewState,
+        UpsellPlusPage(
+            plusBenefits,
             windowInsets = windowInsets,
             modifier = Modifier
                 .fillMaxHeight()
@@ -329,150 +289,37 @@ fun PlanUpgradeDialog(
     }
 }
 
-@Composable
-private fun UpgradeBenefitsPanel(
-    benefitsViewState: BenefitsViewState,
-    windowInsets: WindowInsets,
-    modifier: Modifier = Modifier,
-) {
-    val scrollState = rememberScrollState(initial = 0)
-    BoxWithVerticalScrollEdgeFade(
-        scrollableState = scrollState,
-        topFadeColor = mixDstOver(ProtonTheme.colors.upsellGradientStart,ProtonTheme.colors.backgroundNorm),
-        topFadeHeight = 72.dp + windowInsets.asPaddingValues().calculateTopPadding(),
-        contentAlignment = Alignment.Center,
-        modifier = modifier,
-    ) {
-        val tableModifier = Modifier
-            .windowInsetsPadding(windowInsets.only(WindowInsetsSides.Horizontal))
-            .verticalScroll(scrollState)
-            .largeScreenContentPadding()
-            .horizontalPaddingForWindowSize(medium = 56.dp)
-
-        // Note: UpgradeSource to panel type is not an ideal mapping, but it makes it easy to
-        // combine old and new dialogs during the experiments.
-        when (benefitsViewState) {
-            BenefitsViewState.AdvancedCustomization ->
-               UpsellAdvancedCustomizationTablePanel(
-                    windowInsets = windowInsets,
-                    modifier = tableModifier,
-                )
-
-            is BenefitsViewState.Countries ->
-                UpsellCountryTablePanel(
-                    country = benefitsViewState.country,
-                    freeCountries = benefitsViewState.freeCountries,
-                    plusCountriesRounded = benefitsViewState.plusCountriesRounded,
-                    windowInsets = windowInsets,
-                    modifier = tableModifier,
-                )
-
-            is BenefitsViewState.Devices ->
-                UpsellDevicesTablePanel(
-                    freeCountries = benefitsViewState.freeCountries,
-                    plusCountriesRounded = benefitsViewState.plusCountriesRounded,
-                    windowInsets = windowInsets,
-                    modifier = tableModifier,
-                )
-
-            BenefitsViewState.NetShield ->
-                UpsellNetShieldTablePanel(
-                    windowInsets = windowInsets,
-                    modifier = tableModifier
-                )
-
-            is BenefitsViewState.Onboarding ->
-                UpsellOnboardingTablePanel(
-                    freeCountries = benefitsViewState.freeCountries,
-                    plusCountriesRounded = benefitsViewState.plusCountriesRounded,
-                    windowInsets = windowInsets,
-                    modifier = tableModifier,
-                )
-
-            BenefitsViewState.P2p ->
-                UpsellP2pTablePanel(
-                    windowInsets = windowInsets,
-                    modifier = tableModifier,
-                )
-
-            BenefitsViewState.Profiles ->
-                UpsellProfilesTablePanel(
-                    windowInsets = windowInsets,
-                    modifier = tableModifier,
-                )
-
-            BenefitsViewState.SecureCore ->
-                UpsellSecureCoreTablePanel(
-                    windowInsets = windowInsets,
-                    modifier = tableModifier,
-                )
-
-            BenefitsViewState.Speed ->
-                UpsellSpeedTablePanel(
-                    windowInsets = windowInsets,
-                    modifier = tableModifier
-                )
-
-            is BenefitsViewState.SplitTunneling ->
-                UpsellSplitTunnelingTablePanel(
-                    freeCountries = benefitsViewState.freeCountries,
-                    plusCountriesRounded = benefitsViewState.plusCountriesRounded,
-                    windowInsets = windowInsets,
-                    modifier = tableModifier,
-                )
-
-            BenefitsViewState.Streaming ->
-                UpsellStreamingTablePanel(
-                    windowInsets = windowInsets,
-                    modifier = tableModifier,
-                )
-
-            BenefitsViewState.StreamingBlocked ->
-                UpsellStreamingBlockTablePanel(
-                    windowInsets = windowInsets,
-                    modifier = tableModifier,
-                )
-
-            BenefitsViewState.Tor ->
-                UpsellTorTablePanel(
-                    windowInsets = windowInsets,
-                    modifier = tableModifier
-                )
-        }
-    }
-}
-
 internal fun Int.roundToTens() = (this / 10) * 10
 
 @VisibleForTesting
-class UpgradeContentProvider : PreviewParameterProvider<BenefitsViewState> {
-    override val values: Sequence<BenefitsViewState> = sequenceOf(
-        BenefitsViewState.AdvancedCustomization,
-        BenefitsViewState.Countries(
+class PlusBenefitsProvider : PreviewParameterProvider<PlusBenefits> {
+    override val values: Sequence<PlusBenefits> = sequenceOf(
+        PlusBenefits.AdvancedCustomization,
+        PlusBenefits.Countries(
             country = CountryId.sweden,
             freeCountries = Constants.FALLBACK_FREE_COUNTRY_COUNT,
             plusCountriesRounded = Constants.FALLBACK_COUNTRY_COUNT.roundToTens(),
         ),
-        BenefitsViewState.Countries(
+        PlusBenefits.Countries(
             country = null,
             freeCountries = Constants.FALLBACK_FREE_COUNTRY_COUNT,
             plusCountriesRounded = Constants.FALLBACK_COUNTRY_COUNT.roundToTens(),
         ),
-        BenefitsViewState.Devices(
+        PlusBenefits.Devices(
             freeCountries = Constants.FALLBACK_FREE_COUNTRY_COUNT,
             plusCountriesRounded = Constants.FALLBACK_COUNTRY_COUNT.roundToTens(),
         ),
-        BenefitsViewState.NetShield,
-        BenefitsViewState.Onboarding(
+        PlusBenefits.NetShield,
+        PlusBenefits.Onboarding(
             freeCountries = Constants.FALLBACK_FREE_COUNTRY_COUNT,
             plusCountriesRounded = Constants.FALLBACK_COUNTRY_COUNT.roundToTens(),
         ),
-        BenefitsViewState.P2p,
-        BenefitsViewState.Profiles,
-        BenefitsViewState.SecureCore,
-        BenefitsViewState.Speed,
-        BenefitsViewState.Streaming,
-        BenefitsViewState.Tor,
+        PlusBenefits.P2p,
+        PlusBenefits.Profiles,
+        PlusBenefits.SecureCore,
+        PlusBenefits.Speed,
+        PlusBenefits.Streaming,
+        PlusBenefits.Tor,
     )
 
     override fun getDisplayName(index: Int): String {
@@ -483,7 +330,7 @@ class UpgradeContentProvider : PreviewParameterProvider<BenefitsViewState> {
 @ProtonVpnPreview
 @Composable
 private fun PreviewPlanUpgradeDialog(
-    @PreviewParameter(UpgradeContentProvider::class) benefitsViewState: BenefitsViewState
+    @PreviewParameter(PlusBenefitsProvider::class) plusBenefits: PlusBenefits
 ) {
     ProtonVpnPreview {
         val paymentPanelState = PaymentPanelState(
@@ -492,11 +339,12 @@ private fun PreviewPlanUpgradeDialog(
             {}, {}, {},
         )
         PlanUpgradeDialog(
-            benefitsViewState,
+            plusBenefits,
             paymentPanelState,
             SnackbarHostState(),
-            {},
-            Modifier.fillMaxSize()
+            onClose = {},
+            modifier = Modifier.fillMaxSize(),
+            showNotNowButton = plusBenefits is PlusBenefits.Onboarding,
         )
     }
 }

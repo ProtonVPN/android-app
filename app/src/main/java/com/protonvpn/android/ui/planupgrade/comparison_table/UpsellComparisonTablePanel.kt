@@ -26,18 +26,26 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.protonvpn.android.base.ui.BoxWithVerticalScrollEdgeFade
+import com.protonvpn.android.base.ui.horizontalPaddingForWindowSize
+import com.protonvpn.android.base.ui.largeScreenContentPadding
+import com.protonvpn.android.utils.mixDstOver
 import me.proton.core.compose.component.VerticalSpacer
 import me.proton.core.compose.theme.ProtonTheme
 
@@ -104,3 +112,34 @@ fun UpsellComparisonTablePanel(
         content()
     }
 }
+
+/**
+ * Vertically scrollable page of the upgrade screen with fading edges.
+ * [content] needs to apply the provided modifier.
+ */
+@Composable
+fun UpsellScrollablePage(
+    topFadeColor: Color,
+    windowInsets: WindowInsets,
+    modifier: Modifier = Modifier,
+    contentAlignment: Alignment = Alignment.Center,
+    content: @Composable (Modifier) -> Unit,
+) {
+    val scrollState = rememberScrollState(initial = 0)
+    BoxWithVerticalScrollEdgeFade(
+        scrollableState = scrollState,
+        topFadeColor = mixDstOver(topFadeColor, ProtonTheme.colors.backgroundNorm),
+        topFadeHeight = 72.dp + windowInsets.asPaddingValues().calculateTopPadding(),
+        contentAlignment = contentAlignment,
+        modifier = modifier,
+    ) {
+        content(
+            Modifier
+                .windowInsetsPadding(windowInsets.only(WindowInsetsSides.Horizontal))
+                .verticalScroll(scrollState)
+                .largeScreenContentPadding()
+                .horizontalPaddingForWindowSize(medium = 56.dp)
+        )
+    }
+}
+
