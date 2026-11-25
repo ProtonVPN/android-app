@@ -72,7 +72,30 @@ data class PaymentPanelState(
     val onPayClicked: (Activity) -> Unit,
     val onErrorButtonClicked: () -> Unit,
     val onCycleSelected: (PaymentCycle) -> Unit,
-)
+    val displayedPlans: DisplayedPlans = DisplayedPlans.of(upgradeState),
+) {
+    // Changing the plan is blocked while plans are not ready or a purchase is in progress.
+    val canSelectPlan: Boolean
+        get() = upgradeState is UpgradeDialogViewModel.State.PurchaseReady && !upgradeState.inProgress
+}
+
+/**
+ * Plans to display as pages, e.g. in a pager. Unlike PurchaseReady state, UpgradeDialogViewModel keeps them while
+ * plans are reloaded and after a successful purchase so that the page content doesn't change.
+ */
+@Immutable
+data class DisplayedPlans(val plans: List<PlanModel>, val selectedPlanIndex: Int) {
+    companion object {
+        val None = DisplayedPlans(emptyList(), -1)
+
+        fun of(state: UpgradeDialogViewModel.State): DisplayedPlans =
+            if (state is UpgradeDialogViewModel.State.PurchaseReady) {
+                DisplayedPlans(state.allPlans, state.allPlans.indexOf(state.selectedPlan))
+            } else {
+                None
+            }
+    }
+}
 
 @Composable
 fun PaymentPanel(

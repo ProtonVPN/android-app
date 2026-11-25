@@ -25,14 +25,17 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -64,9 +67,16 @@ import com.protonvpn.android.redesign.base.ui.showSnackbar
 import com.protonvpn.android.telemetry.UpgradeSource
 import com.protonvpn.android.ui.planupgrade.PaymentPanel
 import com.protonvpn.android.ui.planupgrade.PaymentPanelState
+import com.protonvpn.android.ui.planupgrade.PlanModel
 import com.protonvpn.android.ui.planupgrade.UpgradeActivityHelper
 import com.protonvpn.android.ui.planupgrade.UpgradeDialogViewModel
+import com.protonvpn.android.ui.planupgrade.comparison_table.UpsellGradient
+import com.protonvpn.android.ui.planupgrade.comparison_table.UpsellPlanPager
+import com.protonvpn.android.ui.planupgrade.comparison_table.UpsellUnlimitedPage
+import com.protonvpn.android.ui.planupgrade.comparison_table.pagePosition
+import com.protonvpn.android.ui.planupgrade.comparison_table.upsellBackground
 import com.protonvpn.android.ui.planupgrade.getPaymentErrorString
+import com.protonvpn.android.ui.planupgrade.plusPlanDisplayName
 import com.protonvpn.android.utils.isNightMode
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.launchIn
@@ -101,6 +111,7 @@ class PromoOfferIapActivity : BaseActivityV2() {
                     bgImageContentDescription = bgImageContentDescription.value,
                     paymentPanelState = upgradeViewModel.fullPanelState.collectAsStateWithLifecycle().value,
                     snackbarHostState = snackbarHostState,
+                    onPlanSelected = upgradeViewModel::selectPlan,
                     onClose = ::finish
                 )
             }
@@ -156,9 +167,23 @@ private fun PromoOfferIap(
     bgImageContentDescription: String?,
     paymentPanelState: PaymentPanelState,
     snackbarHostState: SnackbarHostState,
+    onPlanSelected: (PlanModel) -> Unit,
     onClose: () -> Unit,
 ) {
+    val (plans, selectedPlanIndex) = paymentPanelState.displayedPlans
+    val pagerState = rememberPagerState { plans.size }
+    val hasMultiplePlans = plans.size > 1
+    // The campaign image pages have no gradient, only the Unlimited page gets its gradient.
+    // With only the Unlimited plan the campaign image is displayed.
+    val gradients = plans.map {
+        if (hasMultiplePlans && it.isUnlimited) UpsellGradient.unlimited else null
+    }
     Scaffold(
+        // The gradient is drawn behind the Scaffold, so the container needs to be transparent.
+        modifier = Modifier
+            .background(MaterialTheme.colorScheme.background)
+            .upsellBackground(gradients, pagerState::pagePosition),
+        containerColor = Color.Transparent,
         topBar = {
             SimpleTopAppBar(
                 title = {},
@@ -184,23 +209,40 @@ private fun PromoOfferIap(
             )
         },
     ) { paddingValues ->
-        if (bgImageUrl != null) {
-            GlideImage(
-                bgImageUrl,
-                contentDescription = bgImageContentDescription,
-                contentScale = ContentScale.Inside,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .largeScreenContentPadding()
-                    .padding(paddingValues.copy(top = 0.dp))
-                    .verticalScroll(rememberScrollState())
-            )
-        } else {
-            Box(
-                modifier = Modifier
-                    .padding(paddingValues)
-                    .fillMaxSize()
-            )
+        UpsellPlanPager(
+            pagerState = pagerState,
+            plans = plans,
+            selectedPlanIndex = selectedPlanIndex,
+            onPlanSelected = onPlanSelected,
+            userScrollEnabled = paymentPanelState.canSelectPlan,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues.copy(top = 0.dp))
+        ) { plan ->
+            when {
+                hasMultiplePlans && plan?.isUnlimited == true -> {
+                    UpsellUnlimitedPage(
+                        unlimitedPlanName = plan.displayName,
+                        plusPlanName = plans.plusPlanDisplayName(),
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+
+                bgImageUrl != null -> {
+                    GlideImage(
+                        bgImageUrl,
+                        contentDescription = bgImageContentDescription,
+                        contentScale = ContentScale.Inside,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .largeScreenContentPadding()
+                            .verticalScroll(rememberScrollState())
+                    )
+                }
+
+                else ->
+                    Box(modifier = Modifier.fillMaxSize())
+            }
         }
     }
 }

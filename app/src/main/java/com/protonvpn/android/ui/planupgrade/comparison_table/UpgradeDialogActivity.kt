@@ -25,7 +25,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AppCompatActivity
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -36,13 +35,14 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -60,9 +60,6 @@ import com.protonvpn.android.base.ui.copy
 import com.protonvpn.android.base.ui.largeScreenContentPadding
 import com.protonvpn.android.base.ui.theme.VpnTheme
 import com.protonvpn.android.base.ui.theme.enableEdgeToEdgeVpn
-import com.protonvpn.android.base.ui.upsellGradientEnd
-import com.protonvpn.android.base.ui.upsellGradientMid
-import com.protonvpn.android.base.ui.upsellGradientStart
 import com.protonvpn.android.promooffers.data.ApiNotificationTypes
 import com.protonvpn.android.redesign.CountryId
 import com.protonvpn.android.redesign.base.ui.ProtonSnackbar
@@ -72,19 +69,20 @@ import com.protonvpn.android.telemetry.UpgradeSource
 import com.protonvpn.android.telemetry.onboarding.OnboardingTelemetry
 import com.protonvpn.android.ui.planupgrade.PaymentPanel
 import com.protonvpn.android.ui.planupgrade.PaymentPanelState
+import com.protonvpn.android.ui.planupgrade.PlanModel
 import com.protonvpn.android.ui.planupgrade.UpgradeActivityHelper
 import com.protonvpn.android.ui.planupgrade.UpgradeDialogLauncherVM
 import com.protonvpn.android.ui.planupgrade.UpgradeDialogViewModel
 import com.protonvpn.android.ui.planupgrade.getPaymentErrorString
+import com.protonvpn.android.ui.planupgrade.plusPlanDisplayName
 import com.protonvpn.android.utils.Constants
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import me.proton.core.compose.component.VerticalSpacer
-import me.proton.core.compose.theme.ProtonTheme
-import javax.inject.Inject
 
 /**
  * Upgrade activity with a plan comparison table.
@@ -131,7 +129,9 @@ class UpgradeDialogActivity : AppCompatActivity() {
             notificationType =
                 if (upgradeSource == UpgradeSource.ONBOARDING) ApiNotificationTypes.TYPE_BUILTIN_UPSELL_ONBOARDING
                 else ApiNotificationTypes.TYPE_BUILTIN_UPSELL_PADLOCK,
-            supportedPlanNames = listOf(Constants.CURRENT_PLUS_PLAN),
+            supportedPlanNames =
+                if (upgradeSource == UpgradeSource.ONBOARDING) listOf(Constants.CURRENT_PLUS_PLAN)
+                else listOf(Constants.CURRENT_PLUS_PLAN, Constants.CURRENT_BUNDLE_PLAN),
             shouldReportTelemetry = savedInstanceState == null,
             upgradeSource = upgradeSource,
             upgradeTrigger = upgradeTrigger,
@@ -152,6 +152,7 @@ class UpgradeDialogActivity : AppCompatActivity() {
                     showNotNowButton = upgradeSource == UpgradeSource.ONBOARDING,
                     paymentPanelState = viewModel.fullPanelState.collectAsStateWithLifecycle().value,
                     snackbarHostState = snackbarHostState,
+                    onPlanSelected = viewModel::selectPlan,
                     onClose = ::finish,
                     modifier = Modifier
                         .fillMaxSize()
@@ -222,16 +223,18 @@ fun PlanUpgradeDialog(
     plusBenefits: PlusBenefits,
     paymentPanelState: PaymentPanelState,
     snackbarHostState: SnackbarHostState,
+    onPlanSelected: (PlanModel) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     windowInsets: WindowInsets = WindowInsets.systemBars,
     showNotNowButton: Boolean = false,
+    pagerState: PagerState = rememberPagerState { paymentPanelState.displayedPlans.plans.size },
 ) {
-    val backgroundGradient = Brush.verticalGradient(
-        0f to ProtonTheme.colors.upsellGradientStart,
-        0.25f to ProtonTheme.colors.upsellGradientMid,
-        0.5f to ProtonTheme.colors.upsellGradientEnd,
-    )
+    val (plans, selectedPlanIndex) = paymentPanelState.displayedPlans
+    // While plans are loading the Plus page is displayed.
+    val gradients = plans
+        .map { if (it.isUnlimited) UpsellGradient.unlimited else UpsellGradient.plus }
+        .ifEmpty { listOf(UpsellGradient.plus) }
     Scaffold(
         topBar = {
             if (!showNotNowButton) {
@@ -274,18 +277,33 @@ fun PlanUpgradeDialog(
         },
         contentWindowInsets = WindowInsets(0,0,0,0),
         modifier = modifier
-            .background(backgroundGradient),
+            .upsellBackground(gradients, pagerState::pagePosition),
         containerColor = Color.Transparent,
     ) { paddingValues ->
-        UpsellPlusPage(
-            plusBenefits,
-            windowInsets = windowInsets,
+        UpsellPlanPager(
+            pagerState = pagerState,
+            plans = plans,
+            selectedPlanIndex = selectedPlanIndex,
+            onPlanSelected = onPlanSelected,
+            userScrollEnabled = paymentPanelState.canSelectPlan,
             modifier = Modifier
                 .fillMaxHeight()
                 // Ignore the top padding, it'll be applied by consuming window insets be the
                 // content.
                 .padding(paddingValues.copy(top = 0.dp))
-        )
+        ) { plan ->
+            val pageModifier = Modifier.fillMaxSize()
+            if (plan?.isUnlimited == true) {
+                UpsellUnlimitedPage(
+                    unlimitedPlanName = plan.displayName,
+                    plusPlanName = plans.plusPlanDisplayName(),
+                    windowInsets = windowInsets,
+                    modifier = pageModifier,
+                )
+            } else {
+                UpsellPlusPage(plusBenefits, windowInsets = windowInsets, modifier = pageModifier)
+            }
+        }
     }
 }
 
@@ -342,6 +360,7 @@ private fun PreviewPlanUpgradeDialog(
             plusBenefits,
             paymentPanelState,
             SnackbarHostState(),
+            onPlanSelected = {},
             onClose = {},
             modifier = Modifier.fillMaxSize(),
             showNotNowButton = plusBenefits is PlusBenefits.Onboarding,

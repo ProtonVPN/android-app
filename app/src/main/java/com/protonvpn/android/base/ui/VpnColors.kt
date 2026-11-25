@@ -38,6 +38,13 @@ val ProtonColors.upsellGradientMid: Color
 val ProtonColors.upsellGradientEnd: Color
     get() = Color(0x006E4BFF)
 
+@Suppress("MagicNumber")
+val ProtonColors.upsellUnlimitedGradientStart: Color
+    get() = Color(0xFF8563CE).copy(alpha = if (isDark) 0.6f else 0.3f)
+
+val ProtonColors.upsellUnlimitedGradientEnd: Color
+    get() = Color(0x008563CE)
+
 val ProtonColors.upsellBorderGradientStart: Color
     get() = Color(0xff4B29D9)
 

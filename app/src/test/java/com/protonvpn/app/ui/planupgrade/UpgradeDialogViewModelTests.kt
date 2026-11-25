@@ -34,6 +34,7 @@ import com.protonvpn.android.promooffers.data.ApiNotificationOfferPanel
 import com.protonvpn.android.promooffers.data.ApiNotificationProductDetails
 import com.protonvpn.android.promooffers.data.ApiNotificationProductDetailsGoogle
 import com.protonvpn.android.promooffers.data.ApiNotificationTypes
+import com.protonvpn.android.promooffers.ui.NotificationIapParams
 import com.protonvpn.android.settings.data.EffectiveCurrentUserSettings
 import com.protonvpn.android.settings.data.LocalUserSettings
 import com.protonvpn.android.telemetry.FakeIsCredentiallessUpsellVerificationExperimentEnabled
@@ -50,6 +51,7 @@ import com.protonvpn.android.ui.planupgrade.UpgradeDialogViewModel
 import com.protonvpn.android.ui.planupgrade.UpgradeDialogViewModel.State
 import com.protonvpn.android.ui.planupgrade.usecase.CycleInfo
 import com.protonvpn.android.ui.planupgrade.usecase.GetUpgradeDialogPlansConfig
+import com.protonvpn.android.ui.planupgrade.usecase.LoadPlansConfig
 import com.protonvpn.android.ui.planupgrade.usecase.LoadSubscriptionPlans
 import com.protonvpn.android.utils.Constants
 import com.protonvpn.android.utils.formatPrice
@@ -68,6 +70,10 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.impl.annotations.MockK
 import io.mockk.mockk
+import java.util.Locale
+import kotlin.test.assertIs
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -100,10 +106,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import java.util.Locale
-import kotlin.test.assertIs
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class UpgradeDialogViewModelTests {
@@ -614,6 +616,227 @@ class UpgradeDialogViewModelTests {
 
         val state = viewModel.upgradeState.first()
         assertIs<State.LoadError>(state)
+    }
+
+    @Test
+    fun `when promo offer has products for several plans then only Plus and Unlimited are shown, Plus first`() = testScope.runTest {
+        val tag = "promo"
+        fun promoOffers() = listOf(
+            createOffer(PaymentCycle.Month(1), listOf(10_00)),
+            createOffer(PaymentCycle.Month(1), listOf(5_00, 10_00), tags = listOf(tag)),
+        )
+        testGetProducts.setProductsToReturn(listOf(
+            createProduct("unlimited_1", Constants.CURRENT_BUNDLE_PLAN, promoOffers()),
+            createProduct("other_1", "other", promoOffers()),
+            createProduct("plus_1", Constants.CURRENT_PLUS_PLAN, promoOffers()),
+        ))
+        viewModel.loadPlansForNotification(
+            NotificationIapParams(LoadPlansConfig.WithOfferTag(tag, null), preselectedCycle = null),
+            shouldReportTelemetry = false,
+            UpgradeSource.PROMO_OFFER,
+            UpgradeTrigger.PROMO_OFFER_POPUP,
+            notificationReference = null,
+        )
+        runCurrent()
+
+        val state = viewModel.upgradeState.first()
+        assertPlanNames(listOf(Constants.CURRENT_PLUS_PLAN, Constants.CURRENT_BUNDLE_PLAN), state)
+        assertEquals(Constants.CURRENT_PLUS_PLAN, assertIs<State.PurchaseReady>(state).selectedPlan.planName)
+    }
+
+    @Test
+    fun `when promo offer has neither Plus nor Unlimited then its plans are shown`() = testScope.runTest {
+        val tag = "promo"
+        testGetProducts.setProductsToReturn(listOf(
+            createProduct(
+                "other_1",
+                "other",
+                listOf(
+                    createOffer(PaymentCycle.Month(1), listOf(10_00)),
+                    createOffer(PaymentCycle.Month(1), listOf(5_00, 10_00), tags = listOf(tag)),
+                )
+            ),
+        ))
+        viewModel.loadPlansForNotification(
+            NotificationIapParams(LoadPlansConfig.WithOfferTag(tag, null), preselectedCycle = null),
+            shouldReportTelemetry = false,
+            UpgradeSource.PROMO_OFFER,
+            UpgradeTrigger.PROMO_OFFER_POPUP,
+            notificationReference = null,
+        )
+        runCurrent()
+
+        assertPlanNames(listOf("other"), viewModel.upgradeState.first())
+    }
+
+    @Test
+    fun `when there are no Unlimited products then only Plus is loaded`() = testScope.runTest {
+        testGetProducts.setProductsToReturn(listOf(
+            createProduct("plus_1", Constants.CURRENT_PLUS_PLAN, listOf(createOffer(PaymentCycle.Month(1), listOf(10_00)))),
+        ))
+        viewModel.loadBuiltinUpsellPlans(listOf(Constants.CURRENT_PLUS_PLAN, Constants.CURRENT_BUNDLE_PLAN))
+        runCurrent()
+
+        assertPlanNames(listOf(Constants.CURRENT_PLUS_PLAN), viewModel.upgradeState.first())
+    }
+
+    @Test
+    fun `when switching plans then selected cycle is kept`() = testScope.runTest {
+        fun offers() = listOf(
+            createOffer(PaymentCycle.Year(1), listOf(80_00)),
+            createOffer(PaymentCycle.Month(1), listOf(10_00)),
+        )
+        testGetProducts.setProductsToReturn(
+            offers().map { createProduct("plus", Constants.CURRENT_PLUS_PLAN, listOf(it)) } +
+                offers().map { createProduct("unlimited", Constants.CURRENT_BUNDLE_PLAN, listOf(it)) }
+        )
+        viewModel.loadBuiltinUpsellPlans(listOf(Constants.CURRENT_PLUS_PLAN, Constants.CURRENT_BUNDLE_PLAN))
+        viewModel.fullPanelState.test {
+            val loadedState = awaitItem()
+            val upgradeState = assertIs<State.PurchaseReady>(loadedState.upgradeState)
+            assertEquals(Constants.CURRENT_PLUS_PLAN, upgradeState.selectedPlan.planName)
+            loadedState.onCycleSelected(PaymentCycle.Month(1))
+            assertEquals(PaymentCycle.Month(1), awaitItem().selectedCycle)
+
+            viewModel.selectPlan(upgradeState.allPlans[1])
+            val switchedState = expectMostRecentItem()
+            assertEquals(
+                Constants.CURRENT_BUNDLE_PLAN,
+                assertIs<State.PurchaseReady>(switchedState.upgradeState).selectedPlan.planName
+            )
+            assertEquals(PaymentCycle.Month(1), switchedState.selectedCycle)
+        }
+    }
+
+    @Test
+    fun `when purchase is in progress then plan can't be changed`() = testScope.runTest {
+        setPlusAndUnlimitedProducts()
+        viewModel.loadBuiltinUpsellPlans(listOf(Constants.CURRENT_PLUS_PLAN, Constants.CURRENT_BUNDLE_PLAN))
+        viewModel.fullPanelState.test {
+            val loadedState = expectMostRecentItem()
+            val (_, unlimited) = assertIs<State.PurchaseReady>(loadedState.upgradeState).allPlans
+
+            testPurchaseProduct.setResult(Result.success(SessionState.Purchasing.Terminal.ReadyToReconcile))
+            testObservePurchaseState.emit(SessionState.Purchasing.InFlight.Purchasing)
+            loadedState.onPayClicked(mockk())
+            assertTrue(assertIs<State.PurchaseReady>(expectMostRecentItem().upgradeState).inProgress)
+
+            viewModel.selectPlan(unlimited)
+            val state = assertIs<State.PurchaseReady>(viewModel.fullPanelState.value.upgradeState)
+            assertEquals(Constants.CURRENT_PLUS_PLAN, state.selectedPlan.planName)
+            assertTrue(state.inProgress)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `when plans are reloaded then selected plan is kept`() = testScope.runTest {
+        setPlusAndUnlimitedProducts()
+        val planNames = listOf(Constants.CURRENT_PLUS_PLAN, Constants.CURRENT_BUNDLE_PLAN)
+        viewModel.loadBuiltinUpsellPlans(planNames)
+        viewModel.fullPanelState.test {
+            val loadedState = assertIs<State.PurchaseReady>(expectMostRecentItem().upgradeState)
+            viewModel.selectPlan(loadedState.allPlans[1])
+            expectMostRecentItem()
+
+            // E.g. the activity is recreated.
+            viewModel.loadBuiltinUpsellPlans(planNames)
+
+            val reloadedState = expectMostRecentItem()
+            assertEquals(
+                Constants.CURRENT_BUNDLE_PLAN,
+                assertIs<State.PurchaseReady>(reloadedState.upgradeState).selectedPlan.planName
+            )
+            assertEquals(1, reloadedState.displayedPlans.selectedPlanIndex)
+        }
+    }
+
+    // Plans are kept the same way while they are reloaded (LoadingPlans), but with the fakes the loading state is
+    // replaced before it can be observed.
+    @Test
+    fun `after successful purchase displayed plans are kept`() = testScope.runTest {
+        setPlusAndUnlimitedProducts()
+        viewModel.loadBuiltinUpsellPlans(listOf(Constants.CURRENT_PLUS_PLAN, Constants.CURRENT_BUNDLE_PLAN))
+        viewModel.fullPanelState.test {
+            val loadedState = assertIs<State.PurchaseReady>(expectMostRecentItem().upgradeState)
+            viewModel.selectPlan(loadedState.allPlans[1])
+            val selectedState = expectMostRecentItem()
+
+            testPurchaseProduct.setResult(Result.success(SessionState.Purchasing.Terminal.ReadyToReconcile))
+            testObservePurchaseState.emit(SessionState.Purchasing.InFlight.Purchasing)
+            selectedState.onPayClicked(mockk())
+            val purchase = ReconciledPurchaseSampleData.create(planId = Constants.CURRENT_BUNDLE_PLAN)
+            testObservePurchaseState.emit(SessionState.Reconciling.Terminal.Success(purchase))
+
+            val successState = expectMostRecentItem()
+            assertIs<State.PurchaseSuccess>(successState.upgradeState)
+            assertEquals(
+                listOf(Constants.CURRENT_PLUS_PLAN, Constants.CURRENT_BUNDLE_PLAN),
+                successState.displayedPlans.plans.map { it.planName }
+            )
+            assertEquals(1, successState.displayedPlans.selectedPlanIndex)
+        }
+    }
+
+    @Test
+    fun `GIVEN padlock campaign discount only for Unlimited WHEN loading plans THEN Plus has base price and Unlimited is discounted`() = testScope.runTest {
+        val tag = "notification"
+        testGetProducts.setProductsToReturn(listOf(
+            createProduct("plus_1", Constants.CURRENT_PLUS_PLAN, listOf(createOffer(PaymentCycle.Month(1), listOf(10_00)))),
+            createProduct(
+                "unlimited_1",
+                Constants.CURRENT_BUNDLE_PLAN,
+                listOf(
+                    createOffer(PaymentCycle.Month(1), listOf(20_00)),
+                    createOffer(PaymentCycle.Month(1), listOf(10_00, 20_00), tags = listOf(tag)),
+                )
+            ),
+        ))
+        activeNotifications.value = listOf(
+            createUpgradeOverrideNotification(ApiNotificationTypes.TYPE_BUILTIN_UPSELL_PADLOCK, tag)
+        )
+        viewModel.loadBuiltinUpsellPlans(listOf(Constants.CURRENT_PLUS_PLAN, Constants.CURRENT_BUNDLE_PLAN))
+        runCurrent()
+
+        val state = assertIs<State.PurchaseReady>(viewModel.upgradeState.first())
+        assertPlanNames(listOf(Constants.CURRENT_PLUS_PLAN, Constants.CURRENT_BUNDLE_PLAN), state)
+        val (plus, unlimited) = state.allPlans
+        assertEquals(listOf(false), plus.cycles.map { it.priceInfo.hasDiscountPrice })
+        assertEquals(listOf(true), unlimited.cycles.map { it.priceInfo.hasDiscountPrice })
+        assertEquals(listOf("€10.00"), unlimited.cycles.map { it.priceInfo.formattedPrice })
+    }
+
+    @Test
+    fun `GIVEN padlock campaign base offer only for Unlimited WHEN loading plans THEN only Unlimited is loaded`() = testScope.runTest {
+        val baseTag = "unlimited-base"
+        testGetProducts.setProductsToReturn(listOf(
+            createProduct("plus_1", Constants.CURRENT_PLUS_PLAN, listOf(createOffer(PaymentCycle.Month(1), listOf(10_00)))),
+            createProduct(
+                "unlimited_1",
+                Constants.CURRENT_BUNDLE_PLAN,
+                listOf(createOffer(PaymentCycle.Month(1), listOf(20_00), tags = listOf(baseTag)))
+            ),
+        ))
+        activeNotifications.value = listOf(
+            createUpgradeOverrideNotification(
+                ApiNotificationTypes.TYPE_BUILTIN_UPSELL_PADLOCK,
+                offerTag = null,
+                baseOfferTag = baseTag,
+            )
+        )
+        viewModel.loadBuiltinUpsellPlans(listOf(Constants.CURRENT_PLUS_PLAN, Constants.CURRENT_BUNDLE_PLAN))
+        runCurrent()
+
+        assertPlanNames(listOf(Constants.CURRENT_BUNDLE_PLAN), viewModel.upgradeState.first())
+    }
+
+    private fun setPlusAndUnlimitedProducts() {
+        testGetProducts.setProductsToReturn(listOf(
+            createProduct("plus", Constants.CURRENT_PLUS_PLAN, listOf(createOffer(PaymentCycle.Month(1), listOf(10_00)))),
+            createProduct(
+                "unlimited", Constants.CURRENT_BUNDLE_PLAN, listOf(createOffer(PaymentCycle.Month(1), listOf(20_00)))
+            ),
+        ))
     }
 
     private fun assertPlanNames(expected: List<String>, state: State) {

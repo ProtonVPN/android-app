@@ -507,6 +507,19 @@
     <string name="upsell_panel_netshield_benefit_malware">Malware and phishing protection</string>
     <string name="upsell_panel_netshield_benefit_load_speed">Pages load faster </string>
     <string name="upsell_panel_onboarding_title">Get more with VPN Plus</string>
+    <!-- Title of the Proton Unlimited plan page in the upgrade screen. Parameters:
+         %1$s - name of the Unlimited plan, e.g. "Proton Unlimited". Plan names are not translated. -->
+    <string name="upsell_unlimited_title">Get complete privacy coverage with %1$s</string>
+    <!-- Benefit of the Proton Unlimited plan, next to the Proton VPN logo. Parameters:
+         %1$s - name of the VPN plan included in Unlimited, e.g. "VPN Plus". Plan names are not translated. -->
+    <string name="upsell_unlimited_benefit_vpn">Browse freely with %1$s</string>
+    <!-- Benefit of the Proton Unlimited plan, next to the Proton Mail logo. -->
+    <string name="upsell_unlimited_benefit_mail">Keep your email private</string>
+    <!-- Benefit of the Proton Unlimited plan, next to the Proton Drive logo. Parameters:
+         %1$d - number of GB in the plan.-->
+    <string name="upsell_unlimited_benefit_drive">Store files securely (%1$d GB)</string>
+    <!-- Benefit of the Proton Unlimited plan, next to the Proton Pass logo. -->
+    <string name="upsell_unlimited_benefit_pass">Secure password manager</string>
     <string name="upsell_panel_p2p_title">Downloads at full speed</string>
     <string name="upsell_panel_p2p_description">Servers built for file sharing, with your usual torrent client.</string>
     <string name="upsell_panel_p2p_benefit_p2p">P2P file sharing</string>

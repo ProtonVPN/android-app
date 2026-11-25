@@ -1,0 +1,75 @@
+<!--
+  ~ Copyright (c) 2026. Proton AG
+  ~
+  ~ This file is part of ProtonVPN.
+  ~
+  ~ ProtonVPN is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ ProtonVPN is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with ProtonVPN.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="36dp"
+    android:height="36dp"
+    android:viewportWidth="36"
+    android:viewportHeight="36">
+  <group>
+    <clip-path
+        android:pathData="M0,0h36v36h-36z"/>
+    <path
+        android:pathData="M0,10C0,4.477 4.477,0 10,0H26C31.523,0 36,4.477 36,10V26C36,31.523 31.523,36 26,36H10C4.477,36 0,31.523 0,26V10Z"
+        android:fillColor="#ffffff"/>
+    <path
+        android:pathData="M20.97,15.569L20.971,15.57L14.857,22.357L7,13.709V9.978C7,9.55 7.499,9.315 7.829,9.589L16.546,16.828C17.389,17.528 18.611,17.528 19.454,16.828L20.97,15.569Z"
+        android:fillType="evenOdd">
+      <aapt:attr name="android:fillColor">
+        <gradient
+            android:startX="15.255"
+            android:startY="22.477"
+            android:endX="7.877"
+            android:endY="-3.155"
+            android:type="linear">
+          <item android:offset="0" android:color="#FFE3D9FF"/>
+          <item android:offset="1" android:color="#FF7341FF"/>
+        </gradient>
+      </aapt:attr>
+    </path>
+    <path
+        android:pathData="M24.286,12.816L20.97,15.569L20.971,15.57L16.581,19.448C15.833,20.109 14.716,20.125 13.948,19.487L7,13.709V24.796C7,26.053 8.019,27 9.276,27L24.286,27L25.857,19.944L24.286,12.816Z">
+      <aapt:attr name="android:fillColor">
+        <gradient
+            android:centerX="25.775"
+            android:centerY="14.552"
+            android:gradientRadius="21.991"
+            android:type="radial">
+          <item android:offset="0.556" android:color="#FF6D4AFF"/>
+          <item android:offset="0.994" android:color="#FFAA8EFF"/>
+        </gradient>
+      </aapt:attr>
+    </path>
+    <path
+        android:pathData="M24.286,12.819V27L26.724,27C27.981,27 29,25.981 29,24.724V9.978C29,9.55 28.501,9.315 28.171,9.589L24.286,12.819Z"
+        android:fillType="evenOdd">
+      <aapt:attr name="android:fillColor">
+        <gradient
+            android:startX="36.115"
+            android:startY="38.364"
+            android:endX="19.256"
+            android:endY="1.848"
+            android:type="linear">
+          <item android:offset="0.271" android:color="#FFE3D9FF"/>
+          <item android:offset="1" android:color="#FF7341FF"/>
+        </gradient>
+      </aapt:attr>
+    </path>
+  </group>
+</vector>

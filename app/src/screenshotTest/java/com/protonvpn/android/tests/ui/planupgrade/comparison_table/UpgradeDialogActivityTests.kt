@@ -20,6 +20,7 @@
 package com.protonvpn.android.tests.ui.planupgrade.comparison_table
 
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -27,7 +28,11 @@ import com.android.tools.screenshot.PreviewTest
 import com.protonvpn.android.annotations.ProtonVpnTestPreview
 import com.protonvpn.android.base.ui.ProtonVpnPreview
 import com.protonvpn.android.redesign.CountryId
+import com.protonvpn.android.ui.planupgrade.PaymentCycle
 import com.protonvpn.android.ui.planupgrade.PaymentPanelState
+import com.protonvpn.android.ui.planupgrade.PaymentRecurrence
+import com.protonvpn.android.ui.planupgrade.PlanCycle
+import com.protonvpn.android.ui.planupgrade.PlanModel
 import com.protonvpn.android.ui.planupgrade.UpgradeDialogViewModel
 import com.protonvpn.android.ui.planupgrade.comparison_table.PlanUpgradeDialog
 import com.protonvpn.android.ui.planupgrade.comparison_table.PlusBenefits
@@ -156,9 +161,60 @@ private fun UpgradeDialogScreenshot(state: PlusBenefits) {
             state,
             paymentPanelState,
             SnackbarHostState(),
+            onPlanSelected = {},
             onClose = {},
             modifier = Modifier.fillMaxSize(),
             showNotNowButton = state is PlusBenefits.Onboarding,
+        )
+    }
+}
+
+@PreviewTest
+@ProtonVpnTestPreview
+@Composable
+fun UpgradeDialogPlusAndUnlimitedPlusSelected() {
+    PlusAndUnlimitedDialog(selectedPlanIndex = 0)
+}
+
+@PreviewTest
+@ProtonVpnTestPreview
+@Composable
+fun UpgradeDialogPlusAndUnlimitedUnlimitedSelected() {
+    PlusAndUnlimitedDialog(selectedPlanIndex = 1)
+}
+
+@Composable
+private fun PlusAndUnlimitedDialog(selectedPlanIndex: Int) {
+    ProtonVpnPreview {
+        fun cycles(yearPrice: String, monthPrice: String) = listOf(
+            UpgradeDialogViewModel.CycleViewInfo(
+                "product", "token",
+                PlanCycle(PaymentCycle.Year(1), PaymentRecurrence.Infinite),
+                UpgradeDialogViewModel.PriceInfo(yearPrice, hasDiscountPrice = false, savePercent = -35),
+            ),
+            UpgradeDialogViewModel.CycleViewInfo(
+                "product", "token",
+                PlanCycle(PaymentCycle.Month(1), PaymentRecurrence.Infinite),
+                UpgradeDialogViewModel.PriceInfo(monthPrice, hasDiscountPrice = false),
+            ),
+        )
+        val plans = listOf(
+            PlanModel("VPN Plus", Constants.CURRENT_PLUS_PLAN, "CHF", cycles("CHF 85.00", "CHF 11.00"), PaymentCycle.Year(1)),
+            PlanModel("Proton Unlimited", Constants.CURRENT_BUNDLE_PLAN, "CHF", cycles("CHF 170.00", "CHF 22.00"), PaymentCycle.Year(1)),
+        )
+        val paymentPanelState = PaymentPanelState(
+            upgradeState = UpgradeDialogViewModel.State.PurchaseReady(plans, plans[selectedPlanIndex], inProgress = false),
+            selectedCycle = PaymentCycle.Year(1),
+            { _ -> }, {}, {},
+        )
+        PlanUpgradeDialog(
+            PlusBenefits.SecureCore,
+            paymentPanelState,
+            SnackbarHostState(),
+            onPlanSelected = {},
+            onClose = {},
+            modifier = Modifier.fillMaxSize(),
+            pagerState = rememberPagerState(initialPage = selectedPlanIndex) { plans.size },
         )
     }
 }
