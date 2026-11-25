@@ -67,7 +67,6 @@ import com.protonvpn.android.redesign.base.ui.showSnackbar
 import com.protonvpn.android.telemetry.UpgradeSource
 import com.protonvpn.android.ui.planupgrade.PaymentPanel
 import com.protonvpn.android.ui.planupgrade.PaymentPanelState
-import com.protonvpn.android.ui.planupgrade.PlanModel
 import com.protonvpn.android.ui.planupgrade.UpgradeActivityHelper
 import com.protonvpn.android.ui.planupgrade.UpgradeDialogViewModel
 import com.protonvpn.android.ui.planupgrade.comparison_table.UpsellGradient
@@ -111,7 +110,6 @@ class PromoOfferIapActivity : BaseActivityV2() {
                     bgImageContentDescription = bgImageContentDescription.value,
                     paymentPanelState = upgradeViewModel.fullPanelState.collectAsStateWithLifecycle().value,
                     snackbarHostState = snackbarHostState,
-                    onPlanSelected = upgradeViewModel::selectPlan,
                     onClose = ::finish
                 )
             }
@@ -167,7 +165,6 @@ private fun PromoOfferIap(
     bgImageContentDescription: String?,
     paymentPanelState: PaymentPanelState,
     snackbarHostState: SnackbarHostState,
-    onPlanSelected: (PlanModel) -> Unit,
     onClose: () -> Unit,
 ) {
     val (plans, selectedPlanIndex) = paymentPanelState.displayedPlans
@@ -195,6 +192,7 @@ private fun PromoOfferIap(
             PaymentPanel(
                 viewState = paymentPanelState,
                 onClose = onClose,
+                planPagerPosition = pagerState::pagePosition,
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding()
@@ -213,7 +211,7 @@ private fun PromoOfferIap(
             pagerState = pagerState,
             plans = plans,
             selectedPlanIndex = selectedPlanIndex,
-            onPlanSelected = onPlanSelected,
+            onPlanSelected = paymentPanelState.onPlanSelected,
             userScrollEnabled = paymentPanelState.canSelectPlan,
             modifier = Modifier
                 .fillMaxSize()

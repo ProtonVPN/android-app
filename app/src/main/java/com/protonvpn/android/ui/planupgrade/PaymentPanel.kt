@@ -20,9 +20,13 @@
 package com.protonvpn.android.ui.planupgrade
 
 import android.app.Activity
+import android.content.res.Configuration.UI_MODE_NIGHT_YES
+import android.content.res.Configuration.UI_MODE_TYPE_NORMAL
 import androidx.activity.compose.LocalActivity
 import androidx.annotation.VisibleForTesting
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -36,34 +40,49 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastMapNotNull
 import com.protonvpn.android.R
+import com.protonvpn.android.base.ui.PagerIndicator
 import com.protonvpn.android.base.ui.PlaceholderRect
 import com.protonvpn.android.base.ui.ProtonSolidButton
 import com.protonvpn.android.base.ui.ProtonVpnPreview
+import com.protonvpn.android.base.ui.horizontalReveal
 import com.protonvpn.android.base.ui.vpnGreen
 import com.protonvpn.android.utils.Constants
+import kotlin.math.abs
 import me.proton.core.compose.theme.ProtonDimens
 import me.proton.core.compose.theme.ProtonTheme
 import me.proton.core.compose.theme.captionStrongUnspecified
 import me.proton.core.compose.theme.captionWeak
 import me.proton.core.compose.theme.defaultNorm
 import me.proton.core.compose.theme.defaultSmallWeak
+import me.proton.core.presentation.R as CoreR
 
 @Immutable
 data class PaymentPanelState(
@@ -72,6 +91,7 @@ data class PaymentPanelState(
     val onPayClicked: (Activity) -> Unit,
     val onErrorButtonClicked: () -> Unit,
     val onCycleSelected: (PaymentCycle) -> Unit,
+    val onPlanSelected: (PlanModel) -> Unit = {},
     val displayedPlans: DisplayedPlans = DisplayedPlans.of(upgradeState),
 ) {
     // Changing the plan is blocked while plans are not ready or a purchase is in progress.
@@ -102,6 +122,7 @@ fun PaymentPanel(
     viewState: PaymentPanelState,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    planPagerPosition: (() -> Float)? = null,
 ) {
     val upgradeState = viewState.upgradeState
     if (upgradeState == UpgradeDialogViewModel.State.Initializing)
@@ -120,9 +141,14 @@ fun PaymentPanel(
             )
         }
 
+        // The switcher is designed for two plans (Plus and Unlimited). More plans indicate a misconfigured offer
+        // (logged by UpgradeDialogViewModel), they can still be selected by swiping.
+        val hasPlanSwitcher =
+            upgradeState is UpgradeDialogViewModel.State.PurchaseReady && upgradeState.allPlans.size == 2
         Row(
             modifier = Modifier
-                .padding(top = 16.dp)
+                // The plan switcher has a 48dp touch target, make its content appear 16dp from the top.
+                .padding(top = if (hasPlanSwitcher) 4.dp else 16.dp)
                 .animateContentSize(),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -146,7 +172,15 @@ fun PaymentPanel(
                 is UpgradeDialogViewModel.State.PurchaseReady -> {
                     val cycles = upgradeState.selectedPlan.cycles
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        if (cycles.size > 1) {
+                        if (hasPlanSwitcher) {
+                            PlanSwitcher(
+                                plans = upgradeState.allPlans,
+                                selectedPlanIndex = upgradeState.allPlans.indexOf(upgradeState.selectedPlan),
+                                onPlanSelected = viewState.onPlanSelected,
+                                enabled = viewState.canSelectPlan,
+                                pagerPosition = planPagerPosition,
+                            )
+                        } else if (cycles.size > 1) {
                             selectPlanText()
                         }
                         cycles.forEach { cycle ->
@@ -221,6 +255,118 @@ fun PaymentPanel(
                     Text(stringResource(R.string.close))
             }
         }
+    }
+}
+
+/**
+ * Switcher between two plans: one on each side and a page indicator in between.
+ */
+@Composable
+private fun PlanSwitcher(
+    plans: List<PlanModel>,
+    selectedPlanIndex: Int,
+    onPlanSelected: (PlanModel) -> Unit,
+    enabled: Boolean,
+    pagerPosition: (() -> Float)?,
+    modifier: Modifier = Modifier,
+) {
+    // Follow the pager while it's dragged, without a pager animate selection changes.
+    val animatedPosition by animateFloatAsState(selectedPlanIndex.toFloat(), label = "plan switcher position")
+    val position: () -> Float = pagerPosition ?: { animatedPosition }
+    // 1 when the plan at index is fully displayed, going down to 0 as the pager moves one page away.
+    val selection = { index: Int -> (1f - abs(position() - index)).coerceIn(0f, 1f) }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+        modifier = modifier
+            .fillMaxWidth()
+            .selectableGroup()
+    ) {
+        val first = plans.first()
+        val last = plans.last()
+        PlanSwitcherItem(
+            plan = first,
+            isSelected = selectedPlanIndex == 0,
+            chevronStart = true,
+            chevronVisibility = { 1f - selection(0) },
+            enabled = enabled,
+            onClick = { onPlanSelected(first) },
+        )
+        PagerIndicator(pageCount = plans.size, currentPage = selectedPlanIndex, position = position)
+        PlanSwitcherItem(
+            plan = last,
+            isSelected = selectedPlanIndex == plans.lastIndex,
+            chevronStart = false,
+            chevronVisibility = { 1f - selection(plans.lastIndex) },
+            enabled = enabled,
+            onClick = { onPlanSelected(last) },
+        )
+    }
+}
+
+@Composable
+private fun PlanSwitcherItem(
+    plan: PlanModel,
+    isSelected: Boolean,
+    chevronStart: Boolean,
+    chevronVisibility: () -> Float,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val (label, iconRes) = when {
+        plan.isPlus -> Constants.CURRENT_PLUS_PLAN_LABEL to R.drawable.ic_plan_vpn_plus
+        plan.isUnlimited -> Constants.CURRENT_BUNDLE_PLAN_SHORT_LABEL to R.drawable.ic_plan_unlimited
+        else -> plan.displayName to null
+    }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .clip(ProtonTheme.shapes.small)
+            .selectable(selected = isSelected, enabled = enabled, role = Role.Tab, onClick = onClick)
+            .heightIn(min = 48.dp)
+            // Padding on the side facing the page indicator, inside the touch target.
+            .padding(start = if (chevronStart) 0.dp else 8.dp, end = if (chevronStart) 8.dp else 0.dp)
+    ) {
+        if (chevronStart) PlanSwitcherChevron(atStart = true, visibility = chevronVisibility)
+        if (iconRes != null) {
+            Image(
+                painterResource(iconRes),
+                contentDescription = null,
+                modifier = Modifier
+                    .size(24.dp)
+                    .alpha(if (isSelected) 1f else 0.6f)
+            )
+            Spacer(Modifier.width(6.dp))
+        }
+        Text(
+            text = label,
+            style = if (isSelected) ProtonTheme.typography.body2Medium else ProtonTheme.typography.body2Regular,
+            color = if (isSelected) ProtonTheme.colors.textNorm else ProtonTheme.colors.textWeak,
+        )
+        if (!chevronStart) PlanSwitcherChevron(atStart = false, visibility = chevronVisibility)
+    }
+}
+
+/**
+ * Chevron pointing towards the plan that isn't displayed. It fades in and out and the plan icon and label move to
+ * make space for it.
+ */
+@Composable
+private fun PlanSwitcherChevron(atStart: Boolean, visibility: () -> Float) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        // Slide in from the outer edge.
+        modifier = Modifier.horizontalReveal(visibility, anchor = if (atStart) Alignment.End else Alignment.Start)
+    ) {
+        if (!atStart) Spacer(Modifier.width(4.dp))
+        Icon(
+            painterResource(CoreR.drawable.ic_proton_chevron_tiny_right),
+            contentDescription = null,
+            tint = ProtonTheme.colors.iconWeak,
+            modifier = Modifier.rotate(if (atStart) 180f else 0f)
+        )
+        if (atStart) Spacer(Modifier.width(4.dp))
     }
 }
 
@@ -424,6 +570,56 @@ private fun PreviewPlanWithWelcomePrice() {
                 UpgradeDialogViewModel.State.PurchaseReady(
                     allPlans = listOf(plan),
                     selectedPlan = plan,
+                    inProgress = false,
+                ),
+                selectedCycle = PaymentCycle.Year(1),
+                {}, {}, {},
+            ),
+            onClose = {}
+        )
+    }
+}
+
+@ProtonVpnPreview
+@Preview(name = "Large_Text", fontScale = 2f, uiMode = UI_MODE_NIGHT_YES or UI_MODE_TYPE_NORMAL)
+@Composable
+private fun PreviewTwoPlansFirstSelected() {
+    PreviewTwoPlans(selectedPlanIndex = 0)
+}
+
+@ProtonVpnPreview
+@Preview(name = "Large_Text", fontScale = 2f, uiMode = UI_MODE_NIGHT_YES or UI_MODE_TYPE_NORMAL)
+@Composable
+private fun PreviewTwoPlansLastSelected() {
+    PreviewTwoPlans(selectedPlanIndex = 1)
+}
+
+@Composable
+private fun PreviewTwoPlans(selectedPlanIndex: Int) {
+    ProtonVpnPreview {
+        fun cycles(yearPrice: String, monthPrice: String) = listOf(
+            UpgradeDialogViewModel.CycleViewInfo(
+                productId = "ProductId",
+                offerToken = "OfferToken",
+                cycle = PlanCycle(PaymentCycle.Year(1), PaymentRecurrence.Infinite),
+                priceInfo = UpgradeDialogViewModel.PriceInfo(yearPrice, hasDiscountPrice = false, savePercent = -35),
+            ),
+            UpgradeDialogViewModel.CycleViewInfo(
+                productId = "ProductId",
+                offerToken = "OfferToken",
+                cycle = PlanCycle(PaymentCycle.Month(1), PaymentRecurrence.Infinite),
+                priceInfo = UpgradeDialogViewModel.PriceInfo(monthPrice, hasDiscountPrice = false),
+            ),
+        )
+        val plans = listOf(
+            PlanModel("VPN Plus", "vpn2022", "USD", cycles("$85.00", "$11.00"), PaymentCycle.Year(1)),
+            PlanModel("Proton Unlimited", "bundle2022", "USD", cycles("$170.00", "$22.00"), PaymentCycle.Year(1)),
+        )
+        PaymentPanel(
+            viewState = PaymentPanelState(
+                UpgradeDialogViewModel.State.PurchaseReady(
+                    allPlans = plans,
+                    selectedPlan = plans[selectedPlanIndex],
                     inProgress = false,
                 ),
                 selectedCycle = PaymentCycle.Year(1),

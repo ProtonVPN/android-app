@@ -26,12 +26,17 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
+import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 
 // Adds modifier only if predicate returns true.
@@ -90,3 +95,28 @@ fun Modifier.rtlMirror(): Modifier = composed {
     else
         this
 }
+
+/**
+ * Reveals the content horizontally: its width is scaled by [fraction] (0 - hidden, 1 - fully visible), the cut
+ * off part is clipped and the content fades with the same fraction. Siblings move as the width changes.
+ * Like AnimatedVisibility with fadeIn() + expandHorizontally() but driven directly by a value, e.g. a pager
+ * position, instead of a transition.
+ *
+ * [fraction] is read only in layout and draw so changing it on every frame doesn't cause recomposition.
+ *
+ * @param anchor the edge of the content that stays in place, the content slides in from the opposite edge.
+ */
+fun Modifier.horizontalReveal(
+    fraction: () -> Float,
+    anchor: Alignment.Horizontal = Alignment.Start,
+): Modifier = this
+    .clipToBounds()
+    .layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints.copy(minWidth = 0))
+        val width = (placeable.width * fraction().coerceIn(0f, 1f)).roundToInt()
+        layout(width, placeable.height) {
+            placeable.place(anchor.align(placeable.width, width, layoutDirection), 0)
+        }
+    }
+    .graphicsLayer { alpha = fraction().coerceIn(0f, 1f) }
+

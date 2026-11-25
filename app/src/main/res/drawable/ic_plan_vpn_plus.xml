@@ -1,0 +1,54 @@
+<!--
+  ~ Copyright (c) 2026. Proton AG
+  ~
+  ~ This file is part of ProtonVPN.
+  ~
+  ~ ProtonVPN is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ ProtonVPN is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with ProtonVPN.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+  <path
+      android:pathData="M10.165,19.432C10.874,20.708 12.696,20.777 13.501,19.559L21.012,8.203C21.808,6.998 21.046,5.384 19.604,5.22L4.842,3.54C3.268,3.361 2.148,5.02 2.913,6.397L2.973,6.504L9.56,11.017L9.48,18.197L10.165,19.432Z"
+      android:fillType="evenOdd">
+    <aapt:attr name="android:fillColor">
+      <gradient
+          android:startX="19.547"
+          android:startY="19.432"
+          android:endX="7.536"
+          android:endY="-1.282"
+          android:type="linear">
+        <item android:offset="0.066" android:color="#FF8EFFEE"/>
+        <item android:offset="0.45" android:color="#FFC9C7FF"/>
+        <item android:offset="1" android:color="#FF7341FF"/>
+      </gradient>
+    </aapt:attr>
+  </path>
+  <path
+      android:pathData="M10.588,18.243L11.254,17.249L16.317,9.601C16.76,8.933 16.337,8.036 15.536,7.944L2.972,6.501L9.48,18.202C9.718,18.621 10.319,18.644 10.588,18.243Z">
+    <aapt:attr name="android:fillColor">
+      <gradient
+          android:centerX="10.605"
+          android:centerY="1.144"
+          android:gradientRadius="19.058"
+          android:type="radial">
+        <item android:offset="0.403" android:color="#FF6D4AFF"/>
+        <item android:offset="0.994" android:color="#FF00F0C3"/>
+      </gradient>
+    </aapt:attr>
+  </path>
+</vector>

@@ -596,6 +596,7 @@ class UpgradeDialogViewModel(
         },
         onErrorButtonClicked = ::reloadPlans,
         onCycleSelected = { selectedCycle.value = it },
+        onPlanSelected = ::selectPlan,
         displayedPlans = displayedPlans,
     )
 

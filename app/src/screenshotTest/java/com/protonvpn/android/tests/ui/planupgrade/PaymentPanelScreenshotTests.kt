@@ -68,3 +68,57 @@ fun PaymentPanelScreenshotTests() {
         )
     }
 }
+
+@PreviewTest
+@ProtonVpnTestPreview
+@Composable
+fun PaymentPanelTwoPlansFirstSelectedScreenshotTests() {
+    PaymentPanelTwoPlans(selectedPlanIndex = 0)
+}
+
+@PreviewTest
+@ProtonVpnTestPreview
+@Composable
+fun PaymentPanelTwoPlansLastSelectedScreenshotTests() {
+    PaymentPanelTwoPlans(selectedPlanIndex = 1)
+}
+
+@PreviewTest
+@ProtonVpnTestPreview
+@Composable
+fun PaymentPanelTwoPlansMidSwipeScreenshotTests() {
+    PaymentPanelTwoPlans(selectedPlanIndex = 0, pagerPosition = { 0.5f })
+}
+
+@Composable
+private fun PaymentPanelTwoPlans(selectedPlanIndex: Int, pagerPosition: (() -> Float)? = null) {
+    ProtonVpnPreview {
+        fun cycles(yearPrice: String, monthPrice: String, hasDiscount: Boolean) = listOf(
+            UpgradeDialogViewModel.CycleViewInfo(
+                "product", "token",
+                PlanCycle(PaymentCycle.Year(1), PaymentRecurrence.Infinite),
+                UpgradeDialogViewModel.PriceInfo(
+                    yearPrice,
+                    formattedPerMonthPrice = "CHF 7.08",
+                    hasDiscountPrice = hasDiscount,
+                    savePercent = -35
+                ),
+            ),
+            UpgradeDialogViewModel.CycleViewInfo(
+                "product", "token",
+                PlanCycle(PaymentCycle.Month(1), PaymentRecurrence.Infinite),
+                UpgradeDialogViewModel.PriceInfo(monthPrice, hasDiscountPrice = false),
+            ),
+        )
+        val plans = listOf(
+            PlanModel("VPN Plus", "vpn2022", "CHF", cycles("CHF 85.00", "CHF 11.00", false), PaymentCycle.Year(1)),
+            PlanModel("Proton Unlimited", "bundle2022", "CHF", cycles("CHF 170.00", "CHF 22.00", true), PaymentCycle.Year(1)),
+        )
+        val paymentPanelState = PaymentPanelState(
+            upgradeState = UpgradeDialogViewModel.State.PurchaseReady(plans, plans[selectedPlanIndex], inProgress = false),
+            selectedCycle = PaymentCycle.Year(1),
+            { _ -> }, {}, {},
+        )
+        PaymentPanel(paymentPanelState, {}, planPagerPosition = pagerPosition)
+    }
+}

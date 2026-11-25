@@ -160,6 +160,9 @@
     <string name="settingsSplitTunnelAppsShowSystemAppsCheckbox">Show system apps</string>
     <string name="settingsSplitTunnelingExcludedAppsList">These apps are excluded from your VPN connection.</string>
     <string name="settingsSplitTunnelingIncludedAppsList">Only these apps connect through VPN.</string>
+    <!-- Accessibility description of a page indicator (e.g. dots below a carousel). Parameters:
+         %1$d - number of the current page, %2$d - total number of pages. -->
+    <string name="accessibility_pager_indicator_position">Page %1$d of %2$d</string>
     <!-- Description for action to add an application to "excluded apps" in split tunneling settings.
          Only used by accessibility services.
          Example:

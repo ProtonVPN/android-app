@@ -69,7 +69,6 @@ import com.protonvpn.android.telemetry.UpgradeSource
 import com.protonvpn.android.telemetry.onboarding.OnboardingTelemetry
 import com.protonvpn.android.ui.planupgrade.PaymentPanel
 import com.protonvpn.android.ui.planupgrade.PaymentPanelState
-import com.protonvpn.android.ui.planupgrade.PlanModel
 import com.protonvpn.android.ui.planupgrade.UpgradeActivityHelper
 import com.protonvpn.android.ui.planupgrade.UpgradeDialogLauncherVM
 import com.protonvpn.android.ui.planupgrade.UpgradeDialogViewModel
@@ -152,7 +151,6 @@ class UpgradeDialogActivity : AppCompatActivity() {
                     showNotNowButton = upgradeSource == UpgradeSource.ONBOARDING,
                     paymentPanelState = viewModel.fullPanelState.collectAsStateWithLifecycle().value,
                     snackbarHostState = snackbarHostState,
-                    onPlanSelected = viewModel::selectPlan,
                     onClose = ::finish,
                     modifier = Modifier
                         .fillMaxSize()
@@ -223,7 +221,6 @@ fun PlanUpgradeDialog(
     plusBenefits: PlusBenefits,
     paymentPanelState: PaymentPanelState,
     snackbarHostState: SnackbarHostState,
-    onPlanSelected: (PlanModel) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     windowInsets: WindowInsets = WindowInsets.systemBars,
@@ -256,6 +253,7 @@ fun PlanUpgradeDialog(
                 PaymentPanel(
                     viewState = paymentPanelState,
                     onClose = onClose,
+                    planPagerPosition = pagerState::pagePosition,
                     modifier = Modifier
                 )
                 if (showNotNowButton) {
@@ -284,7 +282,7 @@ fun PlanUpgradeDialog(
             pagerState = pagerState,
             plans = plans,
             selectedPlanIndex = selectedPlanIndex,
-            onPlanSelected = onPlanSelected,
+            onPlanSelected = paymentPanelState.onPlanSelected,
             userScrollEnabled = paymentPanelState.canSelectPlan,
             modifier = Modifier
                 .fillMaxHeight()
@@ -360,7 +358,6 @@ private fun PreviewPlanUpgradeDialog(
             plusBenefits,
             paymentPanelState,
             SnackbarHostState(),
-            onPlanSelected = {},
             onClose = {},
             modifier = Modifier.fillMaxSize(),
             showNotNowButton = plusBenefits is PlusBenefits.Onboarding,
