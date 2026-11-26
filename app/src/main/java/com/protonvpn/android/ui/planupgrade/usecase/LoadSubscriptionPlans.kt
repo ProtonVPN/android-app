@@ -79,9 +79,12 @@ sealed interface LoadPlansConfig {
 }
 
 @Reusable
-class LoadSubscriptionPlans @Inject constructor(
+class LoadSubscriptionPlans(
     getProductsLazy: dagger.Lazy<GetProducts>,
 ) {
+    // CachedGetProducts is cheap to create, it creates GetProducts lazily.
+    @Inject constructor(cachedGetProducts: CachedGetProducts) : this(dagger.Lazy<GetProducts> { cachedGetProducts })
+
     private val getProducts by getProductsLazy
 
     private data class OfferInfo(
