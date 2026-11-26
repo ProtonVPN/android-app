@@ -26,7 +26,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -90,10 +93,14 @@ fun UpsellPlanPager(
                     }
                 }
         }
+        // The pager starts on the first page, jump to the initially selected plan without animation.
+        var isInitialPageSet by remember(pagerState) { mutableStateOf(false) }
         LaunchedEffect(pagerState, selectedPlanIndex) {
             if (selectedPlanIndex in plans.indices && pagerState.settledPage != selectedPlanIndex) {
-                pagerState.animateScrollToPage(selectedPlanIndex)
+                if (isInitialPageSet) pagerState.animateScrollToPage(selectedPlanIndex)
+                else pagerState.scrollToPage(selectedPlanIndex)
             }
+            isInitialPageSet = true
         }
         HorizontalPager(
             state = pagerState,

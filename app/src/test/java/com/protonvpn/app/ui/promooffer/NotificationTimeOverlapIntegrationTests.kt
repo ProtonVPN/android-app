@@ -92,6 +92,7 @@ class NotificationTimeOverlapIntegrationTests {
             activeNonOnboardingNotificationsFlow = apiNotificationManager.activeNonOnboardingNotificationsFlow,
             activeOnboardingNotificationsFlow = apiNotificationManager.activeOnboardingNotificationsFlow,
             awaitNotificationsUpdate = apiNotificationManager::awaitUpdateFinish,
+            isOfferEligible = { true },
         )
     }
 

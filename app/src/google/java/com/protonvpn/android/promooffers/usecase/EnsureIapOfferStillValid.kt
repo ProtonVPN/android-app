@@ -36,7 +36,7 @@ class EnsureIapOfferStillValid @Inject constructor(
             invoke(loadPlansConfig)
         }
 
-    private suspend operator fun invoke(
+    suspend operator fun invoke(
         loadPlansConfig: LoadPlansConfig,
     ): Boolean {
         val valid = getEligibleOffers(loadPlansConfig)?.isNotEmpty()

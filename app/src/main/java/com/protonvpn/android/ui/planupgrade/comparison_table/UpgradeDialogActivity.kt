@@ -76,12 +76,12 @@ import com.protonvpn.android.ui.planupgrade.getPaymentErrorString
 import com.protonvpn.android.ui.planupgrade.plusPlanDisplayName
 import com.protonvpn.android.utils.Constants
 import dagger.hilt.android.AndroidEntryPoint
-import javax.inject.Inject
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import me.proton.core.compose.component.VerticalSpacer
+import javax.inject.Inject
 
 /**
  * Upgrade activity with a plan comparison table.
@@ -131,6 +131,8 @@ class UpgradeDialogActivity : AppCompatActivity() {
             supportedPlanNames =
                 if (upgradeSource == UpgradeSource.ONBOARDING) listOf(Constants.CURRENT_PLUS_PLAN)
                 else listOf(Constants.CURRENT_PLUS_PLAN, Constants.CURRENT_BUNDLE_PLAN),
+            // Even onboarding can show Unlimited if it's specified by notification.
+            campaignPlanNames = listOf(Constants.CURRENT_PLUS_PLAN, Constants.CURRENT_BUNDLE_PLAN),
             shouldReportTelemetry = savedInstanceState == null,
             upgradeSource = upgradeSource,
             upgradeTrigger = upgradeTrigger,

@@ -70,10 +70,6 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.impl.annotations.MockK
 import io.mockk.mockk
-import java.util.Locale
-import kotlin.test.assertIs
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -102,10 +98,15 @@ import me.proton.android.payment.purchase.sampledata.ReconciledPurchaseSampleDat
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import java.util.Locale
+import kotlin.test.assertIs
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class UpgradeDialogViewModelTests {
@@ -175,6 +176,7 @@ class UpgradeDialogViewModelTests {
             activeOnboardingNotificationsFlow = activeNotifications.map { it.filter { it.type == ApiNotificationTypes.TYPE_BUILTIN_UPSELL_ONBOARDING }},
             activeNonOnboardingNotificationsFlow = activeNotifications.map { it.filter { it.type != ApiNotificationTypes.TYPE_BUILTIN_UPSELL_ONBOARDING }},
             awaitNotificationsUpdate = { awaitNotificationsUpdate() },
+            isOfferEligible = { loadSubscriptionPlans(it).isNotEmpty() },
         )
         appMovedToBackground = MutableSharedFlow()
         loadPlansError = null
@@ -390,7 +392,8 @@ class UpgradeDialogViewModelTests {
         activeNotifications.value = listOf(
             createUpgradeOverrideNotification(
                 type = ApiNotificationTypes.TYPE_BUILTIN_UPSELL_PADLOCK,
-                offerTag = "notification",
+                offerTag = null,
+                baseOfferTag = "notification",
                 reference = "notificationRef"
             )
         )
@@ -528,7 +531,7 @@ class UpgradeDialogViewModelTests {
     }
 
     @Test
-    fun `GIVEN notifications for builtin upsells but no offer WHEN loading plans THEN base plan is loaded`() = testScope.runTest {
+    fun `GIVEN notifications for builtin upsells but no offer WHEN loading plans THEN default offer is loaded`() = testScope.runTest {
         setupProductWithIntroAndCustomDiscount(
             introPrice = 99,
             customDiscountPrice = 199,
@@ -543,8 +546,14 @@ class UpgradeDialogViewModelTests {
 
         val state = viewModel.upgradeState.first()
         assertIs<State.PurchaseReady>(state)
-        assertEquals(listOf("€4.99"), state.selectedPlan.cycles.map { it.priceInfo.formattedPrice })
+        assertEquals(listOf("€0.99"), state.selectedPlan.cycles.map { it.priceInfo.formattedPrice })
         assertEquals(listOf("€4.99"), state.selectedPlan.cycles.map { it.priceInfo.formattedRenewPrice })
+        val config = getUpgradeDialogPlansConfig.forBuiltinUpsell(
+            ApiNotificationTypes.TYPE_BUILTIN_UPSELL_PADLOCK,
+            listOf(Constants.CURRENT_PLUS_PLAN)
+        )
+        assertNull(config.notificationReference)
+        assertNull(config.notificationId)
     }
 
     @Test
@@ -597,7 +606,7 @@ class UpgradeDialogViewModelTests {
     }
 
     @Test
-    fun `GIVEN notification for builtin upsell for incorrect base offer WHEN loading plans THEN error is displayed`() = testScope.runTest {
+    fun `GIVEN notification for builtin upsell for incorrect base offer WHEN loading plans THEN default offer is loaded`() = testScope.runTest {
         val offers = createOffersWithDiscount(PaymentCycle.Month(1), 5_00, 10_00)
         val product = createProduct("plus", Constants.CURRENT_PLUS_PLAN, offers)
         testGetProducts.setProductsToReturn(listOf(product))
@@ -615,7 +624,8 @@ class UpgradeDialogViewModelTests {
         runCurrent()
 
         val state = viewModel.upgradeState.first()
-        assertIs<State.LoadError>(state)
+        assertIs<State.PurchaseReady>(state)
+        assertEquals(listOf("€5.00"), state.selectedPlan.cycles.map { it.priceInfo.formattedPrice })
     }
 
     @Test
@@ -779,18 +789,55 @@ class UpgradeDialogViewModelTests {
     }
 
     @Test
-    fun `GIVEN padlock campaign discount only for Unlimited WHEN loading plans THEN Plus has base price and Unlimited is discounted`() = testScope.runTest {
+    fun `GIVEN padlock campaign discount only for Unlimited WHEN loading plans THEN only discounted Unlimited is shown`() = testScope.runTest {
+        val tag = "notification"
+        setPlusAndUnlimitedProductsWithDiscount(plusDiscountTag = null, unlimitedDiscountTag = tag)
+        activeNotifications.value = listOf(
+            createUpgradeOverrideNotification(ApiNotificationTypes.TYPE_BUILTIN_UPSELL_PADLOCK, tag)
+        )
+        viewModel.loadBuiltinUpsellPlans(listOf(Constants.CURRENT_PLUS_PLAN, Constants.CURRENT_BUNDLE_PLAN))
+        runCurrent()
+
+        val state = assertIs<State.PurchaseReady>(viewModel.upgradeState.first())
+        assertPlanNames(listOf(Constants.CURRENT_BUNDLE_PLAN), state)
+        assertEquals(listOf("€10.00"), state.selectedPlan.cycles.map { it.priceInfo.formattedPrice })
+    }
+
+    @Test
+    fun `GIVEN padlock campaign discount for Unlimited and base offer for both WHEN loading plans THEN discounted Unlimited is selected`() = testScope.runTest {
+        val tag = "notification"
+        setPlusAndUnlimitedProductsWithDiscount(plusDiscountTag = null, unlimitedDiscountTag = tag)
+        activeNotifications.value = listOf(
+            createUpgradeOverrideNotification(
+                ApiNotificationTypes.TYPE_BUILTIN_UPSELL_PADLOCK,
+                offerTag = tag,
+                baseOfferTag = TestIapConstants.BASE_PLAN_TAG
+            )
+        )
+        viewModel.loadBuiltinUpsellPlans(listOf(Constants.CURRENT_PLUS_PLAN, Constants.CURRENT_BUNDLE_PLAN))
+        runCurrent()
+
+        val state = assertIs<State.PurchaseReady>(viewModel.upgradeState.first())
+        assertPlanNames(listOf(Constants.CURRENT_PLUS_PLAN, Constants.CURRENT_BUNDLE_PLAN), state)
+        val (plus, unlimited) = state.allPlans
+        assertEquals(listOf("€10.00"), plus.cycles.map { it.priceInfo.formattedPrice })
+        assertEquals(listOf(true), unlimited.cycles.map { it.priceInfo.hasDiscountPrice })
+        assertEquals(Constants.CURRENT_BUNDLE_PLAN, state.selectedPlan.planName)
+    }
+
+    @Test
+    fun `GIVEN padlock campaign discount only for some cycles WHEN loading plans THEN only these cycles are shown`() = testScope.runTest {
         val tag = "notification"
         testGetProducts.setProductsToReturn(listOf(
-            createProduct("plus_1", Constants.CURRENT_PLUS_PLAN, listOf(createOffer(PaymentCycle.Month(1), listOf(10_00)))),
             createProduct(
-                "unlimited_1",
-                Constants.CURRENT_BUNDLE_PLAN,
+                "plus_1",
+                Constants.CURRENT_PLUS_PLAN,
                 listOf(
-                    createOffer(PaymentCycle.Month(1), listOf(20_00)),
-                    createOffer(PaymentCycle.Month(1), listOf(10_00, 20_00), tags = listOf(tag)),
+                    createOffer(PaymentCycle.Month(1), listOf(10_00)),
+                    createOffer(PaymentCycle.Month(1), listOf(5_00, 10_00), tags = listOf(tag)),
                 )
             ),
+            createProduct("plus_12", Constants.CURRENT_PLUS_PLAN, createOffersWithDiscount(PaymentCycle.Year(1), 50_00, 100_00)),
         ))
         activeNotifications.value = listOf(
             createUpgradeOverrideNotification(ApiNotificationTypes.TYPE_BUILTIN_UPSELL_PADLOCK, tag)
@@ -799,11 +846,94 @@ class UpgradeDialogViewModelTests {
         runCurrent()
 
         val state = assertIs<State.PurchaseReady>(viewModel.upgradeState.first())
-        assertPlanNames(listOf(Constants.CURRENT_PLUS_PLAN, Constants.CURRENT_BUNDLE_PLAN), state)
-        val (plus, unlimited) = state.allPlans
-        assertEquals(listOf(false), plus.cycles.map { it.priceInfo.hasDiscountPrice })
-        assertEquals(listOf(true), unlimited.cycles.map { it.priceInfo.hasDiscountPrice })
-        assertEquals(listOf("€10.00"), unlimited.cycles.map { it.priceInfo.formattedPrice })
+        assertEquals(listOf("€5.00"), state.selectedPlan.cycles.map { it.priceInfo.formattedPrice })
+    }
+
+    @Test
+    fun `GIVEN paywall campaign discount only for Unlimited WHEN loading plans THEN only Unlimited is shown`() = testScope.runTest {
+        val tag = "notification"
+        setPlusAndUnlimitedProductsWithDiscount(plusDiscountTag = null, unlimitedDiscountTag = tag)
+        activeNotifications.value = listOf(
+            createUpgradeOverrideNotification(ApiNotificationTypes.TYPE_BUILTIN_UPSELL_ONBOARDING, tag)
+        )
+        viewModel.loadBuiltinUpsellPlans(
+            listOf(Constants.CURRENT_PLUS_PLAN),
+            notificationType = ApiNotificationTypes.TYPE_BUILTIN_UPSELL_ONBOARDING,
+            campaignPlanNames = listOf(Constants.CURRENT_PLUS_PLAN, Constants.CURRENT_BUNDLE_PLAN),
+        )
+        runCurrent()
+
+        assertPlanNames(listOf(Constants.CURRENT_BUNDLE_PLAN), viewModel.upgradeState.first())
+    }
+
+    @Test
+    fun `GIVEN campaign discount only for Unlimited WHEN loading plans restricted to Plus THEN default offer is shown`() = testScope.runTest {
+        val tag = "notification"
+        setPlusAndUnlimitedProductsWithDiscount(plusDiscountTag = null, unlimitedDiscountTag = tag)
+        activeNotifications.value = listOf(
+            createUpgradeOverrideNotification(ApiNotificationTypes.TYPE_BUILTIN_UPSELL_PADLOCK, tag)
+        )
+        viewModel.loadBuiltinUpsellPlans(
+            supportedPlanNames = listOf(Constants.CURRENT_PLUS_PLAN),
+            campaignPlanNames = listOf(Constants.CURRENT_PLUS_PLAN)
+        )
+        runCurrent()
+
+        val state = assertIs<State.PurchaseReady>(viewModel.upgradeState.first())
+        assertPlanNames(listOf(Constants.CURRENT_PLUS_PLAN), state)
+        assertEquals(listOf("€10.00"), state.selectedPlan.cycles.map { it.priceInfo.formattedPrice })
+    }
+
+    @Test
+    fun `GIVEN padlock campaign discount for both plans WHEN loading plans THEN Plus is selected`() = testScope.runTest {
+        val tag = "notification"
+        setPlusAndUnlimitedProductsWithDiscount(plusDiscountTag = tag, unlimitedDiscountTag = tag)
+        activeNotifications.value = listOf(
+            createUpgradeOverrideNotification(ApiNotificationTypes.TYPE_BUILTIN_UPSELL_PADLOCK, tag)
+        )
+        viewModel.loadBuiltinUpsellPlans(listOf(Constants.CURRENT_PLUS_PLAN, Constants.CURRENT_BUNDLE_PLAN))
+        runCurrent()
+
+        val state = assertIs<State.PurchaseReady>(viewModel.upgradeState.first())
+        assertEquals(Constants.CURRENT_PLUS_PLAN, state.selectedPlan.planName)
+    }
+
+    @Test
+    fun `GIVEN no campaign and intro price only for Unlimited WHEN loading plans THEN Plus is selected`() = testScope.runTest {
+        setPlusAndUnlimitedProductsWithDiscount(
+            plusDiscountTag = null,
+            unlimitedDiscountTag = TestIapConstants.INTRO_PRICE_TAG
+        )
+        viewModel.loadBuiltinUpsellPlans(listOf(Constants.CURRENT_PLUS_PLAN, Constants.CURRENT_BUNDLE_PLAN))
+        runCurrent()
+
+        val state = assertIs<State.PurchaseReady>(viewModel.upgradeState.first())
+        assertTrue(state.allPlans[1].cycles.single().priceInfo.hasDiscountPrice)
+        assertEquals(Constants.CURRENT_PLUS_PLAN, state.selectedPlan.planName)
+    }
+
+    @Test
+    fun `GIVEN padlock campaign discount only for Unlimited WHEN user selects Plus and plans are reloaded THEN Plus is kept`() = testScope.runTest {
+        val tag = "notification"
+        setPlusAndUnlimitedProductsWithDiscount(plusDiscountTag = null, unlimitedDiscountTag = tag)
+        activeNotifications.value = listOf(
+            createUpgradeOverrideNotification(
+                ApiNotificationTypes.TYPE_BUILTIN_UPSELL_PADLOCK,
+                offerTag = tag,
+                baseOfferTag = TestIapConstants.BASE_PLAN_TAG
+            )
+        )
+        viewModel.loadBuiltinUpsellPlans(listOf(Constants.CURRENT_PLUS_PLAN, Constants.CURRENT_BUNDLE_PLAN))
+        runCurrent()
+        val loadedState = assertIs<State.PurchaseReady>(viewModel.upgradeState.first())
+        assertEquals(Constants.CURRENT_BUNDLE_PLAN, loadedState.selectedPlan.planName)
+        viewModel.selectPlan(loadedState.allPlans[0])
+
+        viewModel.reloadPlans()
+        runCurrent()
+
+        val state = assertIs<State.PurchaseReady>(viewModel.upgradeState.first())
+        assertEquals(Constants.CURRENT_PLUS_PLAN, state.selectedPlan.planName)
     }
 
     @Test
@@ -836,6 +966,17 @@ class UpgradeDialogViewModelTests {
             createProduct(
                 "unlimited", Constants.CURRENT_BUNDLE_PLAN, listOf(createOffer(PaymentCycle.Month(1), listOf(20_00)))
             ),
+        ))
+    }
+
+    private fun setPlusAndUnlimitedProductsWithDiscount(plusDiscountTag: String?, unlimitedDiscountTag: String?) {
+        fun offers(basePrice: Int, discountTag: String?) = listOfNotNull(
+            createOffer(PaymentCycle.Month(1), listOf(basePrice)),
+            discountTag?.let { createOffer(PaymentCycle.Month(1), listOf(basePrice / 2, basePrice), tags = listOf(it)) },
+        )
+        testGetProducts.setProductsToReturn(listOf(
+            createProduct("plus_1", Constants.CURRENT_PLUS_PLAN, offers(10_00, plusDiscountTag)),
+            createProduct("unlimited_1", Constants.CURRENT_BUNDLE_PLAN, offers(20_00, unlimitedDiscountTag)),
         ))
     }
 
@@ -874,12 +1015,17 @@ class UpgradeDialogViewModelTests {
     )
 }
 
-private fun UpgradeDialogViewModel.loadBuiltinUpsellPlans(supportedPlanNames: List<String>) =
+private fun UpgradeDialogViewModel.loadBuiltinUpsellPlans(
+    supportedPlanNames: List<String>,
+    notificationType: Int = ApiNotificationTypes.TYPE_BUILTIN_UPSELL_PADLOCK,
+    campaignPlanNames: List<String> = supportedPlanNames,
+) =
     loadBuiltinUpsellPlans(
-        ApiNotificationTypes.TYPE_BUILTIN_UPSELL_PADLOCK,
+        notificationType,
         supportedPlanNames,
         shouldReportTelemetry = true,
         UpgradeSource.COUNTRIES,
         UpgradeTrigger.COUNTRY_SELECTION,
-        countryId = null
+        countryId = null,
+        campaignPlanNames = campaignPlanNames,
     )

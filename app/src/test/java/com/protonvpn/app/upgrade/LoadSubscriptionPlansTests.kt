@@ -211,6 +211,25 @@ class LoadSubscriptionPlansTests {
     }
 
     @Test
+    fun `WithOfferTag with plan names loads only these plans`() = testScope.runTest {
+        val tag = "promo"
+        fun offers() = listOf(
+            createOffer(PaymentCycle.Month(1), listOf(10_00)),
+            createOffer(PaymentCycle.Month(1), listOf(5_00, 10_00), tags = listOf(tag)),
+        )
+        testGetProducts.setProductsToReturn(listOf(
+            createProduct("plus", Constants.CURRENT_PLUS_PLAN, offers()),
+            createProduct("unlimited", Constants.CURRENT_BUNDLE_PLAN, offers()),
+        ))
+
+        val allPlans = loadSubscriptionPlans(LoadPlansConfig.WithOfferTag(tag, null))
+        val plusOnly = loadSubscriptionPlans(LoadPlansConfig.WithOfferTag(tag, null, listOf(Constants.CURRENT_PLUS_PLAN)))
+
+        assertEquals(listOf(Constants.CURRENT_PLUS_PLAN, Constants.CURRENT_BUNDLE_PLAN), allPlans.map { it.name })
+        assertEquals(listOf(Constants.CURRENT_PLUS_PLAN), plusOnly.map { it.name })
+    }
+
+    @Test
     fun `WithOfferTag with unknown discount tag doesn't fall back to the base offer`() = testScope.runTest {
         setupProductsForWithOfferTagTests()
         val loadedPlans = loadSubscriptionPlans(LoadPlansConfig.WithOfferTag("unknown-tag", null))

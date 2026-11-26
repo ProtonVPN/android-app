@@ -20,6 +20,7 @@
 package com.protonvpn.android.promooffers.usecase
 
 import com.protonvpn.android.promooffers.ui.NotificationIapParams
+import com.protonvpn.android.ui.planupgrade.usecase.LoadPlansConfig
 import dagger.Reusable
 import javax.inject.Inject
 
@@ -27,4 +28,6 @@ import javax.inject.Inject
 class EnsureIapOfferStillValid @Inject constructor() {
 
     suspend operator fun invoke(iapDetails: NotificationIapParams) = false
+
+    suspend operator fun invoke(loadPlansConfig: LoadPlansConfig) = false
 }

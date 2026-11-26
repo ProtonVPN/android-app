@@ -308,7 +308,7 @@ class UpgradeDialogViewModel(
     fun reloadPlans() {
         plansForReload?.let {
             viewModelScope.launch {
-                loadPlans(it.planSelection, it.preselectedCycle, it.showDiscountBadge)
+                loadPlansForConfig(it)
             }
         }
     }
@@ -320,12 +320,13 @@ class UpgradeDialogViewModel(
         upgradeSource: UpgradeSource,
         upgradeTrigger: UpgradeTrigger,
         countryId: CountryId? = null,
+        campaignPlanNames: List<String> = supportedPlanNames,
     ) {
         viewModelScope.launch {
             // Stay in Initializing until it's known whether upgrade is possible, the UI may depend on it.
             val config = if (getUpgradeDialogPlansConfig.isUpgradeAllowed()) {
                 loadPurchaseState.value = State.LoadingPlans(2)
-                getUpgradeDialogPlansConfig.forBuiltinUpsell(notificationType, supportedPlanNames)
+                getUpgradeDialogPlansConfig.forBuiltinUpsell(notificationType, supportedPlanNames, campaignPlanNames)
             } else {
                 null
             }
@@ -381,21 +382,14 @@ class UpgradeDialogViewModel(
             observeUserWhenUpgradeDisabled()
         } else {
             plansForReload = config
-            with(config) {
-                loadPlans(
-                    planSelection,
-                    preselectedCycle,
-                    showDiscountBadge
-                )
-            }
+            loadPlansForConfig(config)
         }
     }
 
-    private suspend fun loadPlans(
-        selection: LoadPlansConfig,
-        preselectedCycle: PaymentCycle?,
-        showDiscountBadge: Boolean,
-    ) {
+    private suspend fun loadPlansForConfig(config: UpgradeDialogLoadPlansConfig) {
+        val selection = config.planSelection
+        val preselectedCycle = config.preselectedCycle
+        val showDiscountBadge = config.showDiscountBadge
         loadPurchaseState.value = State.LoadingPlans(2)
         suspend {
             val unorderedPlans = loadSubscriptionPlans(selection)
@@ -429,8 +423,11 @@ class UpgradeDialogViewModel(
                 )
             }
             // Keep the selected plan when plans are reloaded, e.g. when the activity is recreated.
-            val preselectedPlan =
-                loadedPlans.find { it.planName == lastSelectedPlanName } ?: loadedPlans.firstOrNull()
+            val preselectedPlan = loadedPlans.find { it.planName == lastSelectedPlanName }
+                ?: loadedPlans.takeIf { config.preselectDiscountedPlan }?.find { plan ->
+                    plan.cycles.any { it.priceInfo.hasDiscountPrice }
+                }
+                ?: loadedPlans.firstOrNull()
             if (loadedPlans.isEmpty()
                 // Note: plans with no Google prices should already be filtered out by LoadSubscriptionPlans.
                 || loadedPlans.any { it.cycles.isEmpty() }
@@ -544,10 +541,9 @@ class UpgradeDialogViewModel(
             planNames.mapNotNull { planName -> find { it.planName == planName } }
 
         return when (config) {
-            // Plan names are not known upfront. The UI supports Plus and Unlimited side by side, when any of them
+            // Plan names may not be known upfront. The UI supports Plus and Unlimited side by side, when any of them
             // is present show only these, in a consistent order. Otherwise show what Google returns.
-            is LoadPlansConfig.WithOfferTag -> matchPlanNames(PAGED_PLANS_ORDER).ifEmpty { this }
-            is LoadPlansConfig.WithBaseOfferTagAndFilter -> matchPlanNames(config.planNames)
+            is LoadPlansConfig.WithOfferTag -> matchPlanNames(config.planNames ?: PAGED_PLANS_ORDER).ifEmpty { this }
             is LoadPlansConfig.WithOptionalDiscount -> matchPlanNames(config.planNames)
         }
     }

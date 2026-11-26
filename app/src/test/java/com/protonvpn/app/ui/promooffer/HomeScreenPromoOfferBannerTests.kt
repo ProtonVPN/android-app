@@ -28,6 +28,7 @@ import com.protonvpn.android.promooffers.data.ApiNotificationProductDetailsGoogl
 import com.protonvpn.android.promooffers.data.ApiNotificationTypes
 import com.protonvpn.android.promooffers.data.PromoOffersPrefs
 import com.protonvpn.android.promooffers.ui.HomeScreenPromoBannerFlow
+import com.protonvpn.android.promooffers.ui.NotificationIapParams
 import com.protonvpn.android.promooffers.ui.PromoOfferBannerState
 import com.protonvpn.android.promooffers.usecase.EnsureIapOfferStillValid
 import com.protonvpn.android.ui.planupgrade.PaymentCycle
@@ -68,7 +69,7 @@ class HomeScreenPromoOfferBannerTests {
 
         activeNotifications = MutableStateFlow(emptyList())
         every { mockNotificationManager.activeListFlow } returns activeNotifications
-        coEvery { mockEnsureIapOfferStillValid.invoke(any()) } returns true
+        coEvery { mockEnsureIapOfferStillValid.invoke(any<NotificationIapParams>()) } returns true
 
         promoOffersPrefs = PromoOffersPrefs(MockSharedPreferencesProvider())
         homeScreenBannerFlow =
@@ -192,7 +193,7 @@ class HomeScreenPromoOfferBannerTests {
         homeScreenBannerFlow(isNighMode = true).test {
             assertEquals(uiBanner, awaitItem())
         }
-        coEvery { mockEnsureIapOfferStillValid.invoke(any()) } returns false
+        coEvery { mockEnsureIapOfferStillValid.invoke(any<NotificationIapParams>()) } returns false
         homeScreenBannerFlow(isNighMode = true).test {
             assertEquals(null, awaitItem())
         }

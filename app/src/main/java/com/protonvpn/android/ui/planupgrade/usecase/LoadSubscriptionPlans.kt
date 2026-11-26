@@ -70,16 +70,11 @@ sealed interface LoadPlansConfig {
     ) : LoadPlansConfig
 
     @Serializable
-    data class WithBaseOfferTagAndFilter(
-        val planNames: List<String>,
-        val paymentCycles: List<PaymentCycle>,
-        val baseOfferTag: String
-    ) : LoadPlansConfig
-
-    @Serializable
     data class WithOfferTag(
         val discountOfferTag: String?,
         val baseOfferTag: String?,
+        /** Only load these plans. Null means any plan. */
+        val planNames: List<String>? = null,
     ) : LoadPlansConfig
 }
 
@@ -125,24 +120,13 @@ class LoadSubscriptionPlans @Inject constructor(
 
         val offerSelector = when(selection) {
             is LoadPlansConfig.WithOfferTag -> { product: Product ->
-                getOffersWithTag(
-                    product,
-                    selection.discountOfferTag,
-                    selection.baseOfferTag
-                )?.let { (discounted, base) ->
-                    OfferInfo(discounted, base)
-                }
-            }
-
-            is LoadPlansConfig.WithBaseOfferTagAndFilter -> { product: Product ->
-                ifOrNull(product.planId in selection.planNames) {
-                    val offers = getOffersWithTag(product, discountTag = null, baseTag = selection.baseOfferTag)
-                    offers?.let { (current, base) ->
-                        // All pricing periods (base, discount offers) must use the same payment cycle.
-                        val paymentCycle = base.pricingPeriods.firstOrNull()?.cycle?.toPaymentCycle()
-                        ifOrNull(paymentCycle in selection.paymentCycles) {
-                            OfferInfo(current, base)
-                        }
+                ifOrNull(selection.planNames == null || product.planId in selection.planNames) {
+                    getOffersWithTag(
+                        product,
+                        selection.discountOfferTag,
+                        selection.baseOfferTag
+                    )?.let { (discounted, base) ->
+                        OfferInfo(discounted, base)
                     }
                 }
             }
