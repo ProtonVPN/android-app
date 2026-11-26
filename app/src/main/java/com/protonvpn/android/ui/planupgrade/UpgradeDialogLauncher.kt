@@ -27,7 +27,7 @@ import com.protonvpn.android.redesign.CountryId
 import com.protonvpn.android.telemetry.UpgradeSource
 import com.protonvpn.android.telemetry.UpgradeTrigger
 import com.protonvpn.android.ui.planupgrade.UpgradeDialogLauncherVM.Companion.createIntent
-import com.protonvpn.android.ui.planupgrade.comparison_table.UpgradeDialogActivityV2
+import com.protonvpn.android.ui.planupgrade.comparison_table.UpgradeDialogActivity
 import com.protonvpn.android.utils.getSerializableExtraCompat
 import dagger.Reusable
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -41,7 +41,7 @@ class UpgradeDialogLauncher @Inject constructor() {
         upgradeSource: UpgradeSource,
         upgradeTrigger: UpgradeTrigger,
     ) {
-        launch<UpgradeDialogActivityV2>(context, upgradeSource, upgradeTrigger)
+        launch<UpgradeDialogActivity>(context, upgradeSource, upgradeTrigger)
     }
 
     fun createIntent(
@@ -49,7 +49,7 @@ class UpgradeDialogLauncher @Inject constructor() {
         upgradeSource: UpgradeSource,
         upgradeTrigger: UpgradeTrigger,
         country: CountryId? = null,
-    ): Intent = createIntent<UpgradeDialogActivityV2>(context, upgradeSource, upgradeTrigger, country)
+    ): Intent = createIntent<UpgradeDialogActivity>(context, upgradeSource, upgradeTrigger, country)
 
 
     companion object {
@@ -83,7 +83,7 @@ class UpgradeDialogLauncherVM @Inject constructor(
         country: CountryId?,
     ) {
         val countryId = country?.takeIf { !it.isFastest }
-        UpgradeDialogLauncher.launch<UpgradeDialogActivityV2>(
+        UpgradeDialogLauncher.launch<UpgradeDialogActivity>(
             context,
             UpgradeSource.COUNTRIES,
             upgradeTrigger,

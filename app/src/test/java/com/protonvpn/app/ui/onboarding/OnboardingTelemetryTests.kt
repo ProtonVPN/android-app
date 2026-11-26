@@ -33,7 +33,7 @@ import com.protonvpn.android.ui.ForegroundActivityTracker
 import com.protonvpn.android.ui.home.ServerListUpdaterPrefs
 import com.protonvpn.android.ui.onboarding.OnboardingActivity
 import com.protonvpn.android.ui.planupgrade.PaymentCycle
-import com.protonvpn.android.ui.planupgrade.comparison_table.UpgradeDialogActivityV2
+import com.protonvpn.android.ui.planupgrade.comparison_table.UpgradeDialogActivity
 import com.protonvpn.android.vpn.ConnectTrigger
 import com.protonvpn.android.vpn.VpnStateMonitor
 import com.protonvpn.test.shared.MockSharedPreferencesProvider
@@ -135,9 +135,9 @@ class OnboardingTelemetryTests {
     }
 
     @Test
-    fun `onboarding_start reported when UpgradeDialogActivityV2 goes foreground`() = testScope.runTest {
+    fun `onboarding_start reported when UpgradeDialogActivity goes foreground`() = testScope.runTest {
         createTelemetry()
-        foregroundActivityFlow.value = mockk<UpgradeDialogActivityV2>()
+        foregroundActivityFlow.value = mockk<UpgradeDialogActivity>()
         runCurrent()
 
         verify(exactly = 1) { mockTelemetry.event(GROUP, "onboarding_start", any(), any(), true) }

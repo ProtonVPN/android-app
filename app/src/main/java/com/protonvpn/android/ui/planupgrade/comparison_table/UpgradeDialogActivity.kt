@@ -81,7 +81,7 @@ import com.protonvpn.android.ui.planupgrade.PaymentPanelState
 import com.protonvpn.android.ui.planupgrade.UpgradeActivityHelper
 import com.protonvpn.android.ui.planupgrade.UpgradeDialogLauncherVM
 import com.protonvpn.android.ui.planupgrade.UpgradeDialogViewModel
-import com.protonvpn.android.ui.planupgrade.comparison_table.UpgradeDialogActivityV2.BenefitsViewState
+import com.protonvpn.android.ui.planupgrade.comparison_table.UpgradeDialogActivity.BenefitsViewState
 import com.protonvpn.android.ui.planupgrade.getPaymentErrorString
 import com.protonvpn.android.utils.Constants
 import com.protonvpn.android.utils.mixDstOver
@@ -97,9 +97,8 @@ import javax.inject.Inject
 /**
  * Upgrade activity with a plan comparison table.
  */
-// Note: remove the V2 from name when deleting the feature flag.
 @AndroidEntryPoint
-class UpgradeDialogActivityV2 : AppCompatActivity() {
+class UpgradeDialogActivity : AppCompatActivity() {
 
     sealed class BenefitsViewState {
         open val showNotNowButton = false

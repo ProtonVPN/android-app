@@ -31,12 +31,12 @@ import com.protonvpn.android.ui.planupgrade.UpgradeDialogViewModel
 import com.protonvpn.android.ui.planupgrade.PaymentPanelState
 import com.protonvpn.android.ui.planupgrade.comparison_table.PlanUpgradeDialog
 import com.protonvpn.android.ui.planupgrade.comparison_table.UpgradeContentProvider
-import com.protonvpn.android.ui.planupgrade.comparison_table.UpgradeDialogActivityV2.BenefitsViewState
+import com.protonvpn.android.ui.planupgrade.comparison_table.UpgradeDialogActivity.BenefitsViewState
 
 @PreviewTest
 @ProtonVpnTestPreview
 @Composable
-fun UpgradeDialogActivityV2ScreenTest(@PreviewParameter(UpgradeContentProvider::class) state: BenefitsViewState) {
+fun UpgradeDialogActivityScreenTest(@PreviewParameter(UpgradeContentProvider::class) state: BenefitsViewState) {
     ProtonVpnPreview {
         val paymentPanelState = PaymentPanelState(
             upgradeState = UpgradeDialogViewModel.State.LoadingPlans(2, null),
