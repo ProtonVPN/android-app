@@ -61,6 +61,10 @@
     *;
 }
 
+# Exceptions
+# Names of exceptions end up in messages reported to Sentry (e.g. Throwable.toString()), keep them readable.
+-keepnames class * extends java.lang.Throwable
+
 # WireGuard
 -keep class com.wireguard.android.backend.** { *; }
 
