@@ -21,13 +21,13 @@ package com.protonvpn.android.auth.usecase
 
 import android.telephony.TelephonyManager
 import com.protonvpn.android.api.GuestHole
+import com.protonvpn.android.base.usecases.IsNetworkConnected
 import com.protonvpn.android.logging.LogCategory
 import com.protonvpn.android.logging.ProtonLogger
 import com.protonvpn.android.utils.mobileCountryCode
 import com.protonvpn.android.vpn.ServerPing
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
-import me.proton.core.network.domain.NetworkManager
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -35,7 +35,7 @@ private const val HOSTNAME_TO_CHECK = "hcaptcha.com"
 
 @Singleton
 class HumanVerificationGuestHoleCheck @Inject constructor(
-    private val networkManager: NetworkManager,
+    private val isNetworkConnected: IsNetworkConnected,
     private val guestHole: GuestHole,
     private val serverPing: ServerPing,
     private val telephonyManager: TelephonyManager?
@@ -43,7 +43,7 @@ class HumanVerificationGuestHoleCheck @Inject constructor(
     operator fun invoke(scope: CoroutineScope) {
         guestHole.openForHumanVerification = scope.async {
             val mcc = telephonyManager?.mobileCountryCode()?.lowercase()
-            if (!networkManager.isConnectedToNetwork() || !(mcc == null || mcc == "ir") )
+            if (!isNetworkConnected() || !(mcc == null || mcc == "ir") )
                 false
             else {
                 ProtonLogger.logCustom(LogCategory.CONN_GUEST_HOLE, "pinging $HOSTNAME_TO_CHECK")
