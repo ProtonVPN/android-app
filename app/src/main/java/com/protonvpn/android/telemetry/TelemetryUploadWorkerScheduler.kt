@@ -92,7 +92,7 @@ class TelemetryUploadWorker @AssistedInject constructor(
         ProtonLogger.logCustom(LogCategory.TELEMETRY, "UploadWorker: starting")
         if (!networkManager.isConnectedToNetwork()) {
             ProtonLogger.logCustom(LogCategory.TELEMETRY, "UploadWorker: no network, retry layer")
-            Result.retry()
+            return@withContext Result.retry()
         }
         val result = telemetry.get().uploadPendingEvents()
         when {
