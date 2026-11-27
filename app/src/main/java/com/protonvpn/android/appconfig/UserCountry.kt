@@ -19,12 +19,23 @@
 
 package com.protonvpn.android.appconfig
 
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.Build
 import android.telephony.TelephonyManager
+import androidx.annotation.VisibleForTesting
+import androidx.core.content.ContextCompat
 import com.protonvpn.android.api.data.DebugApiPrefs
+import com.protonvpn.android.di.ElapsedRealtimeClock
+import com.protonvpn.android.logging.LogCategory
+import com.protonvpn.android.logging.ProtonLogger
 import com.protonvpn.android.redesign.CountryId
 import com.protonvpn.android.ui.home.ServerListUpdaterPrefs
 import com.protonvpn.android.utils.mobileCountryCode
 import dagger.Reusable
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
@@ -32,18 +43,79 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import java.util.TimeZone
 import javax.inject.Inject
+import javax.inject.Singleton
+import kotlin.time.Duration.Companion.minutes
 
 interface UserCountryTelephonyBased {
     operator fun invoke(): CountryId?
 }
 
-@Reusable
+/**
+ * Reading the country from TelephonyManager takes several binder calls and it's used on every API request that
+ * includes the country header, so cache it. The cache is cleared when the network country changes (API 29+) and
+ * expires after TELEPHONY_COUNTRY_CACHE_DURATION as a fallback (e.g. on older Android versions).
+ * A missing country (e.g. not yet registered with a cellular network) expires sooner.
+ */
+@Singleton
 class DefaultUserCountryTelephonyBased @Inject constructor(
+    @param:ApplicationContext private val appContext: Context,
     private val telephonyManager: TelephonyManager?,
     private val debugApiPrefs: DebugApiPrefs?,
+    @param:ElapsedRealtimeClock private val clock: () -> Long,
 ) : UserCountryTelephonyBased {
-    override fun invoke(): CountryId? = (debugApiPrefs?.country ?: telephonyManager?.mobileCountryCode())
+
+    private data class CachedCountry(val countryCode: String?, val timestampMs: Long)
+
+    private val lock = Any()
+    private var cachedCountry: CachedCountry? = null
+    private var isChangeReceiverRegistered = false
+
+    override fun invoke(): CountryId? = (debugApiPrefs?.country ?: cachedMobileCountryCode())
         ?.let { CountryId(it) }
+
+    private fun cachedMobileCountryCode(): String? {
+        if (telephonyManager == null) return null
+        synchronized(lock) {
+            registerChangeReceiverOnce()
+            val now = clock()
+            val cached = cachedCountry
+            if (cached != null && now - cached.timestampMs < cacheDurationMs(cached.countryCode)) {
+                return cached.countryCode
+            }
+            return telephonyManager.mobileCountryCode().also { cachedCountry = CachedCountry(it, now) }
+        }
+    }
+
+    private fun cacheDurationMs(countryCode: String?) =
+        (if (countryCode != null) TELEPHONY_COUNTRY_CACHE_DURATION else NO_TELEPHONY_COUNTRY_CACHE_DURATION)
+            .inWholeMilliseconds
+
+    private fun registerChangeReceiverOnce() {
+        if (isChangeReceiverRegistered || Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
+        isChangeReceiverRegistered = true
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent?) {
+                ProtonLogger.logCustom(LogCategory.APP, "Network country changed, clearing cached telephony country")
+                synchronized(lock) { cachedCountry = null }
+            }
+        }
+        // The broadcast is sent by the phone process (radio uid), not by the system server, so the receiver
+        // must be registered as exported. It's a protected broadcast so only the system can send it.
+        ContextCompat.registerReceiver(
+            appContext,
+            receiver,
+            IntentFilter(TelephonyManager.ACTION_NETWORK_COUNTRY_CHANGED),
+            ContextCompat.RECEIVER_EXPORTED
+        )
+    }
+
+    companion object {
+        @VisibleForTesting
+        val TELEPHONY_COUNTRY_CACHE_DURATION = 10.minutes
+
+        @VisibleForTesting
+        val NO_TELEPHONY_COUNTRY_CACHE_DURATION = 1.minutes
+    }
 }
 
 @Reusable

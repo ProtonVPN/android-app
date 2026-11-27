@@ -270,9 +270,8 @@ fun Context.getCurrentProcessName(): String? =
 tailrec fun Context.getActivity(): Activity? =
     this as? Activity ?: (this as? ContextWrapper)?.baseContext?.getActivity()
 
-fun TelephonyManager.mobileCountryCode() =
-    if (phoneType != TelephonyManager.PHONE_TYPE_CDMA && !networkCountryIso.isNullOrBlank())
-        networkCountryIso else null
+fun TelephonyManager.mobileCountryCode(): String? =
+    if (phoneType != TelephonyManager.PHONE_TYPE_CDMA) networkCountryIso?.takeIf { it.isNotBlank() } else null
 
 // Catch all errors, rethrow RuntimeExceptions. Use with care.
 @Suppress("TooGenericExceptionCaught")
