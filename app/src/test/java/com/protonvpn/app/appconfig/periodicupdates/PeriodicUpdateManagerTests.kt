@@ -32,7 +32,7 @@ import com.protonvpn.android.appconfig.periodicupdates.UpdateAction
 import com.protonvpn.android.appconfig.periodicupdates.UpdateActionId
 import com.protonvpn.android.appconfig.periodicupdates.registerApiCall
 import com.protonvpn.android.components.AppInUseMonitor
-import com.protonvpn.test.shared.MockNetworkManager
+import com.protonvpn.test.shared.FakeIsNetworkConnected
 import com.protonvpn.test.shared.TestDispatcherProvider
 import io.mockk.MockKAnnotations
 import io.mockk.coVerify
@@ -94,7 +94,7 @@ class PeriodicUpdateManagerTests {
     private lateinit var mockRandom: Random
 
     private lateinit var testScope: TestScope
-    private lateinit var networkManager: MockNetworkManager
+    private lateinit var isNetworkConnected: FakeIsNetworkConnected
     private lateinit var periodicUpdatesDao: FakePeriodicUpdatesDao
     private lateinit var appInUseFlow: MutableStateFlow<Boolean>
 
@@ -106,7 +106,7 @@ class PeriodicUpdateManagerTests {
         val dispatcher = UnconfinedTestDispatcher()
         testScope = TestScope(dispatcher)
 
-        networkManager = MockNetworkManager()
+        isNetworkConnected = FakeIsNetworkConnected()
         periodicUpdatesDao = FakePeriodicUpdatesDao()
         appInUseFlow = MutableStateFlow(false)
 
@@ -122,7 +122,7 @@ class PeriodicUpdateManagerTests {
             { periodicUpdatesDao },
             { mockScheduler },
             { mockAppInUseMonitor },
-            { networkManager },
+            { isNetworkConnected },
             { mockRandom },
         )
     }
@@ -134,6 +134,25 @@ class PeriodicUpdateManagerTests {
 
         assertTrue(testAction.wasExecuted)
         coVerify { mockScheduler.scheduleAt(currentTime + DELAY_MS) }
+    }
+
+    @Test
+    fun `when network is disconnected then periodic actions are not executed`() = testScope.runTest {
+        isNetworkConnected.isConnected.value = false
+        periodicUpdateManager.registerUpdateAction(testAction, PeriodicUpdateSpec(DELAY_MS, emptySet()))
+        periodicUpdateManager.start()
+
+        assertFalse(testAction.wasExecuted)
+    }
+
+    @Test
+    fun `when network reconnects then pending actions are executed`() = testScope.runTest {
+        isNetworkConnected.isConnected.value = false
+        periodicUpdateManager.registerUpdateAction(testAction, PeriodicUpdateSpec(DELAY_MS, emptySet()))
+        periodicUpdateManager.start()
+
+        isNetworkConnected.isConnected.value = true
+        assertTrue(testAction.wasExecuted)
     }
 
     @Test

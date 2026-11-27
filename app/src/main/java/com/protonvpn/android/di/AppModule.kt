@@ -50,6 +50,8 @@ import com.protonvpn.android.appconfig.periodicupdates.PeriodicUpdateManager
 import com.protonvpn.android.appconfig.periodicupdates.PeriodicUpdateManagerImpl
 import com.protonvpn.android.appconfig.periodicupdates.PeriodicUpdateWorkerScheduler
 import com.protonvpn.android.appconfig.periodicupdates.PeriodicUpdateWorkerSchedulerImpl
+import com.protonvpn.android.base.usecases.IsNetworkConnected
+import com.protonvpn.android.base.usecases.IsNetworkConnectedImpl
 import com.protonvpn.android.auth.usecase.CurrentUser
 import com.protonvpn.android.auth.usecase.CurrentUserProvider
 import com.protonvpn.android.auth.usecase.DefaultCurrentUserProvider
@@ -441,6 +443,9 @@ object AppModule {
 
         @Binds
         fun bindGetProfileById(getProfileById: GetProfileByIdImpl): GetProfileById
+
+        @Binds
+        fun bindIsNetworkConnected(impl: IsNetworkConnectedImpl): IsNetworkConnected
 
         @Binds
         fun bindGetTruncationMustHaveIDs(impl: GetTruncationMustHaveIDsImpl): GetTruncationMustHaveIDs

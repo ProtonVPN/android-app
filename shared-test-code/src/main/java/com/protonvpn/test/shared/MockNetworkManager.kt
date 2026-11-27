@@ -22,12 +22,26 @@ package com.protonvpn.test.shared
 import me.proton.core.network.domain.NetworkManager
 import me.proton.core.network.domain.NetworkStatus
 
-class MockNetworkManager : NetworkManager() {
-    override val networkStatus get() = currentStatus
+class MockNetworkManager(
+    initialStatus: NetworkStatus = NetworkStatus.Unmetered
+) : NetworkManager() {
+
+    var currentStatus: NetworkStatus = initialStatus
+        private set
+
+    var networkStatusReads = 0
+        private set
+
+    override val networkStatus: NetworkStatus get() {
+        networkStatusReads++
+        return currentStatus
+    }
     override fun register() {}
     override fun unregister() {}
 
-    companion object {
-        var currentStatus = NetworkStatus.Unmetered
+    /** Sets the status and notifies this instance's observers, like a connectivity broadcast would. */
+    fun setStatusAndNotify(status: NetworkStatus) {
+        currentStatus = status
+        notifyObservers(status)
     }
 }

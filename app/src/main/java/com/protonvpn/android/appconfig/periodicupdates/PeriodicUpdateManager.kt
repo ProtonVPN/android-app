@@ -20,6 +20,7 @@
 package com.protonvpn.android.appconfig.periodicupdates
 
 import com.protonvpn.android.BuildConfig
+import com.protonvpn.android.base.usecases.IsNetworkConnected
 import com.protonvpn.android.components.AppInUseMonitor
 import com.protonvpn.android.di.WallClock
 import com.protonvpn.android.logging.LogCategory
@@ -46,8 +47,6 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.proton.core.network.domain.ApiResult
-import me.proton.core.network.domain.NetworkManager
-import me.proton.core.network.domain.NetworkStatus
 import me.proton.core.util.kotlin.DispatcherProvider
 import org.jetbrains.annotations.VisibleForTesting
 import java.util.concurrent.TimeUnit
@@ -209,14 +208,14 @@ class PeriodicUpdateManagerImpl @Inject constructor(
     periodicUpdatesDaoLazy: dagger.Lazy<PeriodicUpdatesDao>,
     periodicUpdateSchedulerLazy: dagger.Lazy<PeriodicUpdateScheduler>,
     appInUseMonitorLazy: dagger.Lazy<AppInUseMonitor>,
-    networkManagerLazy: dagger.Lazy<NetworkManager>,
+    isNetworkConnectedLazy: dagger.Lazy<IsNetworkConnected>,
     private val random: dagger.Lazy<Random>,
 ) : PeriodicUpdateManager {
 
     private val periodicUpdatesDao by periodicUpdatesDaoLazy
     private val periodicUpdateScheduler by periodicUpdateSchedulerLazy
     private val appInUseMonitor by appInUseMonitorLazy
-    private val networkManager by networkManagerLazy
+    private val isNetworkConnected by isNetworkConnectedLazy
 
     private val allConditions = MutableStateFlow<Set<UpdateCondition>>(emptySet())
     private val trueConditionsFlow: Flow<Set<UpdateCondition>> = allConditions.flatMapLatest { conditions ->
@@ -261,9 +260,7 @@ class PeriodicUpdateManagerImpl @Inject constructor(
             periodicUpdateScheduler.eventProcessPeriodicUpdates
                 .onEach { processPeriodic() }
                 .launchIn(mainScope)
-            networkManager.observe()
-                .map { it != NetworkStatus.Disconnected }
-                .distinctUntilChanged()
+            isNetworkConnected.observe()
                 .onEach { processPeriodic() }
                 .launchIn(mainScope)
             appInUseMonitor.isInUseFlow
@@ -298,7 +295,7 @@ class PeriodicUpdateManagerImpl @Inject constructor(
 
     override suspend fun processPeriodic() {
         started.await()
-        if (networkManager.isConnectedToNetwork()) {
+        if (isNetworkConnected()) {
             executePendingPeriodic(trueConditions)
         }
         rescheduleNext(trueConditions)

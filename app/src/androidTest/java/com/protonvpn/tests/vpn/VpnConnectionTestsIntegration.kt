@@ -285,7 +285,7 @@ class VpnConnectionTestsIntegration {
 
         monitor = VpnStateMonitor()
         vpnStatusProviderUI = VpnStatusProviderUI(bgScope, monitor)
-        networkManager = MockNetworkManager()
+        networkManager = MockNetworkManager(NetworkStatus.Unmetered)
         networkCapabilitiesFlow = MutableStateFlow(mapOf(
             CAPABILITY_VALIDATED to true,
             CAPABILITY_NOT_VPN to false
@@ -382,8 +382,6 @@ class VpnConnectionTestsIntegration {
             )
         )
 
-        MockNetworkManager.currentStatus = NetworkStatus.Unmetered
-
         setupMockAgent { client ->
             client.onState(agentConsts.stateConnecting)
             client.onState(agentConsts.stateConnected)
@@ -438,7 +436,7 @@ class VpnConnectionTestsIntegration {
 
     @Test
     fun whenNoInternetWhileConnectingUseWireguard() = scope.runTest {
-        MockNetworkManager.currentStatus = NetworkStatus.Disconnected
+        networkManager.setStatusAndNotify(NetworkStatus.Disconnected)
         userSettingsFlow.update { it.copy(protocol = ProtocolSelection(VpnProtocol.Smart)) }
         manager.connect(mockVpnUiDelegate, connectIntentFastest, trigger)
 
@@ -452,7 +450,7 @@ class VpnConnectionTestsIntegration {
 
     @Test
     fun localAgentIsUsedForWireguard() = scope.runTest {
-        MockNetworkManager.currentStatus = NetworkStatus.Disconnected
+        networkManager.setStatusAndNotify(NetworkStatus.Disconnected)
         userSettingsFlow.update {
             it.copy(protocol = ProtocolSelection(VpnProtocol.WireGuard, TransmissionProtocol.UDP))
         }
@@ -482,7 +480,7 @@ class VpnConnectionTestsIntegration {
 
     @Test
     fun localAgentIsNotUsedForGuesthole() = scope.runTest {
-        MockNetworkManager.currentStatus = NetworkStatus.Disconnected
+        networkManager.setStatusAndNotify(NetworkStatus.Disconnected)
         currentUserProvider.set(null, null)
         manager.connect(guestHoleUiDelegate, guestHoleIntent, ConnectTrigger.GuestHole)
 

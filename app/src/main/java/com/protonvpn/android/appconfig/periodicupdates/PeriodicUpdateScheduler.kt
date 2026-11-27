@@ -29,6 +29,7 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.protonvpn.android.base.usecases.IsNetworkConnected
 import com.protonvpn.android.concurrency.VpnDispatcherProvider
 import com.protonvpn.android.di.WallClock
 import com.protonvpn.android.logging.LogCategory
@@ -61,7 +62,7 @@ class PeriodicUpdateScheduler @Inject constructor(
     mainScope: CoroutineScope,
     @WallClock private val clock: () -> Long,
     private val workerScheduler: PeriodicUpdateWorkerScheduler,
-    private val networkManager: NetworkManager,
+    private val isNetworkConnected: IsNetworkConnected,
     private val foregroundActivityTracker: ForegroundActivityTracker
 ) {
     private val updateTriggerFlow = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
@@ -73,7 +74,7 @@ class PeriodicUpdateScheduler @Inject constructor(
     fun scheduleAt(timestampMs: Long) {
         val isInForeground = foregroundActivityTracker.foregroundActivity != null
         if (isInForeground) {
-            if (networkManager.isConnectedToNetwork()) foregroundUpdate.scheduleTo(timestampMs)
+            if (isNetworkConnected()) foregroundUpdate.scheduleTo(timestampMs)
         } else {
             foregroundUpdate.cancelSchedule()
             scheduleWorkManager(timestampMs)
@@ -128,6 +129,8 @@ class PeriodicUpdateWork @AssistedInject constructor(
         // WorkManager assumes that network is available when VPN tunnel is setup while there is no underlying network
         // connection. Reschedule in this case.
         // https://issuetracker.google.com/issues/239451105
+        // Query the system directly: WorkManager may run this in a process that was cached or frozen, where
+        // IsNetworkConnected's observed status can be stale.
         if (!networkManager.isConnectedToNetwork())
             return Result.failure()
         withContext(dispatcherProvider.Main) {
