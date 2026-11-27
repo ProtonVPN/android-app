@@ -581,7 +581,7 @@
     <string name="upsell_tv_non_iap_netshield_benefit_ads">Fewer ads on the websites you open on your TV</string>
     <string name="upsell_tv_non_iap_benefit_lan">Reach your media server and home devices</string>
     <string name="upsell_tv_non_iap_customization_description">Allow LAN connections and set a custom DNS.</string>
-    <string name="upsell_tv_non_iap_subscription_expired_description">Your plan has been downgraded to Proton Free, and we’re reconnecting you to the fastest free server.</string>
+    <string name="upsell_tv_non_iap_subscription_expired_description">Ditt paket har nedgraderats till Proton Free och vi återansluter dig till den snabbaste gratisservern.</string>
     <string name="upsell_tv_non_iap_maybe_later">Kanske senare</string>
     <string name="upsell_tv_non_iap_payment_pending_description">You will be able to access premium features again after these are paid. For now, we are reconnecting to the fastest Free plan server available.</string>
     <!-- Format for price per period of time.
@@ -717,15 +717,15 @@
      Parameters:
      %1$d - replaced with number of days -->
     <plurals name="payment_multi_renewal_discount_for_days">
-        <item quantity="one">for the first day</item>
-        <item quantity="other">for the first %1$d days</item>
+        <item quantity="one">för den första dagen</item>
+        <item quantity="other">för de första %1$d dagarna</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
      Parameters:
      %1$d - replaced with number of weeks -->
     <plurals name="payment_multi_renewal_discount_for_weeks">
-        <item quantity="one">for the first week</item>
+        <item quantity="one">för den första veckan</item>
         <item quantity="other">for the first %1$d weeks</item>
     </plurals>
     <!--

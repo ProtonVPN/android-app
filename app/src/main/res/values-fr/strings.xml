@@ -141,7 +141,7 @@
     <!-- Displayed as a badge next to setting item ("Widget [NEW]") -->
     <string name="settings_new_label_badge">NOUVEAU</string>
     <!-- Displayed as a badge next to setting item ("Proton protocols [BETA]") -->
-    <string name="settings_beta_label_badge">BETA</string>
+    <string name="settings_beta_label_badge">BÊTA</string>
     <string name="settingsExcludedIPAddressesListHeader">Adresses IP exclues (%1$d)</string>
     <string name="settingsIncludedIPAddressesListHeader">Adresses IP incluses (%1$d)</string>
     <string name="settingsExcludedApps">Applications exclues</string>
