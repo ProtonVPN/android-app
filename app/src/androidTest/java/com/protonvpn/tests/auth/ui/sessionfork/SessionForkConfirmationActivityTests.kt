@@ -21,6 +21,7 @@ package com.protonvpn.tests.auth.ui.sessionfork
 
 import android.content.Intent
 import android.util.Base64
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.core.net.toUri
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -39,7 +40,7 @@ import me.proton.core.auth.data.api.request.ForkSessionRequest
 import me.proton.core.auth.data.api.response.ForkSessionResponse
 import me.proton.core.featureflag.domain.repository.FeatureFlagRepository
 import me.proton.core.util.kotlin.deserialize
-import me.proton.test.fusion.ui.compose.FusionComposeTest
+import me.proton.test.fusion.FusionConfig
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -54,7 +55,7 @@ private const val FeatureFlagName = "QrCodeTvLogin"
 
 @RunWith(AndroidJUnit4::class)
 @HiltAndroidTest
-class SessionForkConfirmationActivityTests : FusionComposeTest() {
+class SessionForkConfirmationActivityTests {
 
     private val SessionForkIntent = Intent(Intent.ACTION_VIEW).apply {
         // This is an HTTPS URL that is by default opened in a browser.
@@ -78,6 +79,8 @@ class SessionForkConfirmationActivityTests : FusionComposeTest() {
     )
     @get:Rule
     val protonRule = ProtonHiltAndroidRule(this, apiConfig)
+    @get:Rule
+    val composeRule = createEmptyComposeRule().also { FusionConfig.Compose.testRule.set(it) }
     private var activityScenario: ActivityScenario<SessionForkConfirmationActivity>? = null
 
     @Inject lateinit var featureFlagRepository: FeatureFlagRepository

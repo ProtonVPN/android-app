@@ -21,7 +21,7 @@
 
 package com.protonvpn.tests.connection.tv
 
-import androidx.test.ext.junit.rules.ActivityScenarioRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.filters.LargeTest
 import com.protonvpn.android.servers.api.LogicalsResponse
 import com.protonvpn.android.servers.api.SERVER_FEATURE_SECURE_CORE
@@ -40,7 +40,7 @@ import com.protonvpn.testRules.TvMainScreenRedesignRule
 import com.protonvpn.testsHelper.ServerManagerHelper
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.runBlocking
-import me.proton.test.fusion.ui.compose.FusionComposeTest
+import me.proton.test.fusion.FusionConfig
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assume.assumeTrue
@@ -61,7 +61,7 @@ import javax.inject.Inject
 @HiltAndroidTest
 class ConnectionTestsMocked(
     private val isTvMainScreenRedesign: Boolean
-) : FusionComposeTest() {
+) {
 
     companion object {
         private const val US = "US"
@@ -72,7 +72,8 @@ class ConnectionTestsMocked(
         fun data() = TV_MAIN_SCREEN_REDESIGN_VARIANTS
     }
 
-    private val activityRule = ActivityScenarioRule(TvMainActivity::class.java)
+    private val composeRule = createAndroidComposeRule<TvMainActivity>()
+        .also { FusionConfig.Compose.testRule.set(it) }
     // Same servers as the default mock API config (the binary status data matches 4 servers) but with a city.
     private val apiConfig = TestApiConfig.Mocked(TestUser.plusUser) {
         rule(get, path eq "/vpn/v2/logicals") {
@@ -98,7 +99,7 @@ class ConnectionTestsMocked(
         .outerRule(protonHiltRule)
         .around(SetLoggedInUserRule(TestUser.plusUser))
         .around(TvMainScreenRedesignRule(protonHiltRule, isTvMainScreenRedesign, TestUser.plusUser))
-        .around(activityRule)
+        .around(composeRule)
 
     @Inject lateinit var isTvMainScreenRedesignEnabled: IsTvMainScreenRedesignEnabled
 
@@ -107,7 +108,6 @@ class ConnectionTestsMocked(
 
     @Before
     fun setUp() {
-        activityRule.scenario
         protonHiltRule.inject()
         runBlocking {
             assertEquals(isTvMainScreenRedesign, isTvMainScreenRedesignEnabled())

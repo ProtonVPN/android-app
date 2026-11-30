@@ -21,7 +21,7 @@
 
 package com.protonvpn.tests.login.tv
 
-import androidx.test.ext.junit.rules.ActivityScenarioRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.filters.LargeTest
 import com.protonvpn.android.appconfig.SessionForkSelectorResponse
 import com.protonvpn.android.tv.main.TvMainActivity
@@ -34,7 +34,7 @@ import com.protonvpn.testRules.TV_MAIN_SCREEN_REDESIGN_VARIANTS
 import com.protonvpn.testRules.TvMainScreenRedesignRule
 import com.protonvpn.testsHelper.UserDataHelper
 import dagger.hilt.android.testing.HiltAndroidTest
-import me.proton.test.fusion.ui.compose.FusionComposeTest
+import me.proton.test.fusion.FusionConfig
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -50,7 +50,7 @@ import org.junit.runners.Parameterized
 @HiltAndroidTest
 class LogoutTestsMocked(
     private val isTvMainScreenRedesign: Boolean
-) : FusionComposeTest() {
+) {
 
     companion object {
         @JvmStatic
@@ -58,7 +58,8 @@ class LogoutTestsMocked(
         fun data() = TV_MAIN_SCREEN_REDESIGN_VARIANTS
     }
 
-    private val activityRule = ActivityScenarioRule(TvMainActivity::class.java)
+    private val composeRule = createAndroidComposeRule<TvMainActivity>()
+        .also { FusionConfig.Compose.testRule.set(it) }
     private val protonHiltRule = ProtonHiltAndroidRule(
         this,
         TestApiConfig.Mocked(TestUser.plusUser) {
@@ -72,7 +73,7 @@ class LogoutTestsMocked(
     val rules = RuleChain.outerRule(protonHiltRule)
         .around(SetLoggedInUserRule(TestUser.plusUser))
         .around(TvMainScreenRedesignRule(protonHiltRule, isTvMainScreenRedesign, TestUser.plusUser))
-        .around(activityRule)
+        .around(composeRule)
 
     private lateinit var mainScreenRobot: TvMainScreenRobot
     private lateinit var userDataHelper: UserDataHelper
@@ -81,7 +82,6 @@ class LogoutTestsMocked(
     fun setUp() {
         mainScreenRobot = TvMainScreenRobot()
         userDataHelper = UserDataHelper()
-        activityRule.scenario
     }
 
     @Test

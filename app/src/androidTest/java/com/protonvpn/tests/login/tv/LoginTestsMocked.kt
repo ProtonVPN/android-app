@@ -1,6 +1,7 @@
 package com.protonvpn.tests.login.tv
 
 import android.util.Base64
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.core.app.ActivityScenario
 import androidx.test.filters.LargeTest
 import com.protonvpn.android.appconfig.SessionForkSelectorResponse
@@ -21,7 +22,7 @@ import me.proton.core.key.data.api.response.AddressesResponse
 import me.proton.core.key.data.api.response.UserResponse
 import me.proton.core.key.data.api.response.UsersResponse
 import me.proton.core.user.domain.entity.AddressType
-import me.proton.test.fusion.ui.compose.FusionComposeTest
+import me.proton.test.fusion.FusionConfig
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -43,7 +44,7 @@ private const val FORK_USER_CODE = "1234ABCD"
 @HiltAndroidTest
 class LoginTestsMocked(
     private val isTvMainScreenRedesign: Boolean
-) : FusionComposeTest() {
+) {
 
     companion object {
         @JvmStatic
@@ -76,12 +77,14 @@ class LoginTestsMocked(
     private var activityScenario: ActivityScenario<*>? = null
 
     private val protonHiltRule = ProtonHiltAndroidRule(this, mockApiConfig)
+    private val composeRule = createEmptyComposeRule().also { FusionConfig.Compose.testRule.set(it) }
 
     @get:Rule
     val rules: RuleChain = RuleChain
         .outerRule(protonHiltRule)
         // The user logs in during the test, the app fetches feature flags after login.
         .around(TvMainScreenRedesignRule(protonHiltRule, isTvMainScreenRedesign, user = null))
+        .around(composeRule)
 
     private lateinit var userDataHelper: UserDataHelper
     @Inject
