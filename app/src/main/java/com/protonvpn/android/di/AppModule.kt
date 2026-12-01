@@ -74,8 +74,12 @@ import com.protonvpn.android.profiles.usecases.GetPrivateBrowsingAvailability
 import com.protonvpn.android.profiles.usecases.GetPrivateBrowsingAvailabilityImpl
 import com.protonvpn.android.profiles.usecases.GetProfileById
 import com.protonvpn.android.profiles.usecases.GetProfileByIdImpl
+import com.protonvpn.android.promooffers.IsNotificationsInstallReferrerFeatureFlagEnabled
+import com.protonvpn.android.promooffers.IsNotificationsInstallReferrerFeatureFlagEnabledImpl
 import com.protonvpn.android.promooffers.data.GlideImagePrefetcher
 import com.protonvpn.android.promooffers.data.ImagePrefetcher
+import com.protonvpn.android.promooffers.usecases.GetNotificationsInstallReferrer
+import com.protonvpn.android.promooffers.usecases.GetNotificationsInstallReferrerImpl
 import com.protonvpn.android.redesign.countries.ui.ServerListViewModelDataAdapter
 import com.protonvpn.android.redesign.countries.ui.ServerListViewModelDataAdapterLegacy
 import com.protonvpn.android.redesign.recents.ui.IsConnectionFeedbackFeatureFlagEnabled
@@ -509,6 +513,16 @@ object AppModule {
 
         @Binds
         fun bindGetInstallReferrer(impl: GetInstallReferrerImpl): GetInstallReferrer
+
+        @Binds
+        fun bindIsNotificationsInstallReferrerFeatureFlagEnabled(
+            impl: IsNotificationsInstallReferrerFeatureFlagEnabledImpl
+        ): IsNotificationsInstallReferrerFeatureFlagEnabled
+
+        @Binds
+        fun bindGetNotificationsInstallReferrer(
+            impl: GetNotificationsInstallReferrerImpl
+        ): GetNotificationsInstallReferrer
 
         @Binds
         fun bindsIsConnectionFeedbackFeatureFlagEnabled(impl: IsConnectionFeedbackFeatureFlagEnabledImpl): IsConnectionFeedbackFeatureFlagEnabled

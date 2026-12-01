@@ -119,9 +119,12 @@ class TestProtonApiRetroFitWrapper(private val apiHolder: AtomicReference<Proton
         supportedFormats: List<String>,
         fullScreenImageWidthPx: Int,
         fullScreenImageHeightPx: Int,
+        installReferrer: String?,
         netzone: String?,
     ): ApiResult<ApiNotificationsResponse> =
-        api.getApiNotifications(supportedFormats, fullScreenImageWidthPx, fullScreenImageHeightPx, netzone)
+        api.getApiNotifications(
+            supportedFormats, fullScreenImageWidthPx, fullScreenImageHeightPx, installReferrer, netzone
+        )
 
     override suspend fun logout(): ApiResult<GenericResponse> = api.logout()
 

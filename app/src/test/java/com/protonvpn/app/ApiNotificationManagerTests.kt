@@ -34,6 +34,7 @@ import com.protonvpn.android.promooffers.data.ApiNotificationsStore
 import com.protonvpn.android.promooffers.data.ApiNotificationsStoreProvider
 import com.protonvpn.android.promooffers.data.ImagePrefetcher
 import com.protonvpn.android.promooffers.ui.PromoOfferImage
+import com.protonvpn.android.promooffers.usecases.GetNotificationsInstallReferrer
 import com.protonvpn.android.ui.home.GetNetZone
 import com.protonvpn.android.ui.home.ServerListUpdaterPrefs
 import com.protonvpn.android.utils.UserPlanManager
@@ -103,11 +104,13 @@ class ApiNotificationManagerTests {
 
     private val plusUser = TestUser.plusUser.vpnUser
 
+    private var installReferrer: String? = null
+
     private lateinit var notificationManager: ApiNotificationManager
 
     private fun mockResponse(vararg items: ApiNotification) {
         coEvery {
-            mockApi.getApiNotifications(any(), any(), any(), any())
+            mockApi.getApiNotifications(any(), any(), any(), any(), any())
         } returns ApiResult.Success(ApiNotificationsResponse(listOf(*items)))
     }
 
@@ -272,6 +275,16 @@ class ApiNotificationManagerTests {
         assertEquals(expectedNotificationIds, notificationIds)
     }
 
+    @Test
+    fun `install referrer is passed to notifications request`() = testScope.runTest {
+        installReferrer = "utm_source=test"
+        mockResponse()
+
+        notificationManager.updateNotifications()
+
+        coVerify { mockApi.getApiNotifications(any(), any(), any(), "utm_source=test", any()) }
+    }
+
     private fun createNotificationsManager(
         apiNotificationsStore: ApiNotificationsStore = createApiNotificationsStore()
     ) = ApiNotificationManager(
@@ -283,6 +296,11 @@ class ApiNotificationManagerTests {
         apiNotificationsStore = apiNotificationsStore,
         api = mockApi,
         getNetZone = GetNetZone(ServerListUpdaterPrefs(MockSharedPreferencesProvider())),
+        getNotificationsInstallReferrer = dagger.Lazy {
+            object : GetNotificationsInstallReferrer {
+                override suspend fun invoke(): String? = installReferrer
+            }
+        },
         currentUser = currentUser,
         userPlanManager = mockUserPlanManager,
         lazyImagePrefetcher = dagger.Lazy { mockImagePrefetcher },

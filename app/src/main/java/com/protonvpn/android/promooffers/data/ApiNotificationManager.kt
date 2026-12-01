@@ -39,6 +39,7 @@ import com.protonvpn.android.logging.LogCategory
 import com.protonvpn.android.logging.LogLevel
 import com.protonvpn.android.logging.ProtonLogger
 import com.protonvpn.android.promooffers.ui.PromoOfferImage
+import com.protonvpn.android.promooffers.usecases.GetNotificationsInstallReferrer
 import com.protonvpn.android.ui.home.GetNetZone
 import com.protonvpn.android.utils.UserPlanManager
 import com.protonvpn.android.utils.getValue
@@ -110,6 +111,7 @@ class ApiNotificationManager @Inject constructor(
     private val apiNotificationsStore: ApiNotificationsStore,
     private val api: ProtonApiRetroFit,
     private val getNetZone: GetNetZone,
+    private val getNotificationsInstallReferrer: dagger.Lazy<GetNotificationsInstallReferrer>,
     private val currentUser: CurrentUser,
     private val userPlanManager: UserPlanManager,
     private val dispatcherProvider: DispatcherProvider,
@@ -239,6 +241,7 @@ class ApiNotificationManager @Inject constructor(
                 PromoOfferImage.SupportedFormats.entries.map { it.toString() },
                 fullScreenImageSize.width,
                 fullScreenImageSize.height,
+                getNotificationsInstallReferrer.get().invoke(),
                 getNetZone(),
             )
             response.valueOrNull?.let { notifications ->

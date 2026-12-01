@@ -107,6 +107,7 @@ interface ProtonApiRetroFit {
         supportedFormats: List<String>,
         fullScreenImageWidthPx: Int,
         fullScreenImageHeightPx: Int,
+        installReferrer: String?,
         netzone: String?,
     ): ApiResult<ApiNotificationsResponse>
 
@@ -206,12 +207,14 @@ class ProtonApiRetroFitImpl @Inject constructor(
         supportedFormats: List<String>,
         fullScreenImageWidthPx: Int,
         fullScreenImageHeightPx: Int,
+        installReferrer: String?,
         netzone: String?,
     ) = manager {
         getApiNotifications(
             supportedFormats = supportedFormats.joinToString(","),
             fullScreenImageWidthPx = fullScreenImageWidthPx,
             fullScreenImageHeightPx = fullScreenImageHeightPx,
+            installReferrer = installReferrer,
             headers = createNetZoneHeaders(netzone)
         )
     }

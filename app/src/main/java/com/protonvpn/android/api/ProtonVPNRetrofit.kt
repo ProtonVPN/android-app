@@ -141,6 +141,7 @@ interface ProtonVPNRetrofit : BaseRetrofitApi {
         @Query("FullScreenImageSupport") supportedFormats: String,
         @Query("FullScreenImageWidth") fullScreenImageWidthPx: Int,
         @Query("FullScreenImageHeight") fullScreenImageHeightPx: Int,
+        @Query("InstallReferrer") installReferrer: String?,
         @HeaderMap headers: Map<String, String>,
     ): ApiNotificationsResponse
 
