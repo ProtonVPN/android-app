@@ -466,11 +466,11 @@
     <string name="upsell_panel_general_benefit_speed">Palvelimen nopeus</string>
     <string name="upsell_panel_general_benefit_speed_standard">Tavallinen</string>
     <string name="upsell_panel_general_benefit_speed_highest">Korkein</string>
-    <string name="upsell_panel_adv_customization_title">Fine-tune your connection</string>
+    <string name="upsell_panel_adv_customization_title">Hienosäädä yhteyttäsi</string>
     <string name="upsell_panel_adv_customization_description">Allow LAN connections, set a custom DNS, and choose your NAT type. The advanced controls, all on Plus.</string>
     <string name="upsell_panel_adv_customization_benefit_lan">Reach your printer and home devices</string>
-    <string name="upsell_panel_adv_customization_benefit_dns">Use your own DNS service</string>
-    <string name="upsell_panel_adv_customization_benefit_gaming">Better connections for gaming</string>
+    <string name="upsell_panel_adv_customization_benefit_dns">Käytä omaa DNS-palveluasi</string>
+    <string name="upsell_panel_adv_customization_benefit_gaming">Paremmat yhteydet pelaamiseen</string>
     <!--
         %1$s - country name in nominative
 
@@ -482,7 +482,7 @@
     <string name="upsell_panel_countries_title">Pääsy kaikkiin maihin VPN Plussalla</string>
     <string name="upsell_panel_country_benefit_speed">Nopeat palvelimet</string>
     <string name="upsell_panel_country_benefit_shows">Katso vain ulkomailla saatavilla olevia ohjelmia</string>
-    <string name="upsell_panel_devices_title">Protect every device you own</string>
+    <string name="upsell_panel_devices_title">Suojaa kaikki laitteesi</string>
     <string name="upsell_panel_devices_description">Your phone, laptop, TV, and everything in between.</string>
     <string name="upsell_panel_netshield_title">Selaa ilman keskeytyksiä</string>
     <string name="upsell_panel_netshield_benefit_ads">Mainokset estetään selaamisen aikana</string>
@@ -490,7 +490,7 @@
     <string name="upsell_panel_netshield_benefit_malware">Haittaohjelmien ja tietojenkalastelun torjunta</string>
     <string name="upsell_panel_netshield_benefit_load_speed">Sivut latautuvat nopeammin </string>
     <string name="upsell_panel_onboarding_title">Hanki lisää VPN Plussalla</string>
-    <string name="upsell_panel_p2p_title">Downloads at full speed</string>
+    <string name="upsell_panel_p2p_title">Lataukset täydellä nopeudella</string>
     <string name="upsell_panel_p2p_description">Servers built for file sharing, with your usual torrent client.</string>
     <string name="upsell_panel_p2p_benefit_p2p">P2P-tiedostonjako</string>
     <string name="upsell_panel_profiles_title">Streaming, gaming, work: a profile for each</string>
@@ -502,16 +502,16 @@
     <string name="upsell_panel_secure_core_benefit_secure_core">Secure Core</string>
     <string name="upsell_panel_speed_title">Suoratoista, pelaa ja lataa nopeammin</string>
     <string name="upsell_panel_speed_benefit_servers">Nopeat palvelimet</string>
-    <string name="upsell_panel_speed_benefit_gaming">Response time while gaming</string>
+    <string name="upsell_panel_speed_benefit_gaming">Vasteaika pelatessa</string>
     <string name="upsell_panel_speed_benefit_gaming_slow">Hidas</string>
     <string name="upsell_panel_speed_benefit_gaming_fast">Nopea</string>
     <string name="upsell_panel_speed_benefit_video">Video streams without buffering</string>
     <string name="upsell_panel_speed_benefit_p2p">P2P downloads supported</string>
-    <string name="upsell_panel_split_tunneling_title">Choose which apps use the VPN</string>
+    <string name="upsell_panel_split_tunneling_title">Valitse, mitkä sovellukset käyttävät VPN:ää</string>
     <string name="upsell_panel_split_tunneling_description">Your browser through the VPN, your banking app around it. You choose, app by app.</string>
     <string name="upsell_panel_split_tunneling_benefit_split">Jaettu tunnelointi</string>
     <string name="upsell_panel_streaming_title">Katso suosikkisuoratoistopalvelujasi</string>
-    <string name="upsell_panel_streaming_benefit_shows">Watch shows from any country</string>
+    <string name="upsell_panel_streaming_benefit_shows">Katso sarjoja mistä tahansa maasta</string>
     <!-- The asterisk points to upsell_panel_streaming_footer -->
     <string name="upsell_panel_streaming_benefit_platforms">Tukee kaikkia suosituimpia suoratoistopalveluita *</string>
     <string name="upsell_panel_streaming_benefit_hd">Stream in HD without buffering</string>
@@ -575,7 +575,7 @@
     <string name="upsell_tv_customization_description"><![CDATA[Avaa <b>LAN-yhteydet</b>, <b>Mukautettu DNS</b>, ja kehittyneemmät VPN-ominaisuudet.]]></string>
     <string name="upsell_tv_fallback_description">Siirry Proton VPN:n sivustolle päivittääksesi tilauksesi.</string>
     <!-- Displayed below a QR code and above a URL represented by the QR code. -->
-    <string name="upsell_tv_non_iap_scan_code">Scan the code or visit:</string>
+    <string name="upsell_tv_non_iap_scan_code">Skannaa koodi tai mene osoitteeseen:</string>
     <string name="upsell_tv_non_iap_country_benefit_speed">High-speed servers for streaming and gaming</string>
     <string name="upsell_tv_non_iap_netshield_title">Keep malware off your TV</string>
     <string name="upsell_tv_non_iap_netshield_benefit_ads">Fewer ads on the websites you open on your TV</string>

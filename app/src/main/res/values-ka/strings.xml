@@ -255,10 +255,10 @@
     <string name="custom_dns_state_on" comment="Describes state, not action">ჩართ</string>
     <string name="custom_dns_state_off" comment="Describes state, not action">გამორთული</string>
     <string name="custom_dns_state_unavailable" comment="Describes state, not action">ხელმიუწვდომელია</string>
-    <string name="auto_connect_state_on" comment="Describes state, not action">On</string>
-    <string name="auto_connect_state_off" comment="Describes state, not action">Off</string>
-    <string name="ipv6_state_on" comment="Describes state, not action">On</string>
-    <string name="ipv6_state_off" comment="Describes state, not action">Off</string>
+    <string name="auto_connect_state_on" comment="Describes state, not action">ჩართ</string>
+    <string name="auto_connect_state_off" comment="Describes state, not action">გამორთ</string>
+    <string name="ipv6_state_on" comment="Describes state, not action">ჩართ</string>
+    <string name="ipv6_state_off" comment="Describes state, not action">გამორთ</string>
     <string name="custom_dns_item_removed_snackbar">ელემენტი წაშლილია</string>
     <string name="netshield_free_description">დაბლოკეთ რეკლამები, ტრეკერები და საზიანო პროგრამები ვებგვერდებზე და აპებში</string>
     <string name="netshield_what_data_means">NetShield-ის სტატისტიკის განმარტება</string>
@@ -320,7 +320,7 @@
          Please note the double % sign after the placeholder. It is displayed as a single % sign in the app.
 
          Example: 76% server load -->
-    <string name="tv_server_list_load">%1$s%% server load</string>
+    <string name="tv_server_list_load">სერვერის დატვირთვაა %1$s%%</string>
     <string name="tv_recently_used_servers">ახლახან გამოყენებული სერვერები</string>
     <string name="tv_available_servers">ხელმისაწვდომი სერვერები</string>
     <string name="tv_locked_servers">დაბლოკილი სერვერები</string>
@@ -328,13 +328,13 @@
     <string name="tv_server_list">სერვერების სია</string>
     <string name="tv_server_list_action_unavailable">ხელმიუწვდომელია</string>
     <!-- VPN status shown at the top of the TV home screen when the VPN is not connected. -->
-    <string name="tv_vpn_status_unprotected">Unprotected</string>
+    <string name="tv_vpn_status_unprotected">დაუცველია</string>
     <!-- VPN status shown at the top of the TV home screen while the VPN is connecting. -->
-    <string name="tv_vpn_status_connecting">Connecting</string>
+    <string name="tv_vpn_status_connecting">დაკავშირება</string>
     <!-- VPN status shown at the top of the TV home screen when the VPN is connected. -->
-    <string name="tv_vpn_status_protected">Protected</string>
+    <string name="tv_vpn_status_protected">დაცულია</string>
     <!-- Button below the VPN status on the TV home screen, shown when the VPN is not connected. Connects to the fastest server. -->
-    <string name="tv_vpn_status_action_connect_fastest">Connect to fastest</string>
+    <string name="tv_vpn_status_action_connect_fastest">უსწრაფესთან დაკავშირება</string>
     <!-- Status label below a country flag on the TV home screen while the VPN is connected to that country. -->
     <string name="tv_country_tile_connected">დაკავშირებულია</string>
     <!-- Status label below a country flag on the TV home screen while the VPN is connecting to that country. -->
@@ -343,22 +343,22 @@
     <string name="tv_country_tile_maintenance">ტექმომსახურება</string>
     <!-- Label below a focused country flag on the TV home screen, the number of cities with servers in that country. -->
     <plurals name="tv_country_tile_cities">
-        <item quantity="one">%1$d city</item>
-        <item quantity="other">%1$d cities</item>
+        <item quantity="one">%1$d ქალაქი</item>
+        <item quantity="other">%1$d ქალაქი</item>
     </plurals>
     <!-- Label below a focused country flag on the TV home screen, the number of states with servers in that country (e.g. in the US). -->
     <plurals name="tv_country_tile_states">
-        <item quantity="one">%1$d state</item>
-        <item quantity="other">%1$d states</item>
+        <item quantity="one">%1$d შტატი</item>
+        <item quantity="other">%1$d შტატი</item>
     </plurals>
     <!-- Title above the grid of all country flags on the TV home screen. -->
-    <string name="tv_countries_grid_all_countries_title">All countries</string>
+    <string name="tv_countries_grid_all_countries_title">ყველა ქვეყანა</string>
     <!-- Option in the TV country menu (opened with a long press on a country flag) that connects to the fastest server in the country. -->
-    <string name="tv_country_menu_fastest">Fastest</string>
+    <string name="tv_country_menu_fastest">უსწრაფესი</string>
     <!-- Option in the TV country menu (opened with a long press on a country flag) that connects to a random server in the country. -->
-    <string name="tv_country_menu_random">Random</string>
+    <string name="tv_country_menu_random">შემთხვევითი</string>
     <!-- Shown below a city or state name in the TV country menu when all of its servers are under maintenance. -->
-    <string name="tv_country_menu_in_maintenance">In maintenance</string>
+    <string name="tv_country_menu_in_maintenance">შესაკეთებლადაა</string>
     <string name="notification_subscription_expired_title">Proton VPN-ის თქვენს გამოწერის გეგმას ვადა გაუვიდა</string>
     <string name="notification_subscription_expired_content">ჩვენ იძულებულები ვიყავით, თქვენი სატარიფო გეგმა ჩამოგვეწია, მაგრამ ჩვენ იმ გეგმის უსწრაფეს სერვერთან მიგაერთებთ.</string>
     <string name="notification_subscription_expired_no_reconnection_content">თქვენი გამოწერის დონე დაწეულია.</string>
@@ -575,14 +575,14 @@
     <string name="upsell_tv_customization_description"><![CDATA[განბლოკეთ <b>LAN კავშირები</b>, <b>მორგებული DNS</b> და მეტი მოწინავე VPN-ის ფუნქცია.]]></string>
     <string name="upsell_tv_fallback_description">გადადით Proton VPN-ის ვებსაიტზე თქვენი სატარიფო გეგმის განახლებისთვის.</string>
     <!-- Displayed below a QR code and above a URL represented by the QR code. -->
-    <string name="upsell_tv_non_iap_scan_code">Scan the code or visit:</string>
-    <string name="upsell_tv_non_iap_country_benefit_speed">High-speed servers for streaming and gaming</string>
-    <string name="upsell_tv_non_iap_netshield_title">Keep malware off your TV</string>
+    <string name="upsell_tv_non_iap_scan_code">დაასკანირეთ კოდი ან შედით საიტზე:</string>
+    <string name="upsell_tv_non_iap_country_benefit_speed">ჩქაროსნული სერვერები სტრიმინგისა და თამაშებისთვის</string>
+    <string name="upsell_tv_non_iap_netshield_title">დაიჭირეთ შორს მავნე პროგრამები თქვენი ტელევიზორიდან</string>
     <string name="upsell_tv_non_iap_netshield_benefit_ads">Fewer ads on the websites you open on your TV</string>
-    <string name="upsell_tv_non_iap_benefit_lan">Reach your media server and home devices</string>
-    <string name="upsell_tv_non_iap_customization_description">Allow LAN connections and set a custom DNS.</string>
+    <string name="upsell_tv_non_iap_benefit_lan">წვდომა თქვენს მედიასერვერთან და სახლში არსებულ მოწყობილობებთან</string>
+    <string name="upsell_tv_non_iap_customization_description">დაუშვით LAN კავშირები და დააყენეთ სასურველი DNS.</string>
     <string name="upsell_tv_non_iap_subscription_expired_description">Your plan has been downgraded to Proton Free, and we’re reconnecting you to the fastest free server.</string>
-    <string name="upsell_tv_non_iap_maybe_later">Maybe later</string>
+    <string name="upsell_tv_non_iap_maybe_later">შესაძლოა, მოგვიანებით</string>
     <string name="upsell_tv_non_iap_payment_pending_description">You will be able to access premium features again after these are paid. For now, we are reconnecting to the fastest Free plan server available.</string>
     <!-- Format for price per period of time.
         %1$s - replaced with price and currency (e.g. "$100")
@@ -718,7 +718,7 @@
      %1$d - replaced with number of days -->
     <plurals name="payment_multi_renewal_discount_for_days">
         <item quantity="one">პირველი დღისთვის</item>
-        <item quantity="other">for the first %1$d days</item>
+        <item quantity="other">პირველი %1$d დღისთვის</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
@@ -726,7 +726,7 @@
      %1$d - replaced with number of weeks -->
     <plurals name="payment_multi_renewal_discount_for_weeks">
         <item quantity="one">პირველი კვირისთვის</item>
-        <item quantity="other">for the first %1$d weeks</item>
+        <item quantity="other">პირველი %1$d კვირისთვის</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
@@ -734,7 +734,7 @@
      %1$d - replaced with number of months -->
     <plurals name="payment_multi_renewal_discount_for_months">
         <item quantity="one">პირველი თვისთვის</item>
-        <item quantity="other">for the first %1$d months</item>
+        <item quantity="other">პირველი %1$d თვისთვის</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
@@ -742,7 +742,7 @@
      %1$d - replaced with number of years -->
     <plurals name="payment_multi_renewal_discount_for_years">
         <item quantity="one">პირველი წლისთვის</item>
-        <item quantity="other">for the first %1$d years</item>
+        <item quantity="other">პირველი %1$d წლისთვის</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
@@ -997,13 +997,13 @@
          the user is connected with in the TV country menu.
          Only used by accessibility services.
         -->
-    <string name="accessibility_action_disconnect">disconnect</string>
+    <string name="accessibility_action_disconnect">გათიშვა</string>
     <!-- Name of the long press action on a country on the TV home screen. The action opens a menu
          with ways to connect to that country (fastest server, random server, a specific city).
          Only used by accessibility services, they read it as part of the hint for the long press
          action.
         -->
-    <string name="accessibility_action_show_connection_options">show connection options</string>
+    <string name="accessibility_action_show_connection_options">კავშირის პარამეტრების ჩვენება</string>
     <!-- tag(Redesign_2023)
      Text added to clickable elements that initiate a search.
      Only used by accessibility services.
