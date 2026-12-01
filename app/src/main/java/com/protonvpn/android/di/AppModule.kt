@@ -62,6 +62,8 @@ import com.protonvpn.android.auth.usecase.SetVpnUserImpl
 import com.protonvpn.android.base.ui.theme.VpnTheme
 import com.protonvpn.android.concurrency.DefaultDispatcherProvider
 import com.protonvpn.android.concurrency.VpnDispatcherProvider
+import com.protonvpn.android.installreferrer.usecases.GetInstallReferrer
+import com.protonvpn.android.installreferrer.usecases.GetInstallReferrerImpl
 import com.protonvpn.android.managed.usecase.AutoLogin
 import com.protonvpn.android.managed.usecase.AutoLoginImpl
 import com.protonvpn.android.mmp.IsMmpFeatureFlagEnabled
@@ -504,6 +506,9 @@ object AppModule {
 
         @Binds
         fun bindIsMmpFeatureFlagEnabled(impl: IsMmpFeatureFlagEnabledImpl): IsMmpFeatureFlagEnabled
+
+        @Binds
+        fun bindGetInstallReferrer(impl: GetInstallReferrerImpl): GetInstallReferrer
 
         @Binds
         fun bindsIsConnectionFeedbackFeatureFlagEnabled(impl: IsConnectionFeedbackFeatureFlagEnabledImpl): IsConnectionFeedbackFeatureFlagEnabled

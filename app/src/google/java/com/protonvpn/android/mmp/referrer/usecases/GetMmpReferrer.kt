@@ -19,6 +19,7 @@
 
 package com.protonvpn.android.mmp.referrer.usecases
 
+import com.protonvpn.android.installreferrer.usecases.GetInstallReferrer
 import com.protonvpn.android.mmp.IsMmpFeatureFlagEnabled
 import com.protonvpn.android.mmp.referrer.MmpReferrer
 import com.protonvpn.android.mmp.referrer.data.MmpReferrerStorage
@@ -26,21 +27,31 @@ import dagger.Reusable
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 @Reusable
 class GetMmpReferrer @Inject constructor(
     private val isMmpEnabled: IsMmpFeatureFlagEnabled,
     private val mmpReferrerStorage: MmpReferrerStorage,
-    private val fetchMmpReferrer: FetchMmpReferrer,
+    private val getInstallReferrer: GetInstallReferrer,
 ) {
 
+    @OptIn(ExperimentalUuidApi::class)
     suspend operator fun invoke(): MmpReferrer? {
         if (!isMmpEnabled()) return null
 
         return mmpReferrerStorage.getMmpReferrer() ?: withContext(context = NonCancellable) {
-            fetchMmpReferrer.getMmpReferrer()?.also { remoteMmpReferrer ->
-                mmpReferrerStorage.updateMmpReferrer { remoteMmpReferrer }
-            }
+            getInstallReferrer()
+                ?.let { installReferrer ->
+                    MmpReferrer(
+                        asid = Uuid.random().toString(),
+                        referrerLink = installReferrer.referrer,
+                    )
+                }
+                ?.also { remoteMmpReferrer ->
+                    mmpReferrerStorage.updateMmpReferrer { remoteMmpReferrer }
+                }
         }
     }
 

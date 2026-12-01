@@ -19,15 +19,13 @@
 
 package com.protonvpn.app.mmp.referrer.usecases
 
+import com.protonvpn.android.installreferrer.InstallReferrer
 import com.protonvpn.android.mmp.FakeIsMmpFeatureFlagEnabled
 import com.protonvpn.android.mmp.referrer.data.MmpReferrerStorage
-import com.protonvpn.android.mmp.referrer.usecases.FetchMmpReferrer
 import com.protonvpn.android.mmp.referrer.usecases.GetMmpReferrer
+import com.protonvpn.app.installreferrer.FakeGetInstallReferrer
 import com.protonvpn.app.mmp.referrer.TestMmpReferrer
 import com.protonvpn.test.shared.InMemoryDataStoreFactory
-import io.mockk.MockKAnnotations
-import io.mockk.coEvery
-import io.mockk.impl.annotations.MockK
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -36,12 +34,12 @@ import org.junit.Before
 import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class GetMmpReferrerTests {
 
-    @MockK
-    private lateinit var mockFetchMmpReferrer: FetchMmpReferrer
+    private val fakeGetInstallReferrer = FakeGetInstallReferrer()
 
     private lateinit var isMmpEnabled: FakeIsMmpFeatureFlagEnabled
 
@@ -53,8 +51,6 @@ class GetMmpReferrerTests {
 
     @Before
     fun setUp() {
-        MockKAnnotations.init(this)
-
         isMmpEnabled = FakeIsMmpFeatureFlagEnabled(enabled = true)
 
         testScope = TestScope(context = UnconfinedTestDispatcher())
@@ -67,19 +63,31 @@ class GetMmpReferrerTests {
         getMmpReferrer = GetMmpReferrer(
             isMmpEnabled = isMmpEnabled,
             mmpReferrerStorage = mmpReferrerStorage,
-            fetchMmpReferrer = mockFetchMmpReferrer,
+            getInstallReferrer = fakeGetInstallReferrer,
         )
     }
 
     @Test
-    fun `GIVEN feature flag enabled AND no referrer stored locally WHEN getting referrer THEN return referrer from remote data source`() = testScope.runTest {
+    fun `GIVEN feature flag enabled AND no referrer stored locally WHEN getting referrer THEN return referrer from install referrer`() = testScope.runTest {
         isMmpEnabled.setEnabled(isEnabled = true)
-        val expectedMmpReferrer = TestMmpReferrer.create()
-        coEvery { mockFetchMmpReferrer.getMmpReferrer() } returns expectedMmpReferrer
+        val referrerLink = "utm_source=google-play&utm_medium=organic"
+        fakeGetInstallReferrer.installReferrer = InstallReferrer(referrer = referrerLink)
 
         val referrer = getMmpReferrer()
 
-        assertEquals(expected = expectedMmpReferrer, actual = referrer)
+        assertEquals(expected = referrerLink, actual = referrer?.referrerLink)
+        assertTrue(actual = referrer?.asid?.isNotEmpty() == true)
+        assertEquals(expected = referrer, actual = mmpReferrerStorage.getMmpReferrer())
+    }
+
+    @Test
+    fun `GIVEN feature flag enabled AND no install referrer WHEN getting referrer THEN returns null`() = testScope.runTest {
+        isMmpEnabled.setEnabled(isEnabled = true)
+        fakeGetInstallReferrer.installReferrer = null
+
+        val referrer = getMmpReferrer()
+
+        assertNull(actual = referrer)
     }
 
     @Test

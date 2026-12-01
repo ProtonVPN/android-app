@@ -29,16 +29,13 @@ import com.protonvpn.android.mmp.events.data.MmpEventsDao
 import com.protonvpn.android.mmp.events.data.toDomain
 import com.protonvpn.android.mmp.events.usecases.SaveMmpEvent
 import com.protonvpn.android.mmp.referrer.data.MmpReferrerStorage
-import com.protonvpn.android.mmp.referrer.usecases.FetchMmpReferrer
 import com.protonvpn.android.mmp.referrer.usecases.GetMmpReferrer
 import com.protonvpn.android.settings.data.EffectiveCurrentUserSettings
 import com.protonvpn.android.settings.data.LocalUserSettings
+import com.protonvpn.app.installreferrer.FakeGetInstallReferrer
 import com.protonvpn.app.mmp.events.TestMmpEvent
 import com.protonvpn.app.mmp.referrer.TestMmpReferrer
 import com.protonvpn.test.shared.InMemoryDataStoreFactory
-import io.mockk.MockKAnnotations
-import io.mockk.coEvery
-import io.mockk.impl.annotations.MockK
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
@@ -59,8 +56,7 @@ import kotlin.test.assertTrue
 @RunWith(RobolectricTestRunner::class)
 class SaveMmpEventTests {
 
-    @MockK
-    private lateinit var mockFetchMmpReferrer: FetchMmpReferrer
+    private val fakeGetInstallReferrer = FakeGetInstallReferrer()
 
     private lateinit var appDatabase: AppDatabase
 
@@ -76,8 +72,6 @@ class SaveMmpEventTests {
 
     @Before
     fun setup() {
-        MockKAnnotations.init(this)
-
         val testDispatcher = UnconfinedTestDispatcher()
 
         appDatabase = Room.inMemoryDatabaseBuilder(
@@ -99,7 +93,7 @@ class SaveMmpEventTests {
         val getMmpReferrer = GetMmpReferrer(
             isMmpEnabled = FakeIsMmpFeatureFlagEnabled(enabled = true),
             mmpReferrerStorage = mmpReferrerStorage,
-            fetchMmpReferrer = mockFetchMmpReferrer,
+            getInstallReferrer = fakeGetInstallReferrer,
         )
 
         val userSettings = EffectiveCurrentUserSettings(
@@ -141,7 +135,7 @@ class SaveMmpEventTests {
                 sessionStartTimestamp = null,
             )
         )
-        coEvery { mockFetchMmpReferrer.getMmpReferrer() } returns null
+        fakeGetInstallReferrer.installReferrer = null
 
         saveMmpEvent(eventType = eventType)
 

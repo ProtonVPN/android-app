@@ -28,8 +28,8 @@ import com.protonvpn.android.mmp.FakeIsMmpFeatureFlagEnabled
 import com.protonvpn.android.mmp.events.data.MmpEventsDao
 import com.protonvpn.android.mmp.events.usecases.SendMmpEvents
 import com.protonvpn.android.mmp.referrer.data.MmpReferrerStorage
-import com.protonvpn.android.mmp.referrer.usecases.FetchMmpReferrer
 import com.protonvpn.android.mmp.referrer.usecases.GetMmpReferrer
+import com.protonvpn.app.installreferrer.FakeGetInstallReferrer
 import com.protonvpn.app.mmp.events.TestMmpEvent
 import com.protonvpn.app.mmp.events.data.TestMmpEventEntity
 import com.protonvpn.app.mmp.events.data.TestMmpEventRequestBody
@@ -61,8 +61,7 @@ class SendMmpEventsTests {
     @MockK
     private lateinit var mockApi: ProtonApiRetroFit
 
-    @MockK
-    private lateinit var mockFetchMmpReferrer: FetchMmpReferrer
+    private val fakeGetInstallReferrer = FakeGetInstallReferrer()
 
     private lateinit var isMmpEnabled: FakeIsMmpFeatureFlagEnabled
 
@@ -108,7 +107,7 @@ class SendMmpEventsTests {
         val getMmpReferrer = GetMmpReferrer(
             isMmpEnabled = isMmpEnabled,
             mmpReferrerStorage = mmpReferrerStorage,
-            fetchMmpReferrer = mockFetchMmpReferrer,
+            getInstallReferrer = fakeGetInstallReferrer,
         )
 
         sendMmpEvents = SendMmpEvents(
@@ -150,7 +149,7 @@ class SendMmpEventsTests {
     fun `GIVEN feature flag enabled AND no referrer WHEN sending events THEN events are not sent`() = testScope.runTest {
         isMmpEnabled.setEnabled(isEnabled = true)
         val mmpEvents = listOf(TestMmpEvent.create())
-        coEvery { mockFetchMmpReferrer.getMmpReferrer() } returns null
+        fakeGetInstallReferrer.installReferrer = null
 
         sendMmpEvents(mmpEvents = mmpEvents)
 
@@ -161,7 +160,7 @@ class SendMmpEventsTests {
     fun `GIVEN feature flag enabled AND no referrer WHEN sending events THEN send events result succeeds`() = testScope.runTest {
         isMmpEnabled.setEnabled(isEnabled = true)
         val mmpEvents = listOf(TestMmpEvent.create())
-        coEvery { mockFetchMmpReferrer.getMmpReferrer() } returns null
+        fakeGetInstallReferrer.installReferrer = null
 
         val result = sendMmpEvents(mmpEvents = mmpEvents)
 

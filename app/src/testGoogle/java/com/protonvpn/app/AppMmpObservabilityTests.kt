@@ -34,10 +34,10 @@ import com.protonvpn.android.mmp.events.usecases.PurgeOldMmpEvents
 import com.protonvpn.android.mmp.events.usecases.ResetMmpEvents
 import com.protonvpn.android.mmp.events.usecases.SendMmpEvents
 import com.protonvpn.android.mmp.referrer.data.MmpReferrerStorage
-import com.protonvpn.android.mmp.referrer.usecases.FetchMmpReferrer
 import com.protonvpn.android.mmp.referrer.usecases.GetMmpReferrer
 import com.protonvpn.android.settings.data.EffectiveCurrentUserSettings
 import com.protonvpn.android.settings.data.LocalUserSettings
+import com.protonvpn.app.installreferrer.FakeGetInstallReferrer
 import com.protonvpn.app.mmp.events.data.TestMmpEventEntity
 import com.protonvpn.app.mmp.referrer.TestMmpReferrer
 import com.protonvpn.test.shared.InMemoryDataStoreFactory
@@ -73,8 +73,7 @@ class AppMmpObservabilityTests {
     @MockK
     private lateinit var mockApi: ProtonApiRetroFit
 
-    @MockK
-    private lateinit var mockFetchMmpReferrer: FetchMmpReferrer
+    private val fakeGetInstallReferrer = FakeGetInstallReferrer()
 
     @RelaxedMockK
     private lateinit var mockPeriodicUpdateManager: PeriodicUpdateManager
@@ -145,7 +144,7 @@ class AppMmpObservabilityTests {
         val getMmpReferrer = GetMmpReferrer(
             isMmpEnabled = isMmpEnabled,
             mmpReferrerStorage = mmpReferrerStorage,
-            fetchMmpReferrer = mockFetchMmpReferrer,
+            getInstallReferrer = fakeGetInstallReferrer,
         )
 
         val sendMmpEvents = SendMmpEvents(
