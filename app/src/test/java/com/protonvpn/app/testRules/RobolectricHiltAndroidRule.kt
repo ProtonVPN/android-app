@@ -25,6 +25,8 @@ import com.protonvpn.android.ProtonApplication
 import com.protonvpn.android.utils.Storage
 import com.protonvpn.test.shared.MockSharedPreference
 import dagger.hilt.android.testing.HiltAndroidRule
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.test.resetMain
 import org.junit.rules.TestRule
 import org.junit.runner.Description
 import org.junit.runners.model.Statement
@@ -49,6 +51,9 @@ class RobolectricHiltAndroidRule(testInstance: Any) : TestRule {
 
                 Storage.clearAllPreferencesSync()
                 TestSettings.reset()
+                // TestAppModule sets a test Main dispatcher. Reset it so that its scheduler (and virtual time)
+                // doesn't leak into test dispatchers created by subsequent tests.
+                Dispatchers.resetMain()
             }
         }
         return hiltAndroidRule.apply(statement, description)

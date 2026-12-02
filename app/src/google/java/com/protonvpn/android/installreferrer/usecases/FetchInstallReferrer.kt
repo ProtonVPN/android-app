@@ -19,7 +19,6 @@
 
 package com.protonvpn.android.installreferrer.usecases
 
-import android.content.Context
 import com.android.installreferrer.api.InstallReferrerClient
 import com.android.installreferrer.api.InstallReferrerStateListener
 import com.protonvpn.android.concurrency.VpnDispatcherProvider
@@ -27,7 +26,6 @@ import com.protonvpn.android.installreferrer.InstallReferrer
 import com.protonvpn.android.logging.LogCategory
 import com.protonvpn.android.logging.ProtonLogger
 import dagger.Reusable
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -35,7 +33,7 @@ import kotlin.coroutines.resume
 
 @Reusable
 class FetchInstallReferrer @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+    private val clientFactory: InstallReferrerClientFactory,
     private val dispatcherProvider: VpnDispatcherProvider,
 ) {
 
@@ -43,7 +41,7 @@ class FetchInstallReferrer @Inject constructor(
      * Fetches the install referrer from Google Play. Returns null on any error.
      */
     suspend operator fun invoke(): InstallReferrer? = withContext(dispatcherProvider.Io) {
-        val client = InstallReferrerClient.newBuilder(context).build()
+        val client = clientFactory.create()
         try {
             if (awaitSetup(client)) {
                 // Play's callbacks run on the main thread. Read the referrer (a blocking binder call) here instead,

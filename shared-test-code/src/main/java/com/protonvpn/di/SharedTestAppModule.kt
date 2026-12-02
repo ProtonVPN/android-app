@@ -37,8 +37,12 @@ import com.protonvpn.android.db.AppDatabase.Companion.buildDatabase
 import com.protonvpn.android.di.AppDatabaseModule
 import com.protonvpn.android.di.AppModuleProd
 import com.protonvpn.android.di.CoreBaseNetworkModule
+import com.protonvpn.android.mmp.FakeIsMmpFeatureFlagEnabled
+import com.protonvpn.android.mmp.IsMmpFeatureFlagEnabled
 import com.protonvpn.android.models.config.VpnProtocol
 import com.protonvpn.android.models.vpn.usecase.GetConnectingDomain
+import com.protonvpn.android.promooffers.FakeIsNotificationsInstallReferrerFeatureFlagEnabled
+import com.protonvpn.android.promooffers.IsNotificationsInstallReferrerFeatureFlagEnabled
 import com.protonvpn.android.redesign.vpn.usecases.SettingsForConnection
 import com.protonvpn.android.servers.ServersStore
 import com.protonvpn.android.telemetry.NoopSnapshotScheduler
@@ -199,6 +203,15 @@ class SharedTestAppModule {
         TestProtonApiRetroFitWrapper(realImpl)
 
     @Provides
+    @Singleton
+    fun provideFakeIsMmpFeatureFlagEnabled() = FakeIsMmpFeatureFlagEnabled(enabled = false)
+
+    @Provides
+    @Singleton
+    fun provideFakeIsNotificationsInstallReferrerFeatureFlagEnabled() =
+        FakeIsNotificationsInstallReferrerFeatureFlagEnabled(enabled = false)
+
+    @Provides
     fun provideVpnPrepareDelegate(impl: Provider<VpnServicePermissionDelegate>): VpnPermissionDelegate =
         if (TestSettings.mockedConnectionUsed) {
             VpnPermissionDelegate { null }
@@ -326,6 +339,14 @@ class SharedTestAppModule {
         @Binds
         @Singleton
         fun bindUserCountryTelephonyBased(provider: TestUserCountryTelephonyBased): UserCountryTelephonyBased
+
+        @Binds
+        fun bindIsMmpFeatureFlagEnabled(fake: FakeIsMmpFeatureFlagEnabled): IsMmpFeatureFlagEnabled
+
+        @Binds
+        fun bindIsNotificationsInstallReferrerFeatureFlagEnabled(
+            fake: FakeIsNotificationsInstallReferrerFeatureFlagEnabled
+        ): IsNotificationsInstallReferrerFeatureFlagEnabled
     }
 }
 

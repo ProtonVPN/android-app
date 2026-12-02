@@ -319,6 +319,15 @@ object AppModuleProd {
 
         @Binds
         fun providerSetVpnUser(setVpnUser: SetVpnUserImpl): SetVpnUser
+
+        // Feature flags that tests replace with fakes.
+        @Binds
+        fun bindIsMmpFeatureFlagEnabled(impl: IsMmpFeatureFlagEnabledImpl): IsMmpFeatureFlagEnabled
+
+        @Binds
+        fun bindIsNotificationsInstallReferrerFeatureFlagEnabled(
+            impl: IsNotificationsInstallReferrerFeatureFlagEnabledImpl
+        ): IsNotificationsInstallReferrerFeatureFlagEnabled
     }
 }
 
@@ -509,15 +518,7 @@ object AppModule {
         ): IsCredentiallessUpsellVerificationExperimentEnabled
 
         @Binds
-        fun bindIsMmpFeatureFlagEnabled(impl: IsMmpFeatureFlagEnabledImpl): IsMmpFeatureFlagEnabled
-
-        @Binds
         fun bindGetInstallReferrer(impl: GetInstallReferrerImpl): GetInstallReferrer
-
-        @Binds
-        fun bindIsNotificationsInstallReferrerFeatureFlagEnabled(
-            impl: IsNotificationsInstallReferrerFeatureFlagEnabledImpl
-        ): IsNotificationsInstallReferrerFeatureFlagEnabled
 
         @Binds
         fun bindGetNotificationsInstallReferrer(
