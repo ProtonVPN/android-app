@@ -69,11 +69,13 @@ class TvQrLoginActivity : BaseTvActivity() {
     }
 
     private fun onLoginSuccess() {
-        // This is what the legacy TvLoginActivity does. It doesn't look great, most likely works
-        // around some navigation issues. My guess is that TvMainActivity may be there in the
-        // background but it's not guaranteed.
         setResult(Activity.RESULT_OK)
-        startActivity(Intent(this, TvMainActivity::class.java))
+        // Replace the whole task with a fresh TvMainActivity. The one that launched login is left showing a spinner
+        // and would get stuck on it if it became visible again (e.g. when the new TvMainActivity crashes).
+        startActivity(
+            Intent(this, TvMainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        )
         finish()
     }
 
