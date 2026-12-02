@@ -93,7 +93,7 @@ private val MenuShape = RoundedCornerShape(16.dp)
 private val OptionIconSize = 16.dp
 private val SelectKeys = setOf(Key.DirectionCenter, Key.Enter, Key.NumPadEnter)
 
-// A side drawer with the ways to connect to a country: fastest, random or a specific city/state.
+// A side drawer with the ways to connect to a country: fastest or a specific city/state.
 @Composable
 fun CountryConnectMenuDialog(
     state: CountryConnectMenuUiState,
@@ -297,22 +297,21 @@ private fun CountryConnectMenuOption.clickLabel(): Int? = when {
     inMaintenance -> null
     !available -> R.string.accessibility_action_upgrade
     connected -> R.string.accessibility_action_disconnect
-    // TODO: remove once there is a ConnectIntent for a random server in a country.
-    type == CountryConnectMenuOption.Type.Random -> null
+    // TODO: VPNAND-2648: Random has no click label until it has a ConnectIntent.
     else -> R.string.accessibility_action_connect
 }
 
 @DrawableRes
 private fun CountryConnectMenuOption.Type.iconRes(): Int = when (this) {
     CountryConnectMenuOption.Type.Fastest -> R.drawable.ic_proton_bolt_filled
-    CountryConnectMenuOption.Type.Random -> CoreR.drawable.ic_proton_arrows_swap_right
+    // TODO: VPNAND-2648: Random icon: CoreR.drawable.ic_proton_arrows_swap_right
     is CountryConnectMenuOption.Type.CityState -> CoreR.drawable.ic_proton_map_pin
 }
 
 @Composable
 private fun CountryConnectMenuOption.Type.label(): String = when (this) {
     CountryConnectMenuOption.Type.Fastest -> stringResource(R.string.tv_country_menu_fastest)
-    CountryConnectMenuOption.Type.Random -> stringResource(R.string.tv_country_menu_random)
+    // TODO: VPNAND-2648: add a "Random" string for the Random option.
     is CountryConnectMenuOption.Type.CityState -> name
 }
 
@@ -328,7 +327,7 @@ private fun previewMenuState(
     flagResource = flagResource,
     options = buildList {
         add(CountryConnectMenuOption(CountryConnectMenuOption.Type.Fastest, true, false, false))
-        add(CountryConnectMenuOption(CountryConnectMenuOption.Type.Random, true, false, false))
+        // TODO: VPNAND-2648: add the Random option.
         cities.forEach { city ->
             val type = CountryConnectMenuOption.Type.CityState(CityStateId(city, isState = false), city)
             add(CountryConnectMenuOption(type, available = true, inMaintenance = false, connected = false))

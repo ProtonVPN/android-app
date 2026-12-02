@@ -75,13 +75,8 @@ class CountryConnectMenuFlow @Inject constructor(
                     connected = connectedIntent is ConnectIntent.FastestInCountry &&
                         connectedIntent.country == countryId,
                 )
-                val random = CountryConnectMenuOption(
-                    type = CountryConnectMenuOption.Type.Random,
-                    available = countryAvailable && canChooseLocation,
-                    inMaintenance = country.inMaintenance,
-                    // TODO: set once there is a ConnectIntent for a random server in a country.
-                    connected = false,
-                )
+                // TODO: VPNAND-2648: add the Random option (available = countryAvailable && canChooseLocation,
+                //  connected when the ConnectIntent for a random server in the country is connected).
                 val cityOptions = cities.sortedForUi(locale).map { city ->
                     CountryConnectMenuOption(
                         type = CountryConnectMenuOption.Type.CityState(city.cityStateId, city.name),
@@ -102,7 +97,7 @@ class CountryConnectMenuFlow @Inject constructor(
                     countryId = countryId,
                     countryName = CountryTools.getFullName(locale, countryId.countryCode),
                     flagResource = CountryTools.getLargeFlagResource(context, countryId.countryCode),
-                    options = listOf(fastest, random) + cityOptions,
+                    options = listOf(fastest) + cityOptions,
                 )
             }
         }

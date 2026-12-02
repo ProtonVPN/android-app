@@ -100,7 +100,8 @@ private fun menuState(
     isState: Boolean = false,
     transform: (CountryConnectMenuOption) -> CountryConnectMenuOption = { it },
 ): CountryConnectMenuUiState {
-    val types = listOf(Type.Fastest, Type.Random) +
+    // TODO: VPNAND-2648: add Type.Random after Fastest.
+    val types = listOf(Type.Fastest) +
         cities.map { Type.CityState(CityStateId(it, isState), it) }
     return CountryConnectMenuUiState(
         countryId = CountryId(countryCode),

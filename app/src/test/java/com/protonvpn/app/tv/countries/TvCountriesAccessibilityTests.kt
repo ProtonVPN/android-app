@@ -76,7 +76,6 @@ class TvCountriesAccessibilityTests {
     fun `menu options are labeled with their click actions`() {
         val options = listOf(
             menuOption(Type.Fastest, connected = true),
-            menuOption(Type.Random),
             menuOption(city("Geneva"), available = false),
             menuOption(city("Zurich")),
             menuOption(city("Bern"), inMaintenance = true),
@@ -91,7 +90,6 @@ class TvCountriesAccessibilityTests {
         }
 
         assertEquals(string(R.string.accessibility_action_disconnect), clickLabel("Fastest"))
-        assertNull(clickLabel("Random"))
         assertEquals(string(R.string.accessibility_action_upgrade), clickLabel("Geneva"))
         assertEquals(string(R.string.accessibility_action_connect), clickLabel("Zurich"))
         assertNull(clickLabel("Bern"))

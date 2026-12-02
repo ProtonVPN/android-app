@@ -351,8 +351,6 @@
     <string name="tv_countries_grid_all_countries_title">All countries</string>
     <!-- Option in the TV country menu (opened with a long press on a country flag) that connects to the fastest server in the country. -->
     <string name="tv_country_menu_fastest">Fastest</string>
-    <!-- Option in the TV country menu (opened with a long press on a country flag) that connects to a random server in the country. -->
-    <string name="tv_country_menu_random">Random</string>
     <!-- Shown below a city or state name in the TV country menu when all of its servers are under maintenance. -->
     <string name="tv_country_menu_in_maintenance">In maintenance</string>
     <string name="notification_subscription_expired_title">Ètò ìforúkọsílẹ̀ Proton VPN yín ti wá sí òpin</string>

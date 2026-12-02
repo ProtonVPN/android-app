@@ -132,7 +132,7 @@ class TvHomeViewModelTests {
 
     @Test
     fun `clicking an unavailable option opens upsell and keeps the menu open`() = testScope.runTest {
-        click(option(Type.Random, available = false))
+        click(option(Type.Fastest, available = false))
         assertEquals(listOf(countryId), upsellCountries)
         assertEquals(emptyList<AnyConnectIntent>(), connectedIntents)
         assertFalse(menuClosed)

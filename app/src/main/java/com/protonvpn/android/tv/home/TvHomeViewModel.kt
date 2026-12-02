@@ -115,8 +115,7 @@ class TvHomeViewModel @Inject constructor(
     private fun CountryConnectMenuOption.Type.connectIntent(countryId: CountryId): ConnectIntent? =
         when (this) {
             CountryConnectMenuOption.Type.Fastest -> ConnectIntent.FastestInCountry(countryId, emptySet())
-            // TODO: connect once there is a ConnectIntent for a random server in a country.
-            CountryConnectMenuOption.Type.Random -> null
+            // TODO: VPNAND-2648: add Random once there is a ConnectIntent for a random server in a country.
             is CountryConnectMenuOption.Type.CityState ->
                 if (cityStateId.isState) ConnectIntent.FastestInState(countryId, cityStateId.name, emptySet())
                 else ConnectIntent.FastestInCity(countryId, cityStateId.name, emptySet())
@@ -124,7 +123,7 @@ class TvHomeViewModel @Inject constructor(
 
     private fun CountryConnectMenuOption.Type.connectTrigger(): ConnectTrigger = when (this) {
         CountryConnectMenuOption.Type.Fastest -> ConnectTrigger.CountriesCountry("country menu (TV): fastest")
-        CountryConnectMenuOption.Type.Random -> ConnectTrigger.CountriesCountry("country menu (TV): random")
+        // TODO: VPNAND-2648: add the Random trigger ("country menu (TV): random").
         is CountryConnectMenuOption.Type.CityState ->
             if (cityStateId.isState) ConnectTrigger.CountriesState("country menu (TV): state")
             else ConnectTrigger.CountriesCity("country menu (TV): city")

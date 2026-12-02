@@ -89,10 +89,10 @@ class CountryConnectMenuFlowTests {
     }
 
     @Test
-    fun `menu lists fastest, random and then cities or states sorted by name`() = testScope.runTest {
+    fun `menu lists fastest and then cities or states sorted by name`() = testScope.runTest {
         val state = observe()
         assertEquals(
-            listOf(Type.Fastest, Type.Random, cityState("California"), cityState("New York"), cityState("Texas")),
+            listOf(Type.Fastest, cityState("California"), cityState("New York"), cityState("Texas")),
             state.options.map { it.type }
         )
     }
@@ -100,15 +100,15 @@ class CountryConnectMenuFlowTests {
     @Test
     fun `plus user can choose any location and maintenance is reported`() = testScope.runTest {
         val options = observe().options
-        assertEquals(listOf(true, true, true, true, true), options.map { it.available })
-        assertEquals(listOf(false, false, false, false, true), options.map { it.inMaintenance })
+        assertEquals(listOf(true, true, true, true), options.map { it.available })
+        assertEquals(listOf(false, false, false, true), options.map { it.inMaintenance })
     }
 
     @Test
     fun `free user can only connect to the fastest server`() = testScope.runTest {
         testUserProvider.vpnUser = TestUser.freeUser.vpnUser
         val options = observe().options
-        assertEquals(listOf(true, false, false, false, false), options.map { it.available })
+        assertEquals(listOf(true, false, false, false), options.map { it.available })
     }
 
     @Test
@@ -116,7 +116,7 @@ class CountryConnectMenuFlowTests {
         testUserProvider.vpnUser = TestUser.freeUser.vpnUser
         every { adapter.cities(any(), CountryId("CH"), any(), true) } returns flowOf(emptyList())
         val options = menuFlow.observe(CountryId("CH"), Locale.US).first()!!.options
-        assertEquals(listOf(false, false), options.map { it.available })
+        assertEquals(listOf(false), options.map { it.available })
     }
 
     @Test

@@ -352,8 +352,6 @@
     <string name="tv_countries_grid_all_countries_title">전체 국가</string>
     <!-- Option in the TV country menu (opened with a long press on a country flag) that connects to the fastest server in the country. -->
     <string name="tv_country_menu_fastest">가장 빠른 서버</string>
-    <!-- Option in the TV country menu (opened with a long press on a country flag) that connects to a random server in the country. -->
-    <string name="tv_country_menu_random">무작위</string>
     <!-- Shown below a city or state name in the TV country menu when all of its servers are under maintenance. -->
     <string name="tv_country_menu_in_maintenance">점검 중</string>
     <string name="notification_subscription_expired_title">회원님의 Proton VPN 구독이 만료되었습니다</string>

@@ -38,7 +38,7 @@ data class CountryConnectMenuOption(
 ) {
     sealed interface Type {
         data object Fastest : Type
-        data object Random : Type
+        // TODO: VPNAND-2648: add the Random type.
         data class CityState(val cityStateId: CityStateId, val name: String) : Type
     }
 }
