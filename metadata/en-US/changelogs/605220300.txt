@@ -1,0 +1,4 @@
+What's new
+Improved the design of our widget buttons
+Reduced the app's size
+Made some other small stability improvements
