@@ -1,0 +1,2 @@
+What's new
+Fixed a bug that sometimes required pressing Back twice to exit the app (Android TV)
